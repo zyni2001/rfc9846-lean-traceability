@@ -1,0 +1,26 @@
+{
+ "declarations": 1612,
+ "kinds": {
+  "def": 1092,
+  "theorem": 294,
+  "constructor": 112,
+  "recursor": 57,
+  "inductive": 57
+ },
+ "reachable_from_spec": 1017,
+ "on_send_path": 386,
+ "detectors": {
+  "fixed-constant": 11,
+  "structure-invariant": 14,
+  "hypothesis": 9,
+  "absent-alternative": 91,
+  "shared-field": 2,
+  "interface-alternative": 7
+ },
+ "traceability_links": 328,
+ "sections_linked": 58,
+ "spec_axioms": [
+  "'Spec.TlsConn.spec' depends on axioms: [propext, Classical.choice, Quot.sound]"
+ ],
+ "seconds": 34.5
+}

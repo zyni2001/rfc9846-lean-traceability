@@ -1,0 +1,30 @@
+KeyShareOffer: 29.7s ok
+   size 1600 model 50 ref 168 unresolved 102 R\L 70 L\R 18 e.g. ['{ supported := [0, 0], shares := [0, 0] }', '{ supported := [0, 0, 0], shares := [0, 0] }', '{ supported := [0, 0, 0], shares := [0, 0, 0] }']
+SignatureOffer: 1.7s ok
+   size 341 model 30 ref 56 unresolved 0 R\L 26 L\R 0 e.g. []
+ClientCertificate: 1.5s ok
+   size 48 model 4 ref 6 unresolved 2 R\L 1 L\R 0 e.g. []
+CompatibilityMode: 1.4s ok
+   size 32 model 2 ref 12 unresolved 7 R\L 7 L\R 0 e.g. []
+RetryRequest: 1.7s ok
+   size 1152 model 192 ref 634 unresolved 0 R\L 442 L\R 0 e.g. []
+ServerHelloChecks: 2.3s ok
+   size 720 model 144 ref 285 unresolved 164 R\L 157 L\R 1 e.g. ['{ version := absent, legacyVersion := v0304, echoMatches := true, suiteOffered := true, compressionZero := true, groupShared := true, reaction := continues }']
+HelloAfterRetry: 2.9s ok
+   size 32 model 8 ref 14 unresolved 1 R\L 6 L\R 0 e.g. []
+SecondClientHello: 3.1s ok
+   size 576 model 3 ref 8 unresolved 144 R\L 3 L\R 0 e.g. []
+SignatureCheck: 1.4s ok
+   size 120 model 24 ref 57 unresolved 61 R\L 13 L\R 0 e.g. []
+KeyUpdateReceive: 1.4s ok
+   size 72 model 12 ref 22 unresolved 0 R\L 10 L\R 0 e.g. []
+KeyUpdateSend: 1.7s ok
+   size 24 model 5 ref 17 unresolved 1 R\L 11 L\R 0 e.g. []
+AlertReceive: 1.5s ok
+   size 36 model 12 ref 12 unresolved 9 R\L 0 L\R 0 e.g. []
+ProtectedRecord: 13.7s ok
+   size 700 model 140 ref 224 unresolved 65 R\L 74 L\R 0 e.g. []
+HelloExtensions: 1.4s ok
+   size 256 model 1 ref 6 unresolved 66 R\L 3 L\R 0 e.g. []
+CcsReceive: 1.6s ok
+   size 48 model 12 ref 22 unresolved 8 R\L 10 L\R 2 e.g. ['{ phase := awaitingServerHello, isProtected := false, singleByteOne := true, reaction := abortUnexpectedMessage }', '{ phase := afterServerFinished, isProtected := false, singleByteOne := true, reaction := drops }']

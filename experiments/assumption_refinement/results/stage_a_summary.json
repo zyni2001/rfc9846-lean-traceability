@@ -1,0 +1,31 @@
+{
+ "sections": 137,
+ "sections_processed": 134,
+ "requirements": 1502,
+ "rejected": {},
+ "scope": {
+  "environment": 13,
+  "client": 1020,
+  "out-of-scope": 95,
+  "server-only": 335,
+  "application": 39
+ },
+ "source_kind": {
+  "prose": 657,
+  "keyword": 509,
+  "grammar": 191,
+  "state-machine": 145
+ },
+ "modality": {
+  "PROSE": 797,
+  "MUST": 280,
+  "GRAMMAR": 191,
+  "MUST NOT": 81,
+  "SHOULD": 69,
+  "MAY": 67,
+  "SHOULD NOT": 17
+ },
+ "keyword_segments": 445,
+ "keyword_segments_covered": 443,
+ "failed_groups": []
+}

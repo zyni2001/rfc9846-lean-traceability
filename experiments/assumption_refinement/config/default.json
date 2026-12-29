@@ -1,0 +1,21 @@
+{
+  "rfc_path": "../../../rfc9846.txt",
+  "axiom_checkout": "/tmp/rfc9846-lean.ZhPhoQkc",
+  "axiom_revision": "a539d749c64cc7b23d894fa443c4c766e073c321",
+  "lean_bin": "elan/toolchains/leanprover--lean4---v4.35.0/bin",
+  "llm": {
+    "backend": "claude-cli",
+    "extraction_model": "claude-sonnet-5-6",
+    "discovery_model": "claude-sonnet-5-6",
+    "generator_model": "claude-haiku-5-5",
+    "replication_model": "claude-sonnet-5-6",
+    "review_model": "claude-opus-5-6",
+    "timeout_s": 600,
+    "concurrency": 16,
+    "budget_usd": 45.0
+  },
+  "generation": {"candidates": 9, "ensemble": 5, "replicates": 3},
+  "refinement": {"max_rounds": 2, "witnesses_per_round": 12},
+  "lean": {"proof_timeout_s": 120, "proof_max_heartbeats": 400000},
+  "seed": 9846
+}

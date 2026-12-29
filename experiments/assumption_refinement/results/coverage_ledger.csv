@@ -1,0 +1,138 @@
+section,title,status,segments,keyword_segments,keyword_segments_covered,requirements,client_requirements,server_only,other_scope,non_keyword_sources,url
+1,Introduction,processed,22,1,1,12,7,0,5,11,https://www.rfc-editor.org/rfc/rfc9846.html#section-1
+1.1,Conventions and Terminology,processed,3,1,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#section-1.1
+1.2,Relationship to RFC 8446,processed,23,1,1,9,8,1,0,8,https://www.rfc-editor.org/rfc/rfc9846.html#section-1.2
+1.3,Major Differences from TLS 1.2,processed,20,0,0,15,14,1,0,15,https://www.rfc-editor.org/rfc/rfc9846.html#section-1.3
+1.4,Updates Affecting TLS 1.2,processed,6,0,0,2,2,0,0,2,https://www.rfc-editor.org/rfc/rfc9846.html#section-1.4
+2,Protocol Overview,processed,38,2,2,36,25,11,0,34,https://www.rfc-editor.org/rfc/rfc9846.html#section-2
+2.1,Incorrect DHE Share,processed,4,1,1,4,2,2,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#section-2.1
+2.2,Resumption and Pre-Shared Key (PSK),processed,16,2,2,14,6,5,3,12,https://www.rfc-editor.org/rfc/rfc9846.html#section-2.2
+2.3,0-RTT Data,processed,21,0,0,13,10,3,0,13,https://www.rfc-editor.org/rfc/rfc9846.html#section-2.3
+3,Presentation Language,processed,3,0,0,1,0,0,1,1,https://www.rfc-editor.org/rfc/rfc9846.html#section-3
+3.1,Basic Block Size,processed,4,0,0,4,3,0,1,4,https://www.rfc-editor.org/rfc/rfc9846.html#section-3.1
+3.2,Miscellaneous,processed,3,0,0,3,0,0,3,3,https://www.rfc-editor.org/rfc/rfc9846.html#section-3.2
+3.3,Numbers,processed,3,0,0,3,3,0,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#section-3.3
+3.4,Vectors,processed,16,0,0,11,9,0,2,9,https://www.rfc-editor.org/rfc/rfc9846.html#section-3.4
+3.5,Enumerateds,processed,15,0,0,12,2,0,10,12,https://www.rfc-editor.org/rfc/rfc9846.html#section-3.5
+3.6,Constructed Types,processed,7,0,0,3,0,0,3,3,https://www.rfc-editor.org/rfc/rfc9846.html#section-3.6
+3.7,Constants,processed,1,0,0,2,1,0,1,2,https://www.rfc-editor.org/rfc/rfc9846.html#section-3.7
+3.8,Variants,processed,5,0,0,4,1,0,3,4,https://www.rfc-editor.org/rfc/rfc9846.html#section-3.8
+4,Handshake Protocol,processed,4,2,2,8,7,0,1,6,https://www.rfc-editor.org/rfc/rfc9846.html#section-4
+4.1,The Transcript Hash,processed,11,0,0,10,9,0,1,10,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.1
+4.2,Key Exchange Messages,processed,1,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.2
+4.2.1,Cryptographic Negotiation,processed,18,4,4,21,10,10,1,17,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.2.1
+4.2.2,Client Hello,processed,42,20,20,49,36,13,0,28,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.2.2
+4.2.3,Server Hello,processed,28,16,16,34,11,23,0,15,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.2.3
+4.2.4,Hello Retry Request,processed,16,12,12,18,9,9,0,4,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.2.4
+4.3,Extensions,processed,28,9,9,59,46,6,7,49,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3
+4.3.1,Supported Versions,processed,17,13,13,23,11,12,0,4,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.1
+4.3.2,Cookie,processed,10,4,4,7,3,3,1,3,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.2
+4.3.3,Signature Algorithms,processed,53,23,23,43,40,2,1,20,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.3
+4.3.4,Certificate Authorities,processed,6,3,3,10,9,1,0,7,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.4
+4.3.5,OID Filters,processed,15,7,7,17,10,6,1,9,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.5
+4.3.6,Post-Handshake Certificate-Based Client Authentication,processed,3,2,2,4,2,2,0,2,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.6
+4.3.7,Supported Groups,processed,15,4,4,15,10,3,2,9,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.7
+4.3.8,Key Share,processed,30,18,18,37,23,14,0,15,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.8
+4.3.8.1,Diffie-Hellman Parameters,processed,5,1,1,4,4,0,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.8.1
+4.3.8.2,ECDHE Parameters,processed,13,1,1,18,18,0,0,17,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.8.2
+4.3.9,Pre-Shared Key Exchange Modes,processed,11,8,8,13,7,5,1,5,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.9
+4.3.10,Early Data Indication,processed,34,15,15,34,14,18,2,18,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.10
+4.3.11,Pre-Shared Key Extension,processed,29,16,16,37,23,14,0,17,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.11
+4.3.11.1,Ticket Age,processed,6,1,1,5,4,1,0,4,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.11.1
+4.3.11.2,PSK Binder,processed,12,0,0,12,12,0,0,12,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.11.2
+4.3.11.3,Processing Order,processed,2,1,1,4,2,2,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.11.3
+4.4,Server Parameters,processed,2,0,0,1,0,1,0,1,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.4
+4.4.1,Encrypted Extensions,processed,6,2,2,6,3,3,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.4.1
+4.4.2,Certificate Request,processed,14,9,9,17,4,13,0,6,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.4.2
+4.5,Authentication Messages,processed,13,0,0,12,11,1,0,12,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5
+4.5.1,Certificate,processed,23,15,15,30,24,5,1,13,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5.1
+4.5.1.1,OCSP Status and SCT Extensions,processed,11,5,5,11,4,7,0,4,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5.1.1
+4.5.1.2,Certificate Selection,processed,14,12,12,16,13,3,0,2,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5.1.2
+4.5.1.3,Receiving a Certificate Message,processed,10,7,7,8,6,2,0,1,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5.1.3
+4.5.2,Certificate Verify,processed,19,9,9,20,18,2,0,12,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5.2
+4.5.3,Finished,processed,17,3,3,17,15,2,0,13,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5.3
+4.6,End of Early Data,processed,5,3,3,8,7,1,0,4,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.6
+4.7,Post-Handshake Messages,processed,2,0,0,2,2,0,0,2,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.7
+4.7.1,New Session Ticket Message,processed,35,19,19,37,22,15,0,16,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.7.1
+4.7.2,Post-Handshake Authentication,processed,8,8,8,8,6,2,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.7.2
+4.7.3,Key and Initialization Vector Update,processed,21,11,11,19,19,0,0,7,https://www.rfc-editor.org/rfc/rfc9846.html#section-4.7.3
+5,Record Protocol,processed,12,5,5,11,9,0,2,6,https://www.rfc-editor.org/rfc/rfc9846.html#section-5
+5.1,Record Layer,processed,28,16,15,29,28,0,1,8,https://www.rfc-editor.org/rfc/rfc9846.html#section-5.1
+5.2,Record Payload Protection,processed,28,5,5,30,28,0,2,25,https://www.rfc-editor.org/rfc/rfc9846.html#section-5.2
+5.3,Per-Record Nonce,processed,14,3,3,12,11,0,1,9,https://www.rfc-editor.org/rfc/rfc9846.html#section-5.3
+5.4,Record Padding,processed,21,6,6,15,13,0,2,8,https://www.rfc-editor.org/rfc/rfc9846.html#section-5.4
+5.5,Limits on Key Usage,processed,7,3,3,5,5,0,0,2,https://www.rfc-editor.org/rfc/rfc9846.html#section-5.5
+6,Alert Protocol,processed,15,7,7,16,16,0,0,6,https://www.rfc-editor.org/rfc/rfc9846.html#section-6
+6.1,Closure Alerts,processed,19,8,8,20,16,0,4,11,https://www.rfc-editor.org/rfc/rfc9846.html#section-6.1
+6.2,Error Alerts,processed,19,7,7,39,31,7,1,30,https://www.rfc-editor.org/rfc/rfc9846.html#section-6.2
+7,Cryptographic Computations,processed,3,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#section-7
+7.1,Key Schedule,processed,29,1,1,38,35,0,3,37,https://www.rfc-editor.org/rfc/rfc9846.html#section-7.1
+7.2,Updating Traffic Secrets,processed,3,1,1,4,4,0,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#section-7.2
+7.3,Traffic Key Calculation,processed,2,0,0,9,9,0,0,9,https://www.rfc-editor.org/rfc/rfc9846.html#section-7.3
+7.4,Asymmetric Shared Secret Calculation,processed,0,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#section-7.4
+7.4.1,Finite Field Diffie-Hellman,processed,4,0,0,3,3,0,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#section-7.4.1
+7.4.2,Elliptic Curve Diffie-Hellman,processed,10,4,4,10,10,0,0,6,https://www.rfc-editor.org/rfc/rfc9846.html#section-7.4.2
+7.5,Exporters,processed,14,4,4,9,6,0,3,5,https://www.rfc-editor.org/rfc/rfc9846.html#section-7.5
+8,0-RTT and Anti-Replay,processed,15,5,5,7,1,4,2,2,https://www.rfc-editor.org/rfc/rfc9846.html#section-8
+8.1,Single-Use Tickets,processed,7,0,0,5,0,5,0,5,https://www.rfc-editor.org/rfc/rfc9846.html#section-8.1
+8.2,Client Hello Recording,processed,24,3,3,16,0,16,0,11,https://www.rfc-editor.org/rfc/rfc9846.html#section-8.2
+8.3,Freshness Checks,processed,15,0,0,11,0,11,0,11,https://www.rfc-editor.org/rfc/rfc9846.html#section-8.3
+9,Compliance Requirements,processed,0,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#section-9
+9.1,Mandatory-to-Implement Cipher Suites,processed,3,3,3,5,0,0,5,0,https://www.rfc-editor.org/rfc/rfc9846.html#section-9.1
+9.2,Mandatory-to-Implement Extensions,processed,14,12,12,15,11,3,1,1,https://www.rfc-editor.org/rfc/rfc9846.html#section-9.2
+9.3,Protocol Invariants,processed,23,10,10,17,6,1,10,3,https://www.rfc-editor.org/rfc/rfc9846.html#section-9.3
+10,Security Considerations,processed,1,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#section-10
+11,IANA Considerations,processed,43,0,0,13,1,0,12,13,https://www.rfc-editor.org/rfc/rfc9846.html#section-11
+11.1,Changes for this RFC,processed,6,0,0,2,1,0,1,2,https://www.rfc-editor.org/rfc/rfc9846.html#section-11.1
+12,References,"bibliography, not extracted",0,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#section-12
+12.1,Normative References,"bibliography, not extracted",48,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#section-12.1
+12.2,Informative References,"bibliography, not extracted",188,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#section-12.2
+A,State Machine,processed,4,0,0,1,1,0,0,1,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-A
+A.1,Client,processed,2,1,1,16,16,0,0,15,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-A.1
+A.2,Server,processed,1,0,0,20,0,20,0,20,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-A.2
+B,Protocol Data Structures and Constant Values,processed,3,1,1,1,1,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B
+B.1,Record Layer,processed,1,0,0,6,6,0,0,6,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.1
+B.2,Alert Messages,processed,1,0,0,3,3,0,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.2
+B.3,Handshake Protocol,processed,1,0,0,3,3,0,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.3
+B.3.1,Key Exchange Messages,processed,1,0,0,33,23,10,0,33,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.3.1
+B.3.1.1,Version Extension,processed,1,0,0,2,1,1,0,2,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.3.1.1
+B.3.1.2,Cookie Extension,processed,1,0,0,1,1,0,0,1,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.3.1.2
+B.3.1.3,Signature Algorithm Extension,processed,1,0,0,11,9,0,2,11,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.3.1.3
+B.3.1.4,Supported Groups Extension,processed,4,1,1,7,7,0,0,6,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.3.1.4
+B.3.2,Server Parameters Messages,processed,1,0,0,9,3,6,0,9,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.3.2
+B.3.3,Authentication Messages,processed,1,0,0,8,8,0,0,8,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.3.3
+B.3.4,Ticket Establishment,processed,1,0,0,4,4,0,0,4,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.3.4
+B.3.5,Updating Keys,processed,1,0,0,3,3,0,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.3.5
+B.4,Cipher Suites,processed,8,0,0,11,8,0,3,11,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.4
+C,Implementation Notes,processed,3,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-C
+C.1,Random Number Generation and Seeding,processed,11,1,1,4,4,0,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-C.1
+C.2,Certificates and Authentication,processed,8,1,1,8,4,0,4,7,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-C.2
+C.3,Implementation Pitfalls,processed,23,1,1,20,16,4,0,19,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-C.3
+C.4,Client and Server Tracking Prevention,processed,14,5,5,7,1,2,4,2,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-C.4
+C.5,Unauthenticated Operation,processed,7,1,1,3,0,0,3,2,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-C.5
+D,Updates to TLS 1.2,processed,9,0,0,2,2,0,0,2,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-D
+E,Backward Compatibility,processed,13,5,5,9,8,1,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-E
+E.1,Negotiating with an Older Server,processed,10,4,4,8,7,1,0,4,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-E.1
+E.2,Negotiating with an Older Client,processed,7,4,4,4,0,4,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-E.2
+E.3,0-RTT Backward Compatibility,processed,8,3,3,4,3,0,1,1,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-E.3
+E.4,Middlebox Compatibility Mode,processed,10,1,1,10,7,3,0,9,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-E.4
+E.5,Security Restrictions Related to Backward Compatibility,processed,14,12,12,12,11,1,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-E.5
+F,Overview of Security Properties,processed,3,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F
+F.1,Handshake,processed,69,2,2,33,25,3,5,31,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.1
+F.1.1,Key Derivation and HKDF,processed,8,1,1,5,0,0,5,4,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.1.1
+F.1.2,Certificate-Based Client Authentication,processed,5,0,0,1,0,0,1,1,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.1.2
+F.1.3,0-RTT,processed,2,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.1.3
+F.1.4,Exporter Independence,processed,3,2,2,3,3,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.1.4
+F.1.5,Post-Compromise Security,processed,3,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.1.5
+F.1.6,External References,processed,1,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.1.6
+F.2,Record Layer,processed,18,0,0,13,6,0,7,13,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.2
+F.2.1,External References,processed,1,0,0,0,0,0,0,0,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.2.1
+F.3,Traffic Analysis,processed,7,0,0,2,1,0,1,2,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.3
+F.4,Side Channel Attacks,processed,6,0,0,4,3,0,1,4,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.4
+F.5,Replay Attacks on 0-RTT,processed,22,4,4,12,4,3,5,7,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.5
+F.5.1,Replay and Exporters,processed,4,1,1,3,1,0,2,2,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.5.1
+F.6,PSK Identity Exposure,processed,3,0,0,3,0,3,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.6
+F.7,Sharing PSKs Across Protocol Versions,processed,6,0,0,3,3,0,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.7
+F.8,External PSKs and Rerouting,processed,4,0,0,2,0,0,2,2,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.8
+F.9,Misbinding When Using Self-Signed Certificates or Raw Public Keys,processed,2,0,0,2,1,1,0,2,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.9
+F.10,Attacks on Static RSA,processed,3,0,0,3,2,1,0,3,https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.10
