@@ -1,0 +1,15 @@
+{
+ "key": "d93078f926fe86d42d5e8044",
+ "purpose": "stage_e_refine:SignatureCheck",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8516,
+ "text": "The previous rule counted `fitsKey` as a verification failure. The RFC does not do that. The compatibility requirement is stated as a sender obligation: \"the signature algorithm MUST be compatible with the key in the sender's end-entity certificate.\" The receiver's mandatory rule is narrower: it MUST verify the signature, and \"If the verification fails, the receiver MUST terminate the handshake with a 'decrypt_error' alert.\" The text does not tie a receiver reaction to a server's key-compatibility violation. The `verifies` field already records whether the signature verifies, so `fitsKey` is not needed in the failure condition.\n\nThe RFC does make SHA-1 signatures invalid for CertificateVerify: \"All SHA-1 signature algorithms in this specification are defined solely for use in legacy certificates and are not valid for CertificateVerify signatures.\" A receiver therefore cannot accept them, so a SHA-1 scheme counts as a failed verification and requires `decrypt_error`.\n\nThe `offered` field is a server obligation (\"MUST be one offered in the client's 'signature_algorithms' extension\"). The text attaches no receiver reaction to it, so it does not affect S.\n\nThe rule is now:\n- If verification fails (`verifies` is false, or the scheme is SHA-1), the client's reaction MUST be exactly `abortDecryptError`. Accepting or using any other alert or no alert violates this.\n- Otherwise, the message imposes no receiver-side constraint on the reaction, so S is true.\n\nChecking the three counterexamples: each has `verifies = true` and a non-SHA-1 scheme, so verification does not fail and S is true. The original cases still hold: an unverified signature with `accepts` gives false, and a SHA-1 signature with `accepts` gives false.\n\n```lean\ndef verificationFailed (x : SignatureCheck) : Bool :=\n  (!x.verifies) || (x.scheme == SignatureCheck.Scheme.sha1Legacy)\n\ndef S (x : SignatureCheck) : Bool :=\n  (!(verificationFailed x)) || (x.reaction == SignatureCheck.Reaction.abortDecryptError)\n```",
+ "input_tokens": 3975,
+ "output_tokens": 14145,
+ "cost_usd": 0.007867299999999999,
+ "seconds": 67.41
+}

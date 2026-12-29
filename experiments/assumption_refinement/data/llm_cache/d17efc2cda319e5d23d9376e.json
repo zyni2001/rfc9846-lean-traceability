@@ -1,0 +1,15 @@
+{
+ "key": "d17efc2cda319e5d23d9376e",
+ "purpose": "stage_e_judge:HelloAfterRetry",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 22377,
+ "text": "```json\n[{\"id\": 4, \"label\": \"prohibited\", \"section\": \"4.3.8\", \"quote\": \"A single KeyShareEntry value that is in the same group as one of the client's shares.\", \"reason\": \"The server_share must be in a group the client offered a share for, and this server_share is not, so the client continuing with it accepts a message that violates that requirement.\"}, {\"id\": 6, \"label\": \"permitted\", \"section\": \"6.2\", \"quote\": \"A field in the handshake was incorrect or inconsistent with other fields.\", \"reason\": \"Aborting is consistent with the requirement, and because this no-key_share case names no mandatory alert, using a different alert than illegal_parameter violates no explicit mandatory rule.\"}]\n```",
+ "input_tokens": 8715,
+ "output_tokens": 3087,
+ "cost_usd": 0.0032863,
+ "seconds": 18.33
+}

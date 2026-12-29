@@ -1,0 +1,15 @@
+{
+ "key": "b051b7fa4805de5c7ab0c464",
+ "purpose": "stage_c:SecondClientHello:weaken-strengthen:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10205,
+ "text": "The RFC's mandatory rules for the second ClientHello come from the \"same ClientHello without modification\" paragraph in §4.2.2, plus the cookie and key_share wording it lists as permitted changes.\n\n- **Unchanged fields:** `random`, `legacy_session_id`, and `cipher_suites` are not in the list of permitted changes, so they must be unchanged.\n- **key_share:** If the HelloRetryRequest had a `key_share`, the list must be replaced by a list containing a single entry for the indicated group. If it had none, the list must not change.\n- **cookie:** If the HelloRetryRequest had a `cookie`, the client must include it, and the contents must be the ones received, since the rule is \"without modification.\" If it had none, the client must not add one.\n- **early_data and pre_shared_key:** The first ClientHello had neither, so no rule applies.\n- **padding:** Adding, removing, or resizing it is explicitly permitted, so `paddingChanged` never causes a violation.\n\nOne interpretive choice: the domain cannot tell whether an \"unchanged\" list already held a single entry for the selected group. I read \"replacing the list\" as requiring the replacement whenever the HelloRetryRequest carried a `key_share`.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  let keyOk :=\n    if x.retryHasKeyShare then\n      x.keyShare == SecondClientHello.KeyShare.singleForSelected\n    else\n      x.keyShare == SecondClientHello.KeyShare.unchanged\n  let cookieOk :=\n    if x.retryHasCookie then\n      x.cookie == SecondClientHello.Cookie.copied\n    else\n      x.cookie == SecondClientHello.Cookie.absent\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyOk && cookieOk\n```",
+ "input_tokens": 4540,
+ "output_tokens": 4930,
+ "cost_usd": 0.0026352200000000006,
+ "seconds": 24.49
+}

@@ -1,0 +1,15 @@
+{
+ "key": "a7990bc20494c5ed673adbe7",
+ "purpose": "stage_c:KeyUpdateSend:assume-guarantee:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6960,
+ "text": "**Assumptions and guarantees** (RFC 9846 §4.7.3, with the domain's flags as the triggers)\n\n1. **Owed response with application data next.** Assumption: `owesResponse = true` and `thenApplicationData = true`. Guarantee: `sends = keyUpdateNotRequested`. The RFC says the receiver MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. Because the record is directly next, that KeyUpdate must be sent now.\n\n2. **Own request pending.** Assumption: `ownRequestPending = true`. Guarantee: `sends ≠ keyUpdateRequested`. The RFC says that until the peer's subsequent KeyUpdate arrives, the sender MUST NOT send another KeyUpdate with `update_requested`.\n\n**Not encoded:**\n- Sending an unprompted KeyUpdate is permitted (§4.7.3 says either peer \"can\" send one), so no other constraint applies.\n- The rule to encrypt with old keys and to use new keys after a KeyUpdate concerns traffic keys, which the domain does not model.\n- The 2^48-1 epoch limit and the §5.5 usage limits are excluded because the domain says key usage limits are far away.\n- The `unexpected_message` and `illegal_parameter` alert rules concern received messages, not the KeyUpdate sent. When an endpoint aborts it sends an alert, which is not a KeyUpdate, so `sends = nothing` is never a violation here.\n\n`S` is the conjunction of the two implications.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  (!(x.owesResponse && x.thenApplicationData) || x.sends == .keyUpdateNotRequested) &&\n  (!x.ownRequestPending || x.sends != .keyUpdateRequested)\n```",
+ "input_tokens": 3413,
+ "output_tokens": 7137,
+ "cost_usd": 0.00372764,
+ "seconds": 35.04
+}

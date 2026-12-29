@@ -1,0 +1,15 @@
+{
+ "key": "754604ea5a064175a2478299",
+ "purpose": "stage_c:KeyShareOffer:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 11919,
+ "text": "The rules that constrain this domain are the key_share offer rules in §4.3.8, the duplicate-entry rule for supported_groups in §4.3.7, and the byte-length syntax bounds from §3 and §4.3.7/§4.3.8. I checked each one against the two lists:\n\n- **supported_groups length (§4.3.7):** `named_group_list<2..2^16-1>` gives a byte-length bound (§3). Each NamedGroup is 2 bytes, so the list needs at least one entry and at most 32767 entries.\n- **No duplicates in supported_groups (§4.3.7):** the client MUST NOT include duplicate entries.\n- **client_shares length (§4.3.8):** `client_shares<0..2^16-1>` is a byte bound. Each KeyShareEntry is at least 5 bytes (2-byte group, 2-byte length, at least 1 key byte), so `5 * shares.length ≤ 65535` is a necessary condition. An empty list is allowed.\n- **No duplicate groups in shares (§4.3.8):** clients MUST NOT offer multiple entries for the same group.\n- **Order and membership (§4.3.8):** each share MUST correspond to a supported group and appear in the same order, so `shares` must be a subsequence of `supported`. Omitting groups is allowed.\n- **16-bit group codes (§4.3.7):** NamedGroup is a 2-byte enum, so each group value must fit in 16 bits.\n\nThe following are not checkable from this domain and are omitted: the contents of key_exchange, independent generation of key shares, key reuse, and the both-or-neither extension requirement (both lists are always present in the structure).\n\n```lean\ndef isSubseqNat : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs => if a == b then isSubseqNat as bs else isSubseqNat (a :: as) bs\n\ndef noDupNat : List Nat → Bool\n  | [] => true\n  | x :: xs => !(xs.contains x) && noDupNat xs\n\ndef fitsU16 (gs : List Nat) : Bool :=\n  gs.all (fun g => decide (g ≤ 65535))\n\ndef S (x : KeyShareOffer) : Bool :=\n  decide (1 ≤ x.«supported».length) &&\n  decide (2 * x.«supported».length ≤ 65535) &&\n  noDupNat x.«supported» &&\n  decide (5 * x.«shares».length ≤ 65535) &&\n  noDupNat x.«shares» &&\n  isSubseqNat x.«shares» x.«supported» &&\n  fitsU16 x.«supported» &&\n  fitsU16 x.«shares»\n```",
+ "input_tokens": 5319,
+ "output_tokens": 5768,
+ "cost_usd": 0.00306125,
+ "seconds": 28.94
+}

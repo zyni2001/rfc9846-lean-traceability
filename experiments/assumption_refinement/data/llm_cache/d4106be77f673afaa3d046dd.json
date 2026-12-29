@@ -1,0 +1,15 @@
+{
+ "key": "d4106be77f673afaa3d046dd",
+ "purpose": "stage_c:KeyUpdateReceive:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6091,
+ "text": "The clauses that constrain a receiving client are:\n\n- **Syntax:** `KeyUpdate` is exactly one byte, so a body of length 0 or 2 is malformed. The RFC defines `decode_error` as the alert for a message whose length is incorrect, and it is always fatal. Updating keys on such a message violates the syntax. The RFC names no particular alert for this case, so any abort conforms, including no alert, since sending an alert is only a SHOULD.\n- **Valid values:** `update_not_requested` (0) and `update_requested` (1) are the defined values. Any other value (2 or 255) MUST terminate the connection with `illegal_parameter`, so only `abortIllegalParameter` conforms.\n- **Update obligation:** A valid KeyUpdate MUST update the receiving keys, so aborting or not updating violates the rule.\n- **Response obligation:** If `request_update` is `update_requested`, the client MUST send a KeyUpdate before its next application data, so it must record that it owes one. Recording an owed response for `update_not_requested` is not forbidden, so both update reactions conform there.\n\nThe epoch limit in the RFC depends on state the domain does not record, so it is not modeled.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  if x.bodyLength == .one then\n    if x.firstByte == .b0 then\n      x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n    else if x.firstByte == .b1 then\n      x.reaction == .updatesOwesResponse\n    else\n      x.reaction == .abortIllegalParameter\n  else\n    x.reaction != .updatesNoResponse && x.reaction != .updatesOwesResponse\n```",
+ "input_tokens": 3131,
+ "output_tokens": 9454,
+ "cost_usd": 0.005353,
+ "seconds": 46.66
+}

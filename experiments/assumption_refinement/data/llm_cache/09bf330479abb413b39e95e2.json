@@ -1,0 +1,15 @@
+{
+ "key": "09bf330479abb413b39e95e2",
+ "purpose": "stage_c:SignatureOffer:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10232,
+ "text": "The RFC imposes three mandatory constraints on the client's offer:\n\n1. **Length bound.** `supported_signature_algorithms<2..2^16-2>` is a syntax bound on the vector's byte length. Each SignatureScheme is two octets, so the list has between 1 and 32767 entries.\n2. **Deprecated pairs.** Pairs left unallocated in TLS 1.2 (MD5, SHA-224, DSA; category 3) \"MUST NOT be offered or negotiated by any implementation.\" Any category 3 entry violates this.\n3. **Legacy ordering.** Category 2 (SHA-1) values \"MAY appear\" for backward compatibility, but \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms).\" So once a category 2 entry appears, every later entry must also be category 2.\n\nEverything else is permitted. Category 1 (RSASSA-PKCS1-v1_5 with SHA-2) MAY appear in the extension. Preference order for non-legacy entries is descriptive rather than mandatory, so duplicates and any ordering among categories 0 and 1 conform. The SHOULD NOT on negotiating legacy algorithms does not forbid offering them. The server-side rules and the \"MUST send the extension\" rule concern other behavior, not the content of this list.\n\n```lean\n/-- After any category-2 (legacy SHA-1) entry, every remaining entry must also be\n    category 2: legacy values MUST be listed after all other algorithms. -/\ndef legacyAtEnd : List Nat → Bool\n  | [] => true\n  | c :: rest => if c == 2 then rest.all (fun d => d == 2) else legacyAtEnd rest\n\ndef S (x : SignatureOffer) : Bool :=\n  decide (1 ≤ x.schemes.length) &&\n  decide (x.schemes.length ≤ 32767) &&\n  x.schemes.all (fun c => c != 3) &&\n  legacyAtEnd x.schemes\n```",
+ "input_tokens": 4859,
+ "output_tokens": 3357,
+ "cost_usd": 0.0018515299999999999,
+ "seconds": 18.97
+}

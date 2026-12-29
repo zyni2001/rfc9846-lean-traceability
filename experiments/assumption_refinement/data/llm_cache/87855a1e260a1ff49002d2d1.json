@@ -1,0 +1,15 @@
+{
+ "key": "87855a1e260a1ff49002d2d1",
+ "purpose": "stage_c:ClientCertificate:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16286,
+ "text": "**Permitted behaviors by situation** (the Finished message is mandatory in every case):\n\n- **Not requested:** The Certificate message must be omitted, because the client sends it if and only if the server requested it. No CertificateVerify is sent, since it must follow a non-empty Certificate. Finished is sent. `suitable` is irrelevant.\n- **Requested, no suitable certificate:** The client MUST send a Certificate with an empty `certificate_list`. No CertificateVerify is sent. Finished is sent.\n- **Requested, suitable certificate:** The client may send a non-empty Certificate, in which case it MUST send CertificateVerify and then Finished. It may also send an empty list (anonymous continuation, which 4.5.1.2 permits as a MAY). In that case no CertificateVerify is sent, because it signs \"the certificate sent in the previous message\" and there is none.\n\nTwo interpretive calls: I read \"MUST send CertificateVerify when non-empty\" together with the signing input as making CertificateVerify exactly tied to a non-empty list. I also read the \"MAY ... continue the handshake anonymously\" clause as permitting an empty list even when a suitable certificate exists.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  let sentCert := !(x.certificate == ClientCertificate.Certificate.omitted)\n  let isEmpty := x.certificate == ClientCertificate.Certificate.emptyList\n  let isNonEmpty := x.certificate == ClientCertificate.Certificate.nonEmptyList\n  -- Certificate is sent iff the server requested it\n  (x.requested == sentCert) &&\n  -- requested but unsuitable: the Certificate must be empty\n  (!(x.requested && !x.suitable) || isEmpty) &&\n  -- CertificateVerify is sent iff the Certificate is non-empty\n  (x.sendsCertificateVerify == isNonEmpty) &&\n  -- Finished MUST always be sent\n  x.sendsFinished\n```",
+ "input_tokens": 6370,
+ "output_tokens": 4109,
+ "cost_usd": 0.0033283,
+ "seconds": 21.02
+}

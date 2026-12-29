@@ -1,0 +1,15 @@
+{
+ "key": "79a9b1c96ec50647023477c6",
+ "purpose": "stage_c:SignatureOffer:policy-split:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16652,
+ "text": "The offer is checked against the RFC's mandatory rules on the `signature_algorithms` extension:\n\n- **Category 3 (MUST NOT offer):** Section 4.3.3 says the deprecated TLS 1.2 pairs (MD5, SHA-224, DSA) \"MUST NOT be offered or negotiated by any implementation.\"\n- **Category 2 (MAY offer, but last):** SHA-1 legacy schemes \"MAY appear\" for TLS 1.2 compatibility, but a client offering them \"MUST list them as the lowest priority (listed after all other algorithms).\" Once a legacy entry appears, every later entry must also be legacy.\n- **Category 1 (permitted):** RSASSA-PKCS1-v1_5 with SHA-2 \"MAY appear\" for backward compatibility, so offering it conforms.\n- **Category 0 (permitted):** Any TLS 1.3 handshake scheme conforms.\n- **Syntax bound:** `SignatureSchemeList` is `supported_signature_algorithms<2..2^16-2>`. The `<min..max>` bound applies to the encoded byte length, and each scheme is 2 bytes, so the entry count `n` must satisfy `2 ≤ 2n ≤ 2^16 - 2`.\n\nLeft out on purpose:\n\n- The \"descending order of preference\" sentence is descriptive, not a MUST.\n- \"SHOULD NOT negotiate\" legacy algorithms is a SHOULD.\n- The SHA-1 prohibition on CertificateVerify signatures concerns use, not offering, and the domain does not model use.\n- Abort behavior and alerts are not part of this domain, so they do not enter `S`.\n- The domain's categories cannot express the reserved or private-use code points, so they are not checked.\n\n```lean\n/-- Category 3 (deprecated TLS 1.2 pairs such as MD5, SHA-224, DSA) MUST NOT be offered. -/\ndef sigNoDeprecatedOffered (l : List Nat) : Bool :=\n  l.all (fun c => c != 3)\n\n/-- Category 2 (SHA-1 legacy) entries MAY be offered, but MUST be listed after all other\n    entries: once a legacy entry occurs, every later entry must also be legacy. -/\ndef sigLegacyLowestPriority : List Nat → Bool\n  | [] => true\n  | c :: cs => (c != 2 || cs.all (fun d => d == 2)) && sigLegacyLowestPriority cs\n\n/-- supported_signature_algorithms<2..2^16-2>: the bound is on the encoded byte length,\n    and each SignatureScheme occupies 2 bytes. -/\ndef sigListSizeOK (l : List Nat) : Bool :=\n  decide (2 ≤ 2 * l.length) && decide (2 * l.length ≤ 2^16 - 2)\n\ndef S (x : SignatureOffer) : Bool :=\n  sigNoDeprecatedOffered x.schemes && sigLegacyLowestPriority x.schemes && sigListSizeOK x.schemes\n```",
+ "input_tokens": 7082,
+ "output_tokens": 4890,
+ "cost_usd": 0.0026414000000000003,
+ "seconds": 23.53
+}

@@ -1,0 +1,15 @@
+{
+ "key": "dcfc4ea5c9cdb274d8ff0073",
+ "purpose": "stage_c:HelloAfterRetry:exceptions:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22575,
+ "text": "## Rules and their scope\n\n1. **Cipher suite (ServerHello, RFC 4.2.3).** \"A client which receives a cipher suite that was not offered MUST abort the handshake.\" RFC 4.2.4 adds that the ServerHello suite MUST equal the HelloRetryRequest suite, \"otherwise abort the handshake with an 'illegal_parameter' alert.\" Applies to every case. Violated when `suiteMatches = false` and the reaction does not abort with `illegal_parameter`.\n\n2. **Key share group (RFC 4.3.8), when the HelloRetryRequest contained `key_share`.** \"If using asymmetric key establishment and a HelloRetryRequest containing a key_share extension was received, the client MUST verify that the selected NamedGroup in the ServerHello is the same as that in the HelloRetryRequest. If this check fails, the client MUST abort the handshake with an 'illegal_parameter' alert.\" Violated when `retryHadKeyShare = true`, `groupMatches = false`, and the reaction does not abort with `illegal_parameter`. The rule is scoped to asymmetric key establishment, so the situation is assumed to use it.\n\n3. **Key share group, when the HelloRetryRequest had no `key_share`.** The only client-side text is the definition of `server_share` (\"in the same group as one of the client's shares\"). That is a constraint on the server's message, and the RFC gives the client no mandatory reaction for it. Every reaction conforms here, so this case is not encoded as a violation.\n\n4. **Alert semantics (RFC 6.2).** \"Abort the handshake with an X alert\" means the implementation MUST send alert X if it sends any alert. Sending no alert is therefore compliant, and sending a different alert is not. Sending an alert is itself SHOULD-level, so `abortNoAlert` conforms.\n\n5. **Permitted behavior.** Continuing when no rule requires an abort conforms. So does aborting when no rule requires one, since the RFC does not forbid it.\n\nEncoded as: if an abort with `illegal_parameter` is mandated (`!suiteMatches`, or `retryHadKeyShare && !groupMatches`), then the reaction must be `abortIllegalParameter` or `abortNoAlert`. Otherwise `S` is `true`.\n\n```lean\ndef mustAbortIllegal (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || (x.retryHadKeyShare && !x.groupMatches)\n\ndef permittedWhenAbortRequired (r : HelloAfterRetry.Reaction) : Bool :=\n  match r with\n  | .continues => false\n  | .abortIllegalParameter => true\n  | .abortOtherAlert => false\n  | .abortNoAlert => true\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if mustAbortIllegal x then permittedWhenAbortRequired x.reaction else true\n```",
+ "input_tokens": 8806,
+ "output_tokens": 5592,
+ "cost_usd": 0.004557,
+ "seconds": 26.45
+}

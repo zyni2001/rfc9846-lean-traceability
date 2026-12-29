@@ -1,0 +1,15 @@
+{
+ "key": "508d7ee6c10a17ce97c8f320",
+ "purpose": "stage_c:HelloExtensions:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23016,
+ "text": "The rules that bind a client here come from Section 9.2 (mandatory extensions, including \"supported_versions is REQUIRED for all ClientHello\") and Section 4.3 (duplicate types and the last-position rule for `pre_shared_key`), plus the client's PSK rule in 4.3.9.\n\n- **supported_versions:** Section 9.2 makes it REQUIRED for all ClientHello messages, so `supportedVersions` must be true.\n- **Without PSK:** `signature_algorithms` and `supported_groups` MUST both be present.\n- **Groups and shares:** `supported_groups` and `key_share` MUST appear together, in either direction. An empty `key_share` list is permitted, and the field models presence only.\n- **PSK modes:** a client that offers `pre_shared_key` MUST also send `psk_key_exchange_modes`.\n- **Position:** `pre_shared_key` MUST be the last extension.\n- **Uniqueness:** no two extensions in a block may share a type.\n\nFields with no counterpart in the domain (such as `signature_algorithms_cert` and `server_name`) are not modeled. The SHOULD rules and the server-side abort rules do not apply to client behavior and are omitted.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  x.supportedVersions &&\n  (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n  (x.supportedGroups == x.keyShare) &&\n  (!x.preSharedKey || x.pskModes) &&\n  !(x.preSharedKey && x.pskNotLast) &&\n  !x.duplicateType\n```",
+ "input_tokens": 8863,
+ "output_tokens": 4925,
+ "cost_usd": 0.0026759500000000003,
+ "seconds": 24.64
+}

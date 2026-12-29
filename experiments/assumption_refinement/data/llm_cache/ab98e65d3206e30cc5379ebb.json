@@ -1,0 +1,15 @@
+{
+ "key": "ab98e65d3206e30cc5379ebb",
+ "purpose": "stage_c:CcsReceive:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4538,
+ "text": "The RFC's rules for a change_cipher_spec record that arrives after the first ClientHello and before the peer's Finished, plus the unexpected-record-type rule, fix one permitted reaction per situation:\n\n- **Protected record** (`isProtected = true`): the RFC says a protected change_cipher_spec \"MUST abort the handshake with an 'unexpected_message' alert.\" This holds in every phase. Only `abortUnexpectedMessage` is permitted.\n- **Unprotected, payload not the single byte 0x01**: the RFC says \"any other change_cipher_spec value … MUST abort the handshake with an 'unexpected_message' alert.\" Only `abortUnexpectedMessage` is permitted.\n- **Unprotected, single byte 0x01, phase `awaitingServerHello` or `beforeServerFinished`**: the implementation \"MUST simply drop it without further processing.\" Only `drops` is permitted.\n- **Unprotected, single byte 0x01, phase `afterServerFinished`**: the record is after the peer's Finished, so it \"MUST be treated as an unexpected record type,\" and an unexpected record type requires termination with \"unexpected_message.\" Only `abortUnexpectedMessage` is permitted.\n\nNo situation permits `abortOtherAlert` or `abortNoAlert`, because each abort case names the `unexpected_message` alert. `S` is true exactly when the client's reaction is among the permitted reactions for its situation.\n\n```lean\ndef permittedReactions (x : CcsReceive) : List CcsReceive.Reaction :=\n  if x.isProtected then\n    [.abortUnexpectedMessage]\n  else if !x.singleByteOne then\n    [.abortUnexpectedMessage]\n  else\n    match x.phase with\n    | .afterServerFinished => [.abortUnexpectedMessage]\n    | _ => [.drops]\n\ndef S (x : CcsReceive) : Bool :=\n  (permittedReactions x).any (fun r => decide (r = x.reaction))\n```",
+ "input_tokens": 2520,
+ "output_tokens": 5191,
+ "cost_usd": 0.0027460900000000005,
+ "seconds": 25.36
+}

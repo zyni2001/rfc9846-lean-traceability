@@ -1,0 +1,15 @@
+{
+ "key": "cd67c05067275f1d45390fe6",
+ "purpose": "stage_c_repair:KeyShareOffer:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8226,
+ "text": "The previous code failed because of a stray `end` and a dangling docstring, so the file below has no namespace blocks and no repeated declarations. It assumes the `KeyShareOffer` structure from the domain is already in scope.\n\nThe Boolean checks the mandatory rules that apply to the client's initial ClientHello `key_share`:\n\n- **Shares are a subsequence of `supported_groups`** (same order, non-contiguous allowed). Every share must correspond to a supported group, and shares must appear in the same order.\n- **No duplicate groups** among the shares.\n- **Empty `client_shares` is allowed**, since the RFC says clients MAY send it.\n- **Syntax bounds:** `NamedGroup` is a `uint16`, so every group value must be below 65536. `named_group_list<2..2^16-1>` requires at least one group and a byte length of at most 65535. `client_shares<0..2^16-1>` bounds the total byte length, and each `KeyShareEntry` takes at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of `key_exchange`).\n- **Not checked:** SHOULD/RECOMMENDED behavior, key-generation independence, and key reuse, because the domain carries no key data.\n\n```lean\n/-- `isSubseq sub sup` holds when `sub` occurs inside `sup` as a subsequence (order preserved). -/\ndef isSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | y :: ys, x :: xs => if x == y then isSubseq ys xs else isSubseq (y :: ys) xs\n\n/-- `noDup l` holds when no value occurs twice in `l`. -/\ndef noDup : List Nat → Bool\n  | [] => true\n  | a :: l => !(l.contains a) && noDup l\n\n/-- Every group value fits the uint16 encoding of NamedGroup. -/\ndef allUInt16 (gs : List Nat) : Bool :=\n  gs.all (fun g => decide (g < 65536))\n\n/-- `S x` is true exactly when the initial-ClientHello key_share offer violates no mandatory\n    rule of RFC 9846 §4.3.8 (and the syntax bounds it implies). -/\ndef S (x : KeyShareOffer) : Bool :=\n  (decide (1 ≤ x.supported.length) && decide (2 * x.supported.length ≤ 65535)\n    && allUInt16 x.supported)\n  && (decide (5 * x.shares.length ≤ 65535) && allUInt16 x.shares)\n  && noDup x.shares\n  && isSubseq x.shares x.supported\n```",
+ "input_tokens": 4017,
+ "output_tokens": 5956,
+ "cost_usd": 0.0037812,
+ "seconds": 29.85
+}

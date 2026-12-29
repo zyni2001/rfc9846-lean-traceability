@@ -1,0 +1,15 @@
+{
+ "key": "2cdf3ae3f5eac659c08d7c96",
+ "purpose": "stage_c:ServerHelloChecks:assume-guarantee:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8546,
+ "text": "I encoded four mandatory rules from the RFC text, each as a trigger and the alert it requires. The client's reaction must match the required alert whenever a trigger holds. Behavior the RFC leaves open is unconstrained.\n\n**Assumptions and guarantees:**\n\n1. **legacy_version.** If the server indicates TLS 1.3 (`version = tls13`) and `legacy_version ≠ 0x0303`, the client MUST abort with `protocol_version`.\n2. **legacy_session_id_echo.** If the echo does not match the ClientHello's `legacy_session_id`, the client MUST abort with `illegal_parameter`. The text does not restrict this to TLS 1.3, so it applies to any ServerHello.\n3. **cipher_suite.** If the selected suite was not offered, the client MUST abort with `illegal_parameter`.\n4. **legacy_compression_method.** If a TLS 1.3 ServerHello carries a value other than 0, the client MUST abort with `illegal_parameter`. For other versions the excerpt gives no reaction, so no rule applies.\n5. **server_share group.** If the group was not one the client sent a share for, the client MUST abort with `illegal_parameter`. This rule comes from RFC 8446 §4.2.8, which is not in the excerpt, so verify it against the full text.\n\nWhere two triggers hold together, the client must send one of the two mandated alerts. The RFC does not say which, so either is accepted. No trigger means no constraint, because the RFC does not require a client to continue. The downgrade-marker check in Random does not apply, since the situation excludes it.\n\n```lean\ndef protocolVersionTrigger (x : ServerHelloChecks) : Bool :=\n  x.version == ServerHelloChecks.Version.tls13 &&\n    x.legacyVersion != ServerHelloChecks.LegacyVersion.v0303\n\ndef illegalParameterTrigger (x : ServerHelloChecks) : Bool :=\n  !x.echoMatches || !x.suiteOffered ||\n    (x.version == ServerHelloChecks.Version.tls13 && !x.compressionZero) ||\n    !x.groupShared\n\ndef S (x : ServerHelloChecks) : Bool :=\n  (!protocolVersionTrigger x ||\n      (x.reaction == ServerHelloChecks.Reaction.abortProtocolVersion ||\n        (illegalParameterTrigger x &&\n          x.reaction == ServerHelloChecks.Reaction.abortIllegalParameter))) &&\n  (!illegalParameterTrigger x ||\n      (x.reaction == ServerHelloChecks.Reaction.abortIllegalParameter ||\n        (protocolVersionTrigger x &&\n          x.reaction == ServerHelloChecks.Reaction.abortProtocolVersion)))\n```",
+ "input_tokens": 4149,
+ "output_tokens": 10267,
+ "cost_usd": 0.0053,
+ "seconds": 48.02
+}

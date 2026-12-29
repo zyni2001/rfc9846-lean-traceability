@@ -1,0 +1,15 @@
+{
+ "key": "2f964b55e1f7ed4bc326dff1",
+ "purpose": "stage_c:ClientCertificate:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16286,
+ "text": "**Permitted behaviours per situation.** In every case the handshake completes, so the client must send Finished.\n\n| `requested` | `suitable` | Permitted `certificate` | `sendsCertificateVerify` |\n|---|---|---|---|\n| false | either | `omitted` | false |\n| true | false | `emptyList` | false |\n| true | true | `nonEmptyList` | true |\n| true | true | `emptyList` | false |\n\n**Basis for each rule:**\n- **Certificate presence (§4.5.1):** the client sends a Certificate message if and only if the server sent a CertificateRequest.\n- **No suitable certificate (§4.5.1):** the `certificate_list` MUST be empty.\n- **Declining with a suitable certificate (§4.5.1.2):** no rule in the text requires the client to use it, and the client may \"continue the handshake anonymously\". An empty list therefore conforms.\n- **Finished (§4.5.1):** it MUST be sent even if the Certificate message is empty.\n- **CertificateVerify with a non-empty list (§4.5.2):** it is mandatory.\n\n**One interpretive call.** The excerpt has no explicit \"MUST NOT send CertificateVerify\" for an empty or omitted Certificate. I treat sending it as a violation for two reasons:\n- With no Certificate message, it cannot appear \"immediately after the Certificate message\", as §4.5.2 requires.\n- With an empty list, there is no end-entity key for the signature algorithm to be compatible with, although §4.5.2 requires that compatibility.\n\n**Fallback chains.** I read `suitable = true` as covering any certificate the client is allowed to send, including a §4.5.1.2 fallback chain.\n\n```lean\n/-- Which Certificate messages the client may send in a given situation. -/\ndef certificatePermitted (requested suitable : Bool) :\n    ClientCertificate.Certificate → Bool\n  -- Sent if and only if requested (§4.5.1).\n  | .omitted => !requested\n  -- Required when nothing is suitable; also allowed as declining (anonymous).\n  | .emptyList => requested\n  -- Only when requested and a suitable certificate is available.\n  | .nonEmptyList => requested && suitable\n\n/-- CertificateVerify accompanies exactly a non-empty Certificate (§4.5.2). -/\ndef certificateVerifyPermitted\n    (certificate : ClientCertificate.Certificate) (sendsCV : Bool) : Bool :=\n  sendsCV == (certificate == .nonEmptyList)\n\ndef S (x : ClientCertificate) : Bool :=\n  certificatePermitted x.requested x.suitable x.certificate &&\n  certificateVerifyPermitted x.certificate x.sendsCertificateVerify &&\n  -- Finished MUST be sent regardless of the Certificate contents.\n  x.sendsFinished\n```",
+ "input_tokens": 6314,
+ "output_tokens": 2422,
+ "cost_usd": 0.049472,
+ "seconds": 19.25
+}

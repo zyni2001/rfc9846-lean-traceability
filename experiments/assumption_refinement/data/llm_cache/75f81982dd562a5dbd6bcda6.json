@@ -1,0 +1,15 @@
+{
+ "key": "75f81982dd562a5dbd6bcda6",
+ "purpose": "stage_c:SignatureOffer:assume-guarantee:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16659,
+ "text": "**Assumptions and client guarantees:**\n\n1. **Deprecated pair offered.** Assume the list contains a category-3 entry (MD5, SHA-224, or DSA pair). RFC 9846 §4.3.3 says these \"MUST NOT be offered or negotiated by any implementation,\" so the guarantee is that this situation never occurs.\n2. **Legacy pair offered.** Assume the list contains a category-2 (SHA-1) entry. Offering it is permitted (\"MAY appear\"), and negotiating it is only a SHOULD NOT. The client's mandatory duty is that it \"MUST list them as the lowest priority (listed after all other algorithms).\" So no non-legacy entry may follow any legacy entry.\n3. **Extension sent.** The domain premise is that the client sends `signature_algorithms`. Its `SignatureSchemeList` has `supported_signature_algorithms<2..2^16-2>`, a bound on the byte length. Each entry is 2 bytes, so the entry count must be between 1 and 32767.\n\nCategory 0 and category 1 (RSASSA-PKCS1-v1_5 with SHA-2) impose no constraint. Category 1 is only allowed \"for backward compatibility,\" which is a MAY. The SHA-1 ban on CertificateVerify signatures concerns signatures, not the offer, so it does not constrain this domain. The \"descending order of preference\" sentence is descriptive, not a MUST, so it is not checked.\n\n```lean\n/-- Material implication on Bool. -/\ndef implB (a b : Bool) : Bool := !a || b\n\n/-- Category 2: legacy SHA-1 scheme. -/\ndef isLegacy (c : Nat) : Bool := c == 2\n\n/-- Category 3: deprecated TLS 1.2 pair that MUST NOT be offered. -/\ndef isDeprecated (c : Nat) : Bool := c == 3\n\n/-- True iff some legacy entry is followed later by a non-legacy entry. -/\ndef legacyNotLast : List Nat → Bool\n  | [] => false\n  | c :: cs => (isLegacy c && cs.any (fun d => !isLegacy d)) || legacyNotLast cs\n\ndef S (x : SignatureOffer) : Bool :=\n  -- 1. A deprecated (category 3) pair present -> violation (MUST NOT be offered).\n  implB (x.schemes.any isDeprecated) false &&\n  -- 2. Legacy pair present -> every legacy entry must come after all others.\n  implB (x.schemes.any isLegacy) (!(legacyNotLast x.schemes)) &&\n  -- 3. Extension is sent -> its byte length 2 * count lies in [2, 2^16 - 2].\n  implB true (decide (2 ≤ 2 * x.schemes.length ∧ 2 * x.schemes.length ≤ 65534))\n```",
+ "input_tokens": 7079,
+ "output_tokens": 6514,
+ "cost_usd": 0.00345261,
+ "seconds": 31.64
+}

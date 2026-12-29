@@ -1,0 +1,15 @@
+{
+ "key": "5bad61598063b6ad863cee34",
+ "purpose": "stage_c:SecondClientHello:exceptions:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20108,
+ "text": "**Rules for the second ClientHello (RFC 4.2.2, with cross-references to 4.2.4, 4.3.2, and 4.3.8)**\n\n1. **Unchanged baseline (4.2.2).** The client \"MUST send the same ClientHello without modification, except as follows.\" Random, legacy_session_id, and cipher_suites are not among the listed exceptions, so each must be unchanged. The domain has no flag for legacy_version or compression methods, so nothing is encoded for them.\n2. **key_share when the HRR had one (4.2.2, 4.3.8).** If the HRR contained key_share, the client MUST replace the share list with a list holding a single KeyShareEntry for the selected group. The domain value `singleForSelected` is the only conforming case.\n3. **key_share when the HRR had none.** Replacement is allowed only \"if a key_share extension was supplied in the HelloRetryRequest.\" Otherwise the list must be unchanged, so `unchanged` is required.\n4. **cookie when the HRR had one (4.2.2, 4.3.2).** The client MUST copy the received contents into a cookie extension, so `copied` is required.\n5. **cookie when the HRR had none.** A cookie may be included only \"if one was provided in the HelloRetryRequest,\" so `absent` is required.\n6. **padding (4.2.2).** Adding, removing, or resizing padding is optional, so `paddingChanged` is unconstrained.\n\n**Exceptions and scope notes:**\n- early_data removal and PSK updates do not apply, because the first ClientHello offered neither.\n- \"Modifications allowed by a future extension\" has no representation in the domain, so it is not encoded.\n- Rules 2–5 are conditional on the HRR contents. Rule 1 applies to every case.\n- SHOULD-level guidance (for example, avoiding PSKs for other hashes) is not a mandatory rule and is not encoded.\n- Abort behavior concerns alerts sent instead of a second ClientHello. The domain does not model alerts or aborts, so it contributes nothing to `S`.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom == true &&\n  x.sameSessionId == true &&\n  x.sameSuites == true &&\n  (if x.retryHasKeyShare\n   then x.keyShare == SecondClientHello.KeyShare.singleForSelected\n   else x.keyShare == SecondClientHello.KeyShare.unchanged) &&\n  (if x.retryHasCookie\n   then x.cookie == SecondClientHello.Cookie.copied\n   else x.cookie == SecondClientHello.Cookie.absent)\n```",
+ "input_tokens": 7969,
+ "output_tokens": 5215,
+ "cost_usd": 0.00281049,
+ "seconds": 25.72
+}

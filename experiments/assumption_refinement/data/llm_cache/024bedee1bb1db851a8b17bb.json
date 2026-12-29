@@ -1,0 +1,15 @@
+{
+ "key": "024bedee1bb1db851a8b17bb",
+ "purpose": "stage_c:SignatureOffer:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16566,
+ "text": "`S` checks three rules that apply to the offered list:\n\n1. **Syntax bound.** `supported_signature_algorithms<2..2^16-2>` is measured in bytes, and each `SignatureScheme` takes 2 bytes. The list must therefore have between 1 and 32767 entries.\n2. **Unallocated TLS 1.2 pairs (category 3).** These \"MUST NOT be offered or negotiated by any implementation\", so none may appear.\n3. **SHA-1 ordering (category 2).** Clients offering these \"MUST list them as the lowest priority\". Once a category 2 entry appears, every later entry must also be category 2.\n\nThe following are not treated as violations:\n- **RSASSA-PKCS1-v1_5 (category 1):** these MAY appear, in any position relative to category 0.\n- **SHA-1 offers:** offering them at all is allowed, including a list made only of SHA-1 schemes. The \"SHOULD NOT negotiate\" wording is not mandatory.\n- **Duplicates and preference order:** apart from the SHA-1 rule, the text sets no mandatory rule on either.\n\nThe domain description only defines categories 0–3. I treat any larger number as an unspecified non-legacy algorithm. It is not forbidden, but it may not follow a SHA-1 entry.\n\n```lean\n/-- Maximum number of entries: the vector is at most 2^16-2 bytes, 2 bytes per scheme. -/\ndef maxSchemes : Nat := (2 ^ 16 - 2) / 2\n\n/-- `supported_signature_algorithms<2..2^16-2>`: between 1 and 32767 entries. -/\ndef lengthOk (l : List Nat) : Bool :=\n  decide (1 ≤ l.length) && decide (l.length ≤ maxSchemes)\n\n/-- Deprecated, unallocated TLS 1.2 pairs MUST NOT be offered. -/\ndef noDeprecatedPairs (l : List Nat) : Bool :=\n  l.all (fun c => c != 3)\n\n/-- Legacy SHA-1 schemes MUST be listed after all other algorithms:\n    from the first SHA-1 entry on, every entry is SHA-1. -/\ndef sha1Last (l : List Nat) : Bool :=\n  (l.dropWhile (fun c => c != 2)).all (fun c => c == 2)\n\ndef S (x : SignatureOffer) : Bool :=\n  lengthOk x.schemes && noDeprecatedPairs x.schemes && sha1Last x.schemes\n```",
+ "input_tokens": 6995,
+ "output_tokens": 1461,
+ "cost_usd": 0.042586,
+ "seconds": 13.17
+}

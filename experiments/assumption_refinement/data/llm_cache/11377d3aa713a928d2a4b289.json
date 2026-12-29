@@ -1,0 +1,15 @@
+{
+ "key": "11377d3aa713a928d2a4b289",
+ "purpose": "stage_c:CompatibilityMode:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13306,
+ "text": "The mandatory client rules that touch these four fields are:\n\n1. **legacy_session_id (4.2.2):** In compatibility mode the field MUST be non-empty. A client not offering a pre-TLS 1.3 session MUST generate a new 32-byte value, so with no cached session the value must be `fresh32`. Otherwise (not in compatibility mode) it MUST be zero-length. The cached-value rule is a SHOULD, so a client that sends empty without a cached session, or that does not echo its cache, only departs from a SHOULD and conforms. A `cachedValue` can only be sent if the client has one.\n2. **Dummy change_cipher_spec (E.4):** A compatibility-mode client sends the dummy record. With early data it is placed after the first ClientHello, and without early data it is placed before the second flight. Early data is not a field in this domain, so the rule reduces to `compatMode → sendsCcs`. Outside compatibility mode, sending the record is permitted (Section 5 defines the type and allows either side to send it), so it is not constrained.\n3. **Abort behavior:** The domain has no abort or post-abort state, so the abort clauses do not affect `S`.\n\n```lean\ndef S (x : CompatibilityMode) : Bool :=\n  let sid := x.sessionId\n  -- Session-ID and CCS rules, split by compatibility mode\n  let modeOk :=\n    if x.compatMode then\n      -- non-empty; a client with no cached session MUST generate a fresh 32-byte value;\n      -- the dummy change_cipher_spec is sent in compatibility mode\n      sid != .empty &&\n      (x.hasCachedOldSession || sid == .fresh32) &&\n      x.sendsCcs\n    else\n      -- outside compatibility mode, legacy_session_id MUST be zero-length\n      sid == .empty\n  -- a cached value can only be sent if the client actually has one\n  let cachedOk := sid != .cachedValue || x.hasCachedOldSession\n  modeOk && cachedOk\n```",
+ "input_tokens": 5527,
+ "output_tokens": 6138,
+ "cost_usd": 0.00324947,
+ "seconds": 29.86
+}

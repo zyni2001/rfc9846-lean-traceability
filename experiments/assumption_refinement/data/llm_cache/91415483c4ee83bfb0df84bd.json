@@ -1,0 +1,15 @@
+{
+ "key": "91415483c4ee83bfb0df84bd",
+ "purpose": "stage_c:HelloExtensions:policy-split:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23102,
+ "text": "The RFC's client-side mandatory rules for the ClientHello are the following. Each maps onto the Boolean fields.\n\n- **supported_versions is REQUIRED in every ClientHello** (§9.2), so `supportedVersions` must be true.\n- **No duplicate extension types** (§4.3): `duplicateType` must be false.\n- **pre_shared_key must be last** (§4.3, §4.3.11): `pskNotLast` must be false.\n- **A client offering pre_shared_key MUST send psk_key_exchange_modes** (§4.3.9): `preSharedKey → pskModes`. The reverse direction is not mandated.\n- **Without pre_shared_key, the ClientHello MUST contain signature_algorithms and supported_groups** (§9.2).\n- **supported_groups and key_share appear together**, in both directions (§9.2). An empty key_share list is allowed, and the field only records presence.\n- **signature_algorithms is REQUIRED for certificate authentication** (§9.2). A ClientHello with supported_groups can still lead to a full certificate-authenticated handshake if the server declines the PSK, so I require signature_algorithms whenever supported_groups is present. This is my reading of the RFC: a stricter reading would exempt PSK-only offers.\n\nLeft open, not encoded:\n- The server_name requirement (§9.2) has no field in the domain and binds implementations in general, not this ClientHello.\n- The mandatory-to-implement capability list describes what an implementation must support, not one ClientHello's behavior.\n- The `missing_extension`, `illegal_parameter`, and `decode_error` rules, and the §4.3.11 client verification steps, govern receiving or aborting. A client that merely sends a ClientHello is not in those situations.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- §9.2: supported_versions is REQUIRED for all ClientHello messages\n  x.supportedVersions &&\n  -- §4.3: there MUST NOT be more than one extension of the same type\n  !x.duplicateType &&\n  -- §4.3: pre_shared_key MUST be the last extension in the ClientHello\n  !x.pskNotLast &&\n  -- §4.3.9: a client MUST provide psk_key_exchange_modes if it offers pre_shared_key\n  (!x.preSharedKey || x.pskModes) &&\n  -- §9.2: without pre_shared_key, MUST contain signature_algorithms and supported_groups\n  (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n  -- §9.2: supported_groups present MUST be accompanied by key_share, and vice versa\n  (x.supportedGroups == x.keyShare) &&\n  -- §9.2: signature_algorithms is REQUIRED for certificate authentication,\n  -- which a ClientHello with (EC)DHE key shares can lead to\n  (!x.supportedGroups || x.signatureAlgorithms)\n```",
+ "input_tokens": 8888,
+ "output_tokens": 6915,
+ "cost_usd": 0.0036712000000000003,
+ "seconds": 32.12
+}

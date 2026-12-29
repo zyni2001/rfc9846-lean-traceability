@@ -1,0 +1,15 @@
+{
+ "key": "a948df43932dc28726b59726",
+ "purpose": "stage_c:KeyUpdateSend:assume-guarantee:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5729,
+ "text": "**Assumptions and guarantees**\n\n1. **Peer's update_requested is owed a response.** If `ownRequestPending` is false and the client has received an `update_requested` KeyUpdate (the `owesResponse` situation), then the RFC requires the client to send its own KeyUpdate with `update_not_requested` before its next Application Data record. The guarantee applies only when the client sends Application Data directly afterwards (`owesResponse && thenApplicationData`), so the KeyUpdate it sends now must be `keyUpdateNotRequested`. Sending nothing, or sending `update_requested`, violates this. When no Application Data follows, the response may be deferred, so no obligation applies at this point.\n\n2. **Own pending request.** If the client has sent an `update_requested` KeyUpdate and has not received a KeyUpdate since (`ownRequestPending`), it MUST NOT send another `update_requested` KeyUpdate. Sending `keyUpdateRequested` now violates this. Sending `nothing` or `keyUpdateNotRequested` is allowed.\n\n**Points checked against the RFC's definitions**\n\n- An abort sends an alert, not a KeyUpdate, and the client sends no Application Data after it. So aborting cannot satisfy a case where `thenApplicationData` is true, and it does not weaken either guarantee.\n- The epoch limit and the key-usage rules are excluded by the domain's note that limits are far away.\n- Sending an unsolicited `update_not_requested` KeyUpdate is not forbidden, and sending `update_requested` when no request is pending is permitted by the RFC.\n- SHOULD and RECOMMENDED behavior does not appear here.\n\n```lean\ndef kuImp (a b : Bool) : Bool := !a || b\n\ndef S (x : KeyUpdateSend) : Bool :=\n  kuImp x.ownRequestPending (x.sends != .keyUpdateRequested) &&\n  kuImp (x.owesResponse && x.thenApplicationData) (x.sends == .keyUpdateNotRequested)\n```",
+ "input_tokens": 2980,
+ "output_tokens": 5629,
+ "cost_usd": 0.0034103000000000002,
+ "seconds": 27.85
+}

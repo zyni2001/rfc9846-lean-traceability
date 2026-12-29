@@ -1,0 +1,15 @@
+{
+ "key": "80133596de9b7f091c1f7b5a",
+ "purpose": "stage_c:SecondClientHello:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20017,
+ "text": "The client must resend the same ClientHello, changing only what the RFC's exception list permits. I checked each field against the mandatory rules:\n\n- **`sameRandom`, `sameSessionId`, `sameSuites`:** The exception list does not cover these, so each must be unchanged.\n- **`keyShare`:** If the HelloRetryRequest carried `key_share`, the client MUST replace the list with a single entry for the selected group. Otherwise the list must be unchanged. `otherChange` is never permitted.\n- **`cookie`:** If the HelloRetryRequest carried a cookie, the client MUST copy its contents. Otherwise the client may not add a cookie.\n- **`paddingChanged`:** Padding changes are explicitly optional, so they never cause a violation.\n- **Early data and PSK:** The structure says the first ClientHello offered neither, so these rules do not apply.\n\nThe RFC's abort rules concern the client's handling of a HelloRetryRequest and do not change what a sent ClientHello may contain, so the structure has no field for them.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  (x.sameRandom && x.sameSessionId && x.sameSuites) &&\n  (if x.retryHasKeyShare then x.keyShare == .singleForSelected\n   else x.keyShare == .unchanged) &&\n  (if x.retryHasCookie then x.cookie == .copied\n   else x.cookie == .absent)\n```",
+ "input_tokens": 7945,
+ "output_tokens": 2993,
+ "cost_usd": 0.00169944,
+ "seconds": 17.09
+}

@@ -1,0 +1,15 @@
+{
+ "key": "94d2913c8d035b76cea56bf5",
+ "purpose": "stage_c:SignatureOffer:policy-split:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16652,
+ "text": "The RFC makes three client-side requirements on this extension that a list of categories can check:\n\n1. **Length bound.** `SignatureSchemeList` is declared as `supported_signature_algorithms<2..2^16-2>`. The bounds are on the encoded length in octets, and each `SignatureScheme` is two octets, so the entry count `n` must satisfy `2 ≤ 2n ≤ 65534`.\n2. **Category 3 is forbidden.** Section 4.3.3 says the deprecated TLS 1.2 pairs (MD5, SHA-224, DSA) \"MUST NOT be offered or negotiated by any implementation.\"\n3. **Legacy SHA-1 entries go last.** Category 2 may appear for backward compatibility, but \"clients offering these values MUST list them as the lowest priority (listed after all other algorithms).\" So once a category-2 entry appears, every later entry must also be category 2.\n\nLeft out on purpose:\n- Category 1 and category 0 entries are permitted, so they impose no constraint.\n- \"Descending order of preference\" is a description of how the client ranks its own choices, so it is policy and not checked here.\n- The SHOULD NOT on negotiating legacy algorithms is not a MUST.\n- The CertificateVerify and key-type rules govern signatures and keys, not the offer.\n- The requirement that a client sending this extension must do so when it wants certificate authentication is a condition on the situation, and the domain only describes the case where the extension is sent.\n\n```lean\n/-- Scans the category list. `seen` records whether a category-2 (legacy SHA-1) entry\nhas already occurred. After that point every entry must also be category 2. -/\ndef legacyLast (seen : Bool) : List Nat → Bool\n  | [] => true\n  | c :: cs => if seen then (c == 2) && legacyLast true cs else legacyLast (c == 2) cs\n\n/-- Client conformance of the signature_algorithms offer under RFC 9846 Sections 4.3.3\nand 4.5.2 and the list bound in the SignatureSchemeList syntax. -/\ndef S (x : SignatureOffer) : Bool :=\n  -- SignatureSchemeList syntax bound: 2 ≤ 2n ≤ 2^16 - 2 octets, two octets per entry\n  Nat.ble 2 (2 * x.schemes.length) && Nat.ble (2 * x.schemes.length) 65534 &&\n  -- category 3 (MD5, SHA-224, DSA pairs) MUST NOT be offered\n  x.schemes.all (fun c => c != 3) &&\n  -- category 2 (legacy SHA-1) MUST be listed after all other algorithms\n  legacyLast false x.schemes\n```",
+ "input_tokens": 7077,
+ "output_tokens": 3848,
+ "cost_usd": 0.0033391999999999996,
+ "seconds": 21.46
+}

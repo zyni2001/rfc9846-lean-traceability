@@ -1,0 +1,15 @@
+{
+ "key": "cd45ea5984970f648d5c0d8c",
+ "purpose": "stage_c:SignatureOffer:policy-split:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10203,
+ "text": "The RFC imposes three mandatory constraints on what a client sends in `signature_algorithms`:\n\n1. **Deprecated TLS 1.2 pairs (category 3) MUST NOT be offered.** The RFC says MD5, SHA-224, and DSA \"MUST NOT be offered or negotiated by any implementation.\" Any category-3 entry violates a rule.\n2. **Legacy SHA-1 schemes (category 2) MAY appear, but only as the lowest priority.** The RFC says clients \"MUST list them as the lowest priority (listed after all other algorithms).\" So no non-legacy entry may follow a legacy entry. The \"SHOULD NOT negotiate\" language is a SHOULD and is left to policy.\n3. **Syntax bound.** `supported_signature_algorithms<2..2^16-2>` bounds the encoded byte length. Each `SignatureScheme` is 2 bytes, so the entry count `n` satisfies `2 ≤ 2n ≤ 2^16-2`, which gives `1 ≤ n ≤ 32767`.\n\nCategory 1 (RSASSA-PKCS1-v1_5 with SHA-2) and category 0 are permitted. The RFC says the RSASSA-PKCS1-v1_5 values \"MAY appear\" in the extension for TLS 1.2 backward compatibility. The descending-preference sentence is descriptive, not a MUST, so I did not encode it. Key-type matching, the certificate-authentication requirement, and server-side SHA-1 rules are not client-offer constraints, so they are not encoded here.\n\n```lean\n/-- Legacy flag scan: once a category-2 (legacy SHA-1) entry has appeared,\n    every later entry must also be category 2. -/\ndef legacyLowestFrom : Bool → List Nat → Bool\n  | _, [] => true\n  | seen, c :: cs =>\n    if seen && c != 2 then false\n    else legacyLowestFrom (seen || c == 2) cs\n\n/-- RFC 9846 Section 4.3.3 client requirements on the signature_algorithms offer:\n    - category 3 (MD5, SHA-224, DSA pairs) MUST NOT be offered;\n    - legacy SHA-1 entries (category 2) MUST be listed after all other entries;\n    - the SignatureSchemeList vector length is bounded by <2..2^16-2> bytes,\n      i.e. between 1 and 32767 two-byte entries. -/\ndef S (x : SignatureOffer) : Bool :=\n  let l := x.schemes\n  decide (1 ≤ l.length ∧ l.length ≤ 32767) &&\n  !(l.contains 3) &&\n  legacyLowestFrom false l\n```",
+ "input_tokens": 4857,
+ "output_tokens": 3713,
+ "cost_usd": 0.00203008,
+ "seconds": 19.35
+}

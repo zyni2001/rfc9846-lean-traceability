@@ -1,0 +1,15 @@
+{
+ "key": "99115e048d08492cbcfedde3",
+ "purpose": "stage_c:CompatibilityMode:policy-split:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 9743,
+ "text": "The ClientHello rules in the supplied 4.2.2 text that the model can express are all about `legacy_session_id`:\n\n- **Compatibility mode:** the field MUST be non-empty. A client that is not offering a pre-TLS 1.3 session MUST generate a new 32-byte value. Sending the cached value is only SHOULD, and only applies when a cached session exists.\n- **Not in compatibility mode:** the field MUST be zero-length.\n\nCombining these:\n\n- With `compatMode` true, the conforming choices are `.fresh32` (always allowed) and `.cachedValue` (allowed only when `hasCachedOldSession` is true, since otherwise the client is not offering a pre-TLS 1.3 session). `.empty` violates the non-empty rule. `.otherNonEmpty` violates the rule that a client not offering a session MUST generate a new 32-byte value, because it is neither the cached value nor a fresh 32-byte value.\n- With `compatMode` false, only `.empty` conforms.\n\nOther points:\n\n- `hasCachedOldSession` and `sendsCcs` do not affect conformance, except through the `.cachedValue` case above. Choosing compatibility mode is a client policy, and whether to send the dummy change_cipher_spec is not a MUST in the supplied text. The dummy change_cipher_spec is described in Appendix D.4, which was not supplied, so I have not encoded it.\n- The abort-related wording in the request has no counterpart in this domain, because the model contains no abort or alert state. The cipher-suite, compression, and extension rules are also outside this domain.\n\n```lean\ndef S (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    (x.sessionId == CompatibilityMode.SessionId.cachedValue && x.hasCachedOldSession)\n      || x.sessionId == CompatibilityMode.SessionId.fresh32\n  else\n    x.sessionId == CompatibilityMode.SessionId.empty\n```",
+ "input_tokens": 4370,
+ "output_tokens": 6176,
+ "cost_usd": 0.0039618000000000006,
+ "seconds": 31.13
+}

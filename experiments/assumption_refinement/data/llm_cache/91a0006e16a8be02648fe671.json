@@ -1,0 +1,15 @@
+{
+ "key": "91a0006e16a8be02648fe671",
+ "purpose": "stage_c:SignatureOffer:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16681,
+ "text": "The client's offer is a list of scheme categories, so the mandatory rules that apply to it are:\n\n1. **Syntax bound.** `supported_signature_algorithms<2..2^16-2>` bounds the encoded length in bytes. Each SignatureScheme is two bytes, so the list holds between 1 and 32767 entries.\n2. **Deprecated pairs (category 3).** \"They MUST NOT be offered or negotiated by any implementation.\" Any such entry violates the RFC.\n3. **Legacy SHA-1 ordering (category 2).** Legacy values \"MAY appear\" for backward compatibility, but \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms).\" So once a category-2 entry appears, every later entry must also be category 2. Categories 0 and 1 count as \"other algorithms.\"\n\nCategory 0 and 1 entries carry no prohibition. Preference order among them is a SHOULD-level matter (\"descending order of preference\" is not a MUST), so it does not affect `S`. Categories outside 0–3 are not described by the domain, so I do not treat them as violations.\n\n```lean\n/-- Once a category-2 (legacy SHA-1) entry appears, every later entry must also be category 2. -/\ndef legacyLast : List Nat → Bool\n  | [] => true\n  | c :: cs => if c == 2 then cs.all (fun d => d == 2) else legacyLast cs\n\ndef S (x : SignatureOffer) : Bool :=\n  decide (1 ≤ x.schemes.length) &&\n  decide (x.schemes.length ≤ 32767) &&\n  !(x.schemes.any (fun c => c == 3)) &&\n  legacyLast x.schemes\n```",
+ "input_tokens": 7084,
+ "output_tokens": 2491,
+ "cost_usd": 0.0026620999999999997,
+ "seconds": 14.77
+}

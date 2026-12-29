@@ -1,0 +1,15 @@
+{
+ "key": "b585adfd6d255192fca6742a",
+ "purpose": "stage_c:KeyUpdateSend:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6867,
+ "text": "The client's mandatory KeyUpdate rules reduce to two constraints on `sends`.\n\n1. **Owed response.** If the client received a KeyUpdate with `update_requested` and has not sent a KeyUpdate since (`owesResponse`), it MUST send a KeyUpdate with `update_not_requested` before its next Application Data record. So if `thenApplicationData` holds, `sends` must be `.keyUpdateNotRequested`. Otherwise the rule is not triggered, because it only constrains the next Application Data record.\n2. **No repeated request.** Until the peer sends a KeyUpdate, the sender MUST NOT send another `update_requested` (`ownRequestPending`). So `sends = .keyUpdateRequested` is a violation whenever `ownRequestPending` holds.\n\nOther rules are not represented in the domain and so impose no constraint here: the 2^48-1 epoch limit (the domain says key usage limits are far away), the requirement to encrypt KeyUpdates under old keys, and the requirement to use the next key generation after sending. The \"SHOULD ignore the update_requested flag\" guidance is not mandatory. For abort, the RFC's mechanism is a fatal alert, which is not Application Data. So aborting is modeled by `thenApplicationData = false`, and no extra case is needed.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  let owedOk := !(x.owesResponse && x.thenApplicationData) || (x.sends == .keyUpdateNotRequested)\n  let requestOk := !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n  owedOk && requestOk\n```",
+ "input_tokens": 3388,
+ "output_tokens": 3926,
+ "cost_usd": 0.00212208,
+ "seconds": 20.43
+}

@@ -1,0 +1,15 @@
+{
+ "key": "f7580610d73e556f8af2f1f1",
+ "purpose": "stage_c:SignatureCheck:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6644,
+ "text": "The RFC imposes three mandatory client rules on a server CertificateVerify that the client has already checked against the certificate chain:\n\n1. **SHA-1 is never valid.** \"The SHA-1 algorithm MUST NOT be used in any signatures of CertificateVerify messages,\" so a `sha1Legacy` signature counts as a failed verification, whatever `verifies` says.\n2. **The receiver MUST verify.** The verification takes the content, the end-entity public key, and the signature. An incompatible key (`fitsKey = false`) cannot verify, so it is a failure.\n3. **Failure has one required response.** \"If the verification fails, the receiver MUST terminate the handshake with a 'decrypt_error' alert.\" Accepting, aborting with any other alert, or aborting with no alert all violate this.\n\nThe `offered` field does not constrain the client. The \"MUST be one offered\" rule binds the server, and the verification process does not consult the client's extension. So an unoffered scheme that verifies is not a client violation. If verification succeeds and the scheme is not SHA-1, the RFC imposes no mandatory client reaction, so every reaction conforms.\n\n```lean\n/-- Verification fails: the signature is invalid because it does not verify under\n    the certificate's key, the scheme is incompatible with that key, or the scheme is\n    SHA-1, which MUST NOT be used in CertificateVerify. -/\ndef verificationFails (x : SignatureCheck) : Bool :=\n  !x.verifies || !x.fitsKey || x.scheme == SignatureCheck.Scheme.sha1Legacy\n\n/-- S x = true iff the client's reaction violates no mandatory rule of RFC 9846 4.5.2. -/\ndef S (x : SignatureCheck) : Bool :=\n  if verificationFails x then\n    x.reaction == SignatureCheck.Reaction.abortDecryptError\n  else\n    true\n```\n\n```lean\n-- (Full code block as shown above; repeated here for the final output requirement.)\ndef verificationFails (x : SignatureCheck) : Bool :=\n  !x.verifies || !x.fitsKey || x.scheme == SignatureCheck.Scheme.sha1Legacy\n\ndef S (x : SignatureCheck) : Bool :=\n  if verificationFails x then\n    x.reaction == SignatureCheck.Reaction.abortDecryptError\n  else\n    true\n```",
+ "input_tokens": 3296,
+ "output_tokens": 7856,
+ "cost_usd": 0.00408559,
+ "seconds": 38.98
+}

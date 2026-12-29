@@ -1,0 +1,15 @@
+{
+ "key": "4181929009e39b563b500684",
+ "purpose": "stage_c:KeyUpdateSend:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6982,
+ "text": "The RFC's mandatory rules that this domain can express come from Section 4.7.3. Key-usage limits are excluded by the domain note, and the other rules concern states the domain does not model.\n\n**Permitted behaviors by situation**\n\n- **Owes a response, next record is Application Data** (`owesResponse && thenApplicationData`): the client must send `update_not_requested` first. Sending `nothing` or `update_requested` violates the MUST. Sending `update_not_requested` conforms.\n- **Owes a response, no Application Data next**: any `sends` value conforms, because the response is only required before the next Application Data record.\n- **Own request pending** (`ownRequestPending`): the client MUST NOT send `update_requested`. It may send `nothing` or `update_not_requested`.\n- **No obligation pending**: any `sends` value conforms. Sending `update_requested` is an ordinary request, and the RFC does not forbid it here.\n- **Aborting**: an endpoint that aborts sends an alert, not a KeyUpdate, so it sends `nothing`. Aborting conforms only when no Application Data follows, since `thenApplicationData` is false. Aborting does not excuse the obligation when Application Data follows.\n- **Not encoded**: the epoch limit (2^48-1), the rule that traffic after a KeyUpdate uses the new keys, and the rule that KeyUpdates are encrypted under the old keys. The domain does not model keys or epochs.\n\n**Encoding**\n\n```lean\n/-- RFC 8446 §4.7.3: if the client owes an update_not_requested response,\n    it MUST send that response prior to its next Application Data record. -/\ndef owedResponseViolated (x : KeyUpdateSend) : Bool :=\n  x.owesResponse && x.thenApplicationData &&\n    !(x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested)\n\n/-- RFC 8446 §4.7.3: until a subsequent KeyUpdate is received from the peer,\n    the sender MUST NOT send another KeyUpdate with update_requested. -/\ndef secondRequestViolated (x : KeyUpdateSend) : Bool :=\n  x.ownRequestPending && x.sends == KeyUpdateSend.Sends.keyUpdateRequested\n\n/-- True exactly when the client's behavior violates no mandatory rule of RFC 8446\n    that this domain can express. -/\ndef S (x : KeyUpdateSend) : Bool :=\n  !(owedResponseViolated x || secondRequestViolated x)\n```",
+ "input_tokens": 3421,
+ "output_tokens": 5412,
+ "cost_usd": 0.00286598,
+ "seconds": 27.51
+}

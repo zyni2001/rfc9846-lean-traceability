@@ -1,0 +1,15 @@
+{
+ "key": "2ca11fe1d87af9af7e34d9f4",
+ "purpose": "stage_c:ClientCertificate:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16171,
+ "text": "The client rules in RFC 9846 Section 4.5.1 and 4.5.2 reduce to three checks:\n\n1. **Certificate presence and content (4.5.1).** The client MUST send a Certificate message if and only if the server sent a CertificateRequest. If it was requested but no suitable certificate is available, the client MUST send a Certificate with an empty `certificate_list`. If it was not requested, sending a Certificate is a violation. The RFC does not forbid an empty list when a suitable certificate exists, so that case is allowed.\n2. **CertificateVerify (4.5.2).** The client MUST send CertificateVerify whenever it authenticates with a certificate, which the RFC defines as a non-empty Certificate message. A CertificateVerify is also not allowed without a non-empty Certificate, because it must follow the Certificate message and must be signed with the key of the certificate sent there.\n3. **Finished (4.5.1).** A Finished message MUST be sent regardless of whether the Certificate message is empty.\n\nThe RFC's permitted options, such as continuing anonymously or using a fallback chain, are treated as conforming. SHOULD-level guidance, such as ordering or extraneous certificates, is not modeled.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  let certOk : Bool :=\n    if x.requested then\n      x.certificate != ClientCertificate.Certificate.omitted &&\n        (x.suitable || x.certificate == ClientCertificate.Certificate.emptyList)\n    else\n      x.certificate == ClientCertificate.Certificate.omitted\n  let cvOk : Bool :=\n    x.sendsCertificateVerify == (x.certificate == ClientCertificate.Certificate.nonEmptyList)\n  let finishedOk : Bool := x.sendsFinished\n  certOk && cvOk && finishedOk\n```",
+ "input_tokens": 6338,
+ "output_tokens": 3822,
+ "cost_usd": 0.00209882,
+ "seconds": 19.27
+}

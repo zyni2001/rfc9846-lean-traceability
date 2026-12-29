@@ -1,0 +1,15 @@
+{
+ "key": "e75bfbf55adbfce1888acb97",
+ "purpose": "stage_c:RetryRequest:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6360,
+ "text": "The client's reaction is constrained by these mandatory rules:\n\n- **Second HelloRetryRequest:** if the client already processed one in this connection, it MUST abort with `unexpected_message`. This rule takes precedence over the others.\n- **Otherwise, abort conditions** (the client MUST NOT send a second ClientHello):\n  - The version is not TLS 1.3. The client offered only TLS 1.3, so it cannot continue.\n  - The key_share selects a group whose share was already sent, or a group that was not offered.\n  - The cipher suite was not offered. The RFC names no alert here, so any abort conforms.\n  - The HelloRetryRequest would not change the ClientHello (no cookie, and no new key share). The client MUST abort with `illegal_parameter`.\n  - The legacy_session_id_echo does not match. I assumed the standard `illegal_parameter` rule from Section 4.2.3, which is not quoted in the excerpt.\n- **Otherwise,** the client MUST process the extensions and send a second ClientHello.\n- **Alerts:** where the RFC names no alert, the alert is only a SHOULD (per the general alert rules), so aborting with no alert conforms.\n\n```lean\ndef S (x : RetryRequest) : Bool :=\n  let r := x.reaction\n  -- the HRR changes the ClientHello only if it carries a cookie or asks for a new share\n  let changes : Bool :=\n    x.hasCookie || x.keyShare == RetryRequest.KeyShare.offeredWithoutShare\n  let badKeyShare : Bool :=\n    x.keyShare == RetryRequest.KeyShare.alreadyShared ||\n    x.keyShare == RetryRequest.KeyShare.notOffered\n  let badVersion : Bool := x.version != RetryRequest.Version.tls13\n  -- some MUST-abort condition holds, so continuing is forbidden\n  let mustAbort : Bool :=\n    badVersion || badKeyShare || !x.echoMatches || !x.suiteOffered || !changes\n  let illegal : Bool := r == RetryRequest.Reaction.abortIllegalParameter\n  let continues : Bool := r == RetryRequest.Reaction.sendsSecondHello\n  if x.secondRetry then\n    r == RetryRequest.Reaction.abortUnexpectedMessage\n  else\n    (x.echoMatches || illegal) &&   -- echo mismatch MUST abort with illegal_parameter\n    (changes || illegal) &&         -- no change MUST abort with illegal_parameter\n    (!mustAbort || !continues) &&   -- abort conditions forbid a second ClientHello\n    (mustAbort || continues)        -- otherwise a second ClientHello MUST be sent\n```",
+ "input_tokens": 3290,
+ "output_tokens": 17658,
+ "cost_usd": 0.00898691,
+ "seconds": 78.83
+}

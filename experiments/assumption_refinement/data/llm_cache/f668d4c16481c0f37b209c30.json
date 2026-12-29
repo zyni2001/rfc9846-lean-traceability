@@ -1,0 +1,15 @@
+{
+ "key": "f668d4c16481c0f37b209c30",
+ "purpose": "stage_c:SecondClientHello:assume-guarantee:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20110,
+ "text": "**Assumptions and guarantees**\n\nEach row is a triggering situation paired with what the client owes. Only mandatory rules are encoded. Padding is left unconstrained because the RFC makes its change optional (4.2.2).\n\n1. **HRR contained key_share** → the client MUST replace the shares with one entry for the selected group (4.2.2, 4.3.8). So `keyShare = singleForSelected`.\n2. **HRR had no key_share** → the key_share is a field the client MUST NOT modify (4.2.2 allows only the listed changes). So `keyShare = unchanged`. This also rules out `otherChange` in every case.\n3. **HRR contained cookie** → the client MUST copy the received contents (4.3.2). So `cookie = copied`.\n4. **HRR had no cookie** → adding a cookie is not a permitted modification (4.2.2). So `cookie = absent`.\n5. **Always** → random, legacy_session_id, and cipher_suites MUST be unchanged, since the RFC lists no exception for them (4.2.2). So `sameRandom`, `sameSessionId`, and `sameSuites` must all hold.\n6. **HRR had neither key_share nor cookie** → the HRR would not change the ClientHello, so the client MUST abort with `illegal_parameter` (4.2.4). An aborting endpoint sends an alert rather than a ClientHello, so no second ClientHello conforms here. This is encoded as the implication \"no key_share and no cookie ⇒ False\".\n\n```lean\n/-- Boolean implication: `bimp a b` means `a → b`. -/\ndef bimp (a b : Bool) : Bool := !a || b\n\ndef S (x : SecondClientHello) : Bool :=\n  -- HRR had key_share ⇒ key_share replaced by single entry for selected group\n  bimp x.retryHasKeyShare (x.keyShare == .singleForSelected) &&\n  -- HRR had no key_share ⇒ key_share list unchanged\n  bimp (!x.retryHasKeyShare) (x.keyShare == .unchanged) &&\n  -- HRR had cookie ⇒ cookie contents copied\n  bimp x.retryHasCookie (x.cookie == .copied) &&\n  -- HRR had no cookie ⇒ no cookie added\n  bimp (!x.retryHasCookie) (x.cookie == .absent) &&\n  -- random, legacy_session_id, cipher_suites unchanged\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n  -- no key_share and no cookie in HRR ⇒ client MUST abort (no second ClientHello)\n  !(!x.retryHasKeyShare && !x.retryHasCookie)\n```",
+ "input_tokens": 7978,
+ "output_tokens": 7597,
+ "cost_usd": 0.0053939,
+ "seconds": 36.83
+}

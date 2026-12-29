@@ -1,0 +1,15 @@
+{
+ "key": "753af4a4344f1c38308c5089",
+ "purpose": "stage_c:HelloAfterRetry:policy-split:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22570,
+ "text": "The RFC imposes two mandatory client rules on this situation. Both require the client to abort, and both allow the abort to carry no alert.\n\n1. **Cipher suite.** The ServerHello's cipher suite must match the HelloRetryRequest's, or the client MUST abort with `illegal_parameter`. If `suiteMatches` is false, the reaction must be an abort.\n2. **Group.** When the HelloRetryRequest contained `key_share`, the client MUST verify that the ServerHello's group equals `selected_group`, or abort with `illegal_parameter`. The domain's `groupMatches` records that comparison. I assume the situation is asymmetric key establishment, since the domain describes a `server_share`. When the HelloRetryRequest had no `key_share`, the RFC states no explicit client abort rule for a group mismatch, so that case is unconstrained.\n\nSection 6.2 defines \"abort with an X alert\" as MUST send X *if it sends any alert*. So an abort with no alert conforms, and an abort with any other alert does not. Continuing is a violation whenever a rule applies. When no rule applies, every reaction conforms.\n\n```lean\n/-- Conforming reactions to a mandatory \"abort the handshake with an\n    illegal_parameter alert\" rule (RFC 8446 §6.2): the client must abort,\n    and if it sends any alert, that alert must be illegal_parameter.\n    Sending no alert is permitted. -/\ndef abortsWithIllegalParameterOrSilently (r : HelloAfterRetry.Reaction) : Bool :=\n  r == .abortIllegalParameter || r == .abortNoAlert\n\ndef S (x : HelloAfterRetry) : Bool :=\n  -- §4.2.3 Server Hello: cipher suite must equal the HelloRetryRequest's.\n  let suiteOk : Bool :=\n    x.suiteMatches || abortsWithIllegalParameterOrSilently x.reaction\n  -- §4.3.8 Key Share: if the HelloRetryRequest had key_share, the server_share\n  -- group must equal selected_group.\n  let groupOk : Bool :=\n    !(x.retryHadKeyShare && !x.groupMatches) ||\n      abortsWithIllegalParameterOrSilently x.reaction\n  suiteOk && groupOk\n```",
+ "input_tokens": 8806,
+ "output_tokens": 6668,
+ "cost_usd": 0.005095000000000001,
+ "seconds": 32.41
+}

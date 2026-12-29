@@ -1,0 +1,15 @@
+{
+ "key": "4da675a29453decde8227525",
+ "purpose": "stage_c:SignatureOffer:assume-guarantee:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10210,
+ "text": "**Assumptions and guarantees**\n\n1. **Every offer (the client wants certificate authentication, so it sends this extension).** The client must send a `SignatureSchemeList` whose length is within the syntax bound `<2..2^16-2>`. Each entry is 2 bytes, so this allows 1 to 32767 entries.\n2. **The offer contains a legacy SHA-1 scheme (category 2).** The client MUST list these as the lowest priority, after all other algorithms. Equivalently, once a category-2 entry appears, every later entry is also category 2. Using category 2 at all is only a SHOULD NOT, so it is not a violation by itself.\n3. **The offer contains a deprecated TLS 1.2 pair (category 3: MD5, SHA-224, DSA).** The RFC says these \"MUST NOT be offered or negotiated by any implementation,\" so the guarantee is false.\n4. **Category 0 and category 1 entries.** The RFC permits RSASSA-PKCS1-v1_5 with SHA-2 to appear in `signature_algorithms` \"for backward compatibility,\" and it places no requirement on category 0. Neither creates an obligation, so they add no constraint.\n\nEach pair is encoded as `imp trigger guarantee`, and `S` is the conjunction of the pairs.\n\n```lean\ndef imp (a b : Bool) : Bool := !a || b\n\n/-- Every category-2 entry must be followed only by category-2 entries. -/\ndef legacyLast : List Nat → Bool\n  | [] => true\n  | c :: cs => (c != 2 || cs.all (fun d => d == 2)) && legacyLast cs\n\ndef S (x : SignatureOffer) : Bool :=\n  let cs := x.schemes\n  imp true (decide (1 ≤ cs.length ∧ cs.length ≤ 32767)) &&\n  imp (cs.contains 2) (legacyLast cs) &&\n  imp (cs.contains 3) false\n```",
+ "input_tokens": 4855,
+ "output_tokens": 5232,
+ "cost_usd": 0.0035868,
+ "seconds": 27.29
+}

@@ -1,0 +1,15 @@
+{
+ "key": "8178acdf78e11d85e6098790",
+ "purpose": "stage_c:KeyUpdateSend:weaken-strengthen:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5734,
+ "text": "The RFC imposes two client obligations that bear on what is sent, and I encode each as a violation.\n\n1. **Response obligation.** If the peer's KeyUpdate had `update_requested`, the client \"MUST send a KeyUpdate of its own with request_update set to update_not_requested prior to sending its next Application Data record.\" So `owesResponse && thenApplicationData` requires `sends = keyUpdateNotRequested`. Sending nothing, or sending `update_requested`, violates this. When `thenApplicationData` is false, the obligation has not yet come due, so the situation is not a violation.\n\n2. **No repeated request.** \"Until receiving a subsequent KeyUpdate from the peer, the sender MUST NOT send another KeyUpdate with request_update set to update_requested.\" So `ownRequestPending && sends = keyUpdateRequested` is a violation.\n\nChecking the draft against the method:\n\n- **Permitted behavior it might reject:** an unsolicited `update_not_requested` when nothing is owed (permitted, so it must pass); an `update_requested` sent while a response is still owed but no application data follows (the RFC only constrains the response before the next application data, so it must pass); and an abort, where the client sends an alert rather than a KeyUpdate and sends no application data (must pass). The draft accepts all three.\n- **Prohibited behavior it might accept:** sending `update_requested` while a request is already pending is rejected by the second clause. Sending nothing while owing a response and then sending application data is rejected by the first clause.\n\nThe key-generation rules, the 2^48−1 epoch limit, and the pre-Finished rules have no representation in this domain, so they are not encoded.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  !((x.owesResponse && x.thenApplicationData && !(x.sends == .keyUpdateNotRequested)) ||\n    (x.ownRequestPending && x.sends == .keyUpdateRequested))\n```",
+ "input_tokens": 2985,
+ "output_tokens": 5671,
+ "cost_usd": 0.00299055,
+ "seconds": 28.87
+}

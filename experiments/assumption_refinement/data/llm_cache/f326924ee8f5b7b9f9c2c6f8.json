@@ -1,0 +1,15 @@
+{
+ "key": "f326924ee8f5b7b9f9c2c6f8",
+ "purpose": "document:tls.Wire.Presentation",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You audit a Lean 4 formalization of a TLS 1.3 client against RFC 9846. You are precise and cite exact text.",
+ "prompt_chars": 18768,
+ "text": "I judged these only from the comments, report and proposals you supplied, without reading the Lean source. None of the five is covered by an \"Unspecified in RFC 9846\" or \"OpenSSL deviates from RFC 9846\" comment, or by the report's declared scope.\n\n```json\n[\n {\"id\": 161, \"status\": \"undocumented\", \"evidence\": \"\", \"valid\": \"unclear\", \"reason\": \"The quoted code does bound the re-encoded length, and line 96 (\\\"elements whose encodings take `floor` to `ceiling` bytes\\\") does not say this may differ from the wire length, but a real divergence needs a codec that does not reproduce its consumed bytes, and the witness's codec is hypothetical, with the `Codec` and `ofFields` definitions not shown.\"},\n {\"id\": 162, \"status\": \"undocumented\", \"evidence\": \"\", \"valid\": false, \"reason\": \"Per lines 17-18 an enumerated type is its `UInt8` or `UInt16` number, so unknown values need not fail to decode and can be ignored by the caller, while the witness assumes a closed-enum codec that the comments indicate is not how enums are modeled.\"},\n {\"id\": 163, \"status\": \"undocumented\", \"evidence\": \"\", \"valid\": true, \"reason\": \"Lines 11, 66 and 73 name the `uint8` and `uint16` codecs without saying that `uint24`, `uint32` and `uint64` are absent, so this is a real gap in this module as described, though it does not show that other modules cannot read those fields.\"},\n {\"id\": 164, \"status\": \"comment\", \"evidence\": \"A `select` (§3.8) is read\\nas the bytes it takes, and then by its tag.\", \"valid\": false, \"reason\": \"The pair instance models sequential fields, and the comment states that variants are instead handled in a separate tag-dependent step, so needing a hand-written codec is not a departure from the quoted RFC text.\"},\n {\"id\": 165, \"status\": \"undocumented\", \"evidence\": \"\", \"valid\": true, \"reason\": \"The instance type `Vector UInt8 (n + 1)` excludes length zero, which the quoted multiple-of-size rule does not exclude, and line 82 (\\\"`opaque T[n]`: the `n` bytes.\\\") does not mention this, although the witness shows no practical effect on TLS messages.\"}\n]\n```\n\nTwo judgment calls could reasonably go the other way:\n- **164:** I counted the `select` comment as \"comment\" because it says how tag-dependent data is read. It does not literally say that the pair instance ignores the first field's value, so a stricter reading would give \"undocumented\".\n- **161:** To settle validity, check whether `Codec` carries a round-trip law and whether any codec used inside a `Vec` re-encodes differently from the bytes it consumed.",
+ "input_tokens": 8361,
+ "output_tokens": 3328,
+ "cost_usd": 0.06672,
+ "seconds": 26.11
+}

@@ -1,0 +1,15 @@
+{
+ "key": "441dbd6197773da7812b7c14",
+ "purpose": "stage_c:CcsReceive:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4514,
+ "text": "**Rules from RFC 9846 §5 (Record Protocol) that apply to a client in this domain**\n\nEvery case in the domain has a ClientHello already sent, so the \"before the first ClientHello\" clause never applies.\n\n1. **Drop rule.** An unencrypted change_cipher_spec record whose payload is the single byte 0x01 MUST be dropped without further processing, but only at a time after the first ClientHello and before the peer's Finished has been received. This covers `awaitingServerHello` and `beforeServerFinished`. The rule has no other exceptions.\n\n2. **Unexpected-record rule for a CCS after the peer's Finished.** A change_cipher_spec record received after the peer's Finished MUST be treated as an unexpected record type. The stateless-server caveat does not apply to a client.\n\n3. **Other-value and protected-record rule.** A change_cipher_spec record with any value other than 0x01, or any protected change_cipher_spec record, MUST cause the handshake to be aborted with an `unexpected_message` alert. This is stated without a phase restriction, so it covers all three phases.\n\n4. **Unexpected record type rule.** An unexpected record type MUST terminate the connection with an `unexpected_message` alert. This is the consequence of rule 2 and is consistent with rule 3.\n\n5. **Alert obligation on abort.** Under §6.2, an endpoint that encounters a fatal error MUST send the appropriate alert. Silent abort, or an alert other than the one named, does not satisfy these rules.\n\n**Encoding.** The rules give three cases:\n- If the record is protected, or its payload is not 0x01, the client must abort with `unexpected_message` (rules 3 and 4).\n- Otherwise, if the phase is `afterServerFinished`, the client must also abort with `unexpected_message` (rule 2).\n- Otherwise, the client must drop the record (rule 1).\n\nThe RFC does not permit the client to drop a record in any of the first two cases, and it does not permit any abort other than `unexpected_message` where an abort is required. The definition below is therefore a direct transcription of these rules.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  if x.isProtected || !x.singleByteOne then\n    x.reaction == CcsReceive.Reaction.abortUnexpectedMessage\n  else if x.phase == CcsReceive.Phase.afterServerFinished then\n    x.reaction == CcsReceive.Reaction.abortUnexpectedMessage\n  else\n    x.reaction == CcsReceive.Reaction.drops\n```",
+ "input_tokens": 2512,
+ "output_tokens": 4467,
+ "cost_usd": 0.0027356999999999998,
+ "seconds": 22.9
+}

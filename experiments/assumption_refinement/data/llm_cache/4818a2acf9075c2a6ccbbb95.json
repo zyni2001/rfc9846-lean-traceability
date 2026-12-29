@@ -1,0 +1,15 @@
+{
+ "key": "4818a2acf9075c2a6ccbbb95",
+ "purpose": "stage_c:ServerHelloChecks:weaken-strengthen:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8551,
+ "text": "The draft needed three adjustments after checking it against the RFC text:\n\n- **Weakened:** Some violated conditions can each demand a different alert, and the RFC does not say which check a client applies first. So a reaction is accepted if it matches any one of the applicable required alerts, not necessarily all of them.\n- **Strengthened:** Aborting with the wrong alert, or aborting with no alert, violates a rule that requires a named alert. The reaction must be exactly one of the required aborts.\n- **Scoped:** The `legacy_version` and `legacy_compression_method` rules apply only to a TLS 1.3 ServerHello, so they are conditioned on `version == .tls13`. The session-ID echo and cipher-suite rules apply to any ServerHello. The key_share group rule comes from RFC 8446 §4.2.8, which RFC 9846 retains. The quoted text does not include it, so it is an assumption on my part.\n\nRequirements in this situation:\n\n1. If `version` is `tls13` and `legacy_version` is not 0x0303, the client MUST abort with `protocol_version`.\n2. If `legacy_session_id_echo` does not match, the client MUST abort with `illegal_parameter`.\n3. If the cipher suite was not offered, the client MUST abort with `illegal_parameter`.\n4. If `version` is `tls13` and `legacy_compression_method` is not 0, the client MUST abort with `illegal_parameter`.\n5. If the server's key_share group was not offered, the client MUST abort with `illegal_parameter`.\n\nWhen no requirement applies, every reaction conforms. When one or more apply, the only conforming reactions are aborts that send one of the required alerts.\n\n```lean\ndef mandatoryAlerts (x : ServerHelloChecks) : List ServerHelloChecks.Reaction :=\n  (if x.version == ServerHelloChecks.Version.tls13 &&\n      !(x.legacyVersion == ServerHelloChecks.LegacyVersion.v0303)\n    then [ServerHelloChecks.Reaction.abortProtocolVersion] else []) ++\n  (if !x.echoMatches then [ServerHelloChecks.Reaction.abortIllegalParameter] else []) ++\n  (if !x.suiteOffered then [ServerHelloChecks.Reaction.abortIllegalParameter] else []) ++\n  (if x.version == ServerHelloChecks.Version.tls13 && !x.compressionZero\n    then [ServerHelloChecks.Reaction.abortIllegalParameter] else []) ++\n  (if !x.groupShared then [ServerHelloChecks.Reaction.abortIllegalParameter] else [])\n\ndef S (x : ServerHelloChecks) : Bool :=\n  let req := mandatoryAlerts x\n  req.isEmpty || req.contains x.reaction\n```",
+ "input_tokens": 4155,
+ "output_tokens": 12897,
+ "cost_usd": 0.00661468,
+ "seconds": 58.32
+}

@@ -1,0 +1,15 @@
+{
+ "key": "6bcf6289d945eeb845b51b57",
+ "purpose": "coverage:SecondClientHello",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You map protocol requirements to finite behavioral models. You are strict.",
+ "prompt_chars": 15519,
+ "text": "These are the requirements where some point of the domain breaks the rule:\n\n```json\n{\"covered\": [\"R-4.2.2-3\", \"R-4.2.2-4\", \"R-4.2.2-7\", \"R-4.2.4-11\", \"R-4.3.2-4\", \"R-4.3.8-28\"]}\n```\n\n- **Borderline inclusion:** `R-4.2.4-11` is the broadest of these. It counts because a second ClientHello that ignores the HelloRetryRequest's `key_share` or `cookie` is a failure to process the extensions and send an updated hello.\n- **MAY padding rule:** `R-4.2.2-10` is left out. `paddingChanged` can express it, but it is only a permission, so no point can violate it. It only affects what `R-4.2.2-3` allows.\n- **Outside the domain:** the early-data and PSK rules are excluded because the first ClientHello offered neither. The abort and validation rules are excluded because the domain assumes a valid HelloRetryRequest and records no alerts.",
+ "input_tokens": 7579,
+ "output_tokens": 1172,
+ "cost_usd": 0.042032,
+ "seconds": 11.75
+}

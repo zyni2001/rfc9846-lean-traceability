@@ -1,0 +1,15 @@
+{
+ "key": "7dbbd51f3fbccb565e885f2b",
+ "purpose": "stage_c:KeyShareOffer:policy-split:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 12005,
+ "text": "The formalization encodes these mandatory client rules:\n\n- **supported_groups syntax** (`named_group_list<2..2^16-1>`): at least one entry, and the encoded list fits in 65535 bytes.\n- **client_shares syntax** (`client_shares<0..2^16-1>`): each `KeyShareEntry` takes at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of `key_exchange`), so the list fits in 65535 bytes. The client may send zero shares.\n- **Wire width**: every group number must fit in the 2-byte `NamedGroup` encoding.\n- **No duplicates in supported_groups**: \"MUST NOT contain any duplicate entries.\"\n- **No duplicate shares**: \"Clients MUST NOT offer multiple KeyShareEntry values for the same group.\"\n- **Shares are a subsequence of supported_groups**: each share corresponds to a supported group, in the same relative order, with gaps allowed. This also forbids shares for unlisted groups.\n\nLeft open and not checked: the contents of `key_exchange`, whether unknown or private-use group numbers are used, whether group 0 is used, the choice of which groups to include, and any alert behavior. The RFC gives the `illegal_parameter` abort only to servers in this context, so it does not affect the client's offer.\n\n```lean\n/-- `as` is a subsequence of `bs`: order is preserved and gaps are allowed. -/\ndef isSubseqNat : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs => if a == b then isSubseqNat as bs else isSubseqNat (a :: as) bs\n\n/-- No two entries of the list are equal. -/\ndef distinctNat : List Nat → Bool\n  | [] => true\n  | a :: as => !(as.contains a) && distinctNat as\n\n/-- A group number fits the 2-byte NamedGroup wire encoding. -/\ndef fitsUInt16 (g : Nat) : Bool := decide (g < 65536)\n\ndef S (x : KeyShareOffer) : Bool :=\n  -- named_group_list<2..2^16-1>: at least one 2-byte entry, at most 2^16-1 bytes\n  !x.supported.isEmpty &&\n  decide (x.supported.length * 2 ≤ 65535) &&\n  -- client_shares<0..2^16-1>: each KeyShareEntry is at least 5 bytes\n  decide (x.shares.length * 5 ≤ 65535) &&\n  -- NamedGroup is a uint16 on the wire\n  x.supported.all fitsUInt16 &&\n  x.shares.all fitsUInt16 &&\n  -- named_group_list MUST NOT contain duplicate entries\n  distinctNat x.supported &&\n  -- clients MUST NOT offer multiple KeyShareEntry values for the same group\n  distinctNat x.shares &&\n  -- each share MUST correspond to a supported group, in the same order\n  isSubseqNat x.shares x.supported\n```",
+ "input_tokens": 5349,
+ "output_tokens": 6357,
+ "cost_usd": 0.0033569999999999997,
+ "seconds": 30.06
+}

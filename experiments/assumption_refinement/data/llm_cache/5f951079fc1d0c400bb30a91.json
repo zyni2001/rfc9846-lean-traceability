@@ -1,0 +1,15 @@
+{
+ "key": "5f951079fc1d0c400bb30a91",
+ "purpose": "stage_c:HelloAfterRetry:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5099,
+ "text": "The relevant mandatory rules are:\n\n- **Cipher suite (RFC 8446 §4.2.4):** \"Upon receiving the ServerHello, clients MUST check that the cipher suite supplied in the ServerHello is the same as that in the HelloRetryRequest and otherwise abort the handshake with an \"illegal_parameter\" alert.\" A mismatch (`suiteMatches = false`) therefore requires `abortIllegalParameter`.\n- **Group (RFC 8446 §4.2.8, as encoded in the domain):** the server's group must equal the HelloRetryRequest's `selected_group`, or, when the HelloRetryRequest had no `key_share`, must be a group the client sent a share for. A mismatch (`groupMatches = false`) also requires `abortIllegalParameter`. I'm working from the domain's description of this field and from memory of §4.2.8 rather than the full text, so treat the citation as approximate.\n- **Alert naming:** \"abort ... with an illegal_parameter alert\" names the alert, so `abortNoAlert` and `abortOtherAlert` both violate the rule.\n- **Otherwise:** when both checks pass, no mandatory rule in the excerpt constrains the reaction, so every reaction conforms. `retryHadKeyShare` does not change the requirement because `groupMatches` already encodes both cases.\n\nThis takes the RFC's alert requirement to be exactly `illegal_parameter` in the mismatch cases, and treats an abort in the valid case as conforming because no mandatory rule forbids it.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then\n    true\n  else\n    x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 2833,
+ "output_tokens": 5701,
+ "cost_usd": 0.00300308,
+ "seconds": 26.73
+}

@@ -1,0 +1,15 @@
+{
+ "key": "adc1a5ce59a761858294aaa2",
+ "purpose": "stage_c:SignatureCheck:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24594,
+ "text": "The relation below covers the client's permitted reactions to the server's CertificateVerify.\n\n**Defects that force an abort**\n- **SHA-1 scheme:** it MUST NOT be used in CertificateVerify.\n- **RSASSA-PKCS1-v1_5 scheme:** it is not defined for signed handshake messages.\n- **Scheme incompatible with the certificate key:** compatibility is a MUST.\n- **Signature does not verify:** the client MUST terminate with `decrypt_error`.\n\n**Which alert may be sent**\n- \"Abort with an X alert\" means X must be sent if any alert is sent, so sending no alert is always allowed when aborting.\n- A scheme defect makes the message syntactically correct but semantically invalid, which calls for `illegal_parameter` (Section 6).\n- A failed signature calls for `decrypt_error`.\n- If both defects are present, either alert is allowed, because the text does not say which check comes first.\n\n**Judgment calls (the text is less explicit here)**\n- **Scheme not offered, otherwise valid:** the server may use an unoffered algorithm if no valid chain can be produced without unsupported algorithms. The domain does not say whether that exception applies. The text also gives the client no explicit rule to reject. So the client may accept, or abort with any alert or none.\n- **Scheme not offered and signature fails:** the client must abort, using `decrypt_error`, `illegal_parameter` (if it rejects the scheme first) or no alert.\n- **Fully valid message:** I require acceptance, since the client offered the scheme as one it is willing to verify. This is an interpretation, because no sentence says literally \"MUST accept\".\n\n```lean\nnamespace SignatureCheck\n\n/-- The scheme itself is forbidden here, or does not match the certificate key. -/\ndef badScheme (x : SignatureCheck) : Bool :=\n  x.scheme == .sha1Legacy || x.scheme == .pkcs1Sha2 || !x.fitsKey\n\n/-- Reactions to a message with at least one mandatory defect. -/\ndef permittedAbort (x : SignatureCheck) : Bool :=\n  match x.reaction with\n  | .accepts => false\n  | .abortNoAlert => true\n  | .abortDecryptError => !x.verifies\n  | .abortIllegalParameter => badScheme x || !x.offered\n  | .abortOtherAlert => false\n\nend SignatureCheck\n\ndef S (x : SignatureCheck) : Bool :=\n  if SignatureCheck.badScheme x || !x.verifies then\n    SignatureCheck.permittedAbort x\n  else if x.offered then\n    -- fully valid message\n    x.reaction == .accepts\n  else\n    -- unoffered but otherwise valid: the server-side exception may apply,\n    -- and no rule obliges the client either to accept or to reject\n    true\n```",
+ "input_tokens": 9548,
+ "output_tokens": 5173,
+ "cost_usd": 0.05501299999999999,
+ "seconds": 39.99
+}

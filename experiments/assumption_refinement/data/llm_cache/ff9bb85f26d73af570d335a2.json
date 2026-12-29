@@ -1,0 +1,15 @@
+{
+ "key": "ff9bb85f26d73af570d335a2",
+ "purpose": "stage_c:KeyShareOffer:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 11919,
+ "text": "The mandatory client rules that apply to this offer are:\n\n- **supported_groups** (4.3.7): the list must not contain duplicates. Its encoding `named_group_list<2..2^16-1>` is a byte bound. With 2 bytes per NamedGroup, that means between 1 and 32767 entries.\n- **key_share** (4.3.8): each share must correspond to a supported group and appear in the same order, so `shares` is an order-preserving subsequence of `supported`. Clients MUST NOT offer two shares for the same group, which means `shares` has no duplicates. An empty `client_shares` is allowed.\n- **Encoding bounds**: a NamedGroup is a 16-bit value, so every group must be below 65536. `client_shares<0..2^16-1>` has a byte limit. Each KeyShareEntry takes at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of key_exchange), so there can be at most 13107 entries.\n\nUnknown or reserved code points are not forbidden by any mandatory rule, so they are not rejected. Key-share reuse and server-side rules do not constrain a client's offer, so they are not modeled.\n\n```lean\n/-- `true` iff `sh` is an order-preserving subsequence of `sup`. -/\ndef isSubseqNat : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | s :: ss, g :: gs =>\n      if s == g then isSubseqNat ss gs else isSubseqNat (s :: ss) gs\n\n/-- `true` iff the list has no repeated element. -/\ndef noDupNat : List Nat → Bool\n  | [] => true\n  | x :: xs => !(xs.contains x) && noDupNat xs\n\ndef S (x : KeyShareOffer) : Bool :=\n  let sup := x.supported\n  let sh := x.shares\n  -- named_group_list<2..2^16-1>: 2 bytes per NamedGroup => 1..32767 entries\n  decide (1 ≤ sup.length) && decide (sup.length ≤ 32767) &&\n  -- client_shares<0..2^16-1>: each KeyShareEntry >= 5 bytes => at most 13107 entries\n  decide (sh.length ≤ 13107) &&\n  -- NamedGroup is a 16-bit value\n  sup.all (fun g => decide (g < 65536)) &&\n  sh.all (fun g => decide (g < 65536)) &&\n  -- no duplicate entries in supported_groups; no two shares for one group\n  noDupNat sup && noDupNat sh &&\n  -- every share names a supported group, in the same relative order\n  isSubseqNat sh sup\n```",
+ "input_tokens": 5322,
+ "output_tokens": 4944,
+ "cost_usd": 0.00264985,
+ "seconds": 25.1
+}

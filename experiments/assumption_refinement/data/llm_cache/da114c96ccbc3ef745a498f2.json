@@ -1,0 +1,15 @@
+{
+ "key": "da114c96ccbc3ef745a498f2",
+ "purpose": "stage_c:SecondClientHello:exceptions:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20108,
+ "text": "The domain's wording matches RFC 8446 §4.2.2, §4.2.4, §4.3.2, and §4.3.8, which RFC 9846 carries forward. I'm formalizing it as given. The second ClientHello is a re-send of the first, so its mandatory rules are:\n\n1. **Random, legacy_session_id, cipher_suites (§4.2.2):** The client MUST send the same ClientHello without modification. None of the listed exceptions covers these fields, so each must be unchanged.\n2. **key_share (§4.2.2 bullet 1, §4.2.4, §4.3.8):**\n   - If the HelloRetryRequest carried key_share, the client MUST replace the list with a single KeyShareEntry for the selected group. The HRR check guarantees that group was not already offered, so \"unchanged\" is a violation here.\n   - If the HelloRetryRequest did not carry key_share, the exception does not apply, so the list must be unchanged.\n   - Any other change is never permitted, since the domain involves no other extension.\n3. **early_data (§4.2.2 bullet 2):** The first ClientHello offered none, so there is nothing to remove.\n4. **cookie (§4.2.2 bullet 3, §4.3.2):**\n   - If the HRR carried a cookie, the client MUST copy its contents exactly.\n   - If it did not, the cookie extension must be absent, because the server-side exception covers only cookies the HRR provided. Adding one is a violation.\n   - \"Altered\" is never allowed.\n5. **pre_shared_key (§4.2.2 bullet 4):** Not in the domain, since the first ClientHello had none.\n6. **padding (§4.2.2 bullet 5):** Adding, removing, or resizing is OPTIONAL, so `paddingChanged` imposes no constraint.\n7. **SHOULD-level rules:** The PSK hash-selection advice in §4.2.4 is a SHOULD, so it imposes no constraint.\n8. **Aborting:** The client MAY abort, and an abort is not a ClientHello behavior. It is not modeled, so it imposes no constraint on `S`.\n\nSo `S x` is the conjunction of the unchanged-field requirements (rules 1 and 2) and the cookie requirement (rule 4).\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n  (if x.retryHasKeyShare\n   then x.keyShare == SecondClientHello.KeyShare.singleForSelected\n   else x.keyShare == SecondClientHello.KeyShare.unchanged) &&\n  (if x.retryHasCookie\n   then x.cookie == SecondClientHello.Cookie.copied\n   else x.cookie == SecondClientHello.Cookie.absent)\n```",
+ "input_tokens": 7978,
+ "output_tokens": 5331,
+ "cost_usd": 0.0028702899999999997,
+ "seconds": 26.14
+}

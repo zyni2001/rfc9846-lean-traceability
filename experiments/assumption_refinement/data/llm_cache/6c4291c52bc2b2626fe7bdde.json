@@ -1,0 +1,15 @@
+{
+ "key": "6c4291c52bc2b2626fe7bdde",
+ "purpose": "stage_c:SignatureOffer:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16566,
+ "text": "The conditions below come from three RFC 9846 clauses in Section 4.3.3:\n\n1. **Category 3 is forbidden.** The RFC says the deprecated TLS 1.2 pairs (MD5, SHA-224, DSA) \"MUST NOT be offered or negotiated by any implementation.\" Any entry of category 3 makes `S` false.\n2. **Legacy SHA-1 must be last.** Category 2 entries are permitted \"for backward compatibility,\" but \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms).\" So once a category 2 entry appears, every later entry must also be category 2. Category 2 is otherwise allowed, and category 1 and category 0 entries are unconstrained.\n3. **Length bound.** `supported_signature_algorithms<2..2^16-2>` bounds the encoded vector in bytes. Each `SignatureScheme` is 2 bytes, so with n entries, 2 ≤ 2n ≤ 65534, which gives 1 ≤ n ≤ 32767. An empty list is a violation.\n\nOther statements (SHOULD-level advice, and the RFC's permission for categories 1 and 2 to appear for compatibility) do not affect the result.\n\n```lean\ndef sigNoDeprecated (s : List Nat) : Bool :=\n  s.all (fun c => c != 3)\n\ndef sigLegacyLast : List Nat → Bool\n  | [] => true\n  | c :: rest =>\n    if c == 2 then rest.all (fun d => d == 2)\n    else sigLegacyLast rest\n\ndef sigLengthOk (s : List Nat) : Bool :=\n  decide (1 ≤ s.length ∧ s.length ≤ 32767)\n\ndef S (x : SignatureOffer) : Bool :=\n  sigLengthOk x.schemes && sigNoDeprecated x.schemes && sigLegacyLast x.schemes\n```",
+ "input_tokens": 7052,
+ "output_tokens": 2718,
+ "cost_usd": 0.0015541499999999998,
+ "seconds": 16.02
+}

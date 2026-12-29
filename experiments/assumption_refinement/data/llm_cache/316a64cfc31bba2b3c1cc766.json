@@ -1,0 +1,15 @@
+{
+ "key": "316a64cfc31bba2b3c1cc766",
+ "purpose": "stage_c:AlertReceive:policy-split:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15156,
+ "text": "The RFC's mandatory rules on receipt of an alert depend only on the alert's description and the client's reaction. The level field never matters on receipt:\n\n- **Listed error alerts (Section 6.2)** MUST be treated as error alerts \"regardless of the AlertLevel.\" Receiving one requires `errorClose`, because the client MUST NOT allow further data and MUST close immediately on receipt of a fatal alert.\n- **Unknown codes** MUST be treated as error alerts, so they also require `errorClose`.\n- **close_notify** requires that any data received after it be ignored (MUST). `keepsReading` delivers that data, so it violates the rule. `endOfData` is the SHOULD behavior, and departing from it conforms.\n- **user_canceled** is listed under \"Closure Alerts\" in Section 6.1, so the same MUST-ignore rule applies. `keepsReading` violates it. The SHOULD to keep reading until close_notify is not mandatory.\n- **`errorClose` on a closure alert** is not forbidden by any mandatory rule. The only applicable rule is that a party MUST send close_notify before closing its write side unless it has already sent an error alert. The input does not record prior alerts, so that condition is left open.\n- **Level** is never mandatory on receipt. The RFC says the level \"can safely be ignored\" in TLS 1.3, so `S` does not depend on it.\n\nTwo requirements cannot be represented with this domain and are left out: the MUST to forget secrets of failed connections, and the MUST to send close_notify before closing the write side. Their inputs are not in `AlertReceive`.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .listedError => x.reaction == .errorClose\n  | .unknownCode => x.reaction == .errorClose\n  | .closeNotify => x.reaction != .keepsReading\n  | .userCanceled => x.reaction != .keepsReading\n```",
+ "input_tokens": 5948,
+ "output_tokens": 7808,
+ "cost_usd": 0.00408792,
+ "seconds": 37.68
+}

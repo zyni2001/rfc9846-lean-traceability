@@ -1,0 +1,15 @@
+{
+ "key": "1fb226a02985e94ebc568b53",
+ "purpose": "stage_c:KeyUpdateReceive:policy-split:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6177,
+ "text": "The RFC constrains the client in three ways, and the encoding follows them.\n\n- **Syntax:** `KeyUpdate` is a single `uint8`, so the body must be exactly one byte. Any other length is a syntax violation, and RFC 8446 §6.2 gives `decode_error` for a wrong message length. Only `abortDecodeError` conforms.\n- **Invalid value:** With one byte, a `request_update` value other than 0 or 1 MUST cause termination with `illegal_parameter`. Only `abortIllegalParameter` conforms. This is the specific rule, so it takes precedence over the general `decode_error` wording.\n- **Valid value:** `update_not_requested` (`b0`) MUST update receiving keys. `update_requested` (`b1`) MUST also update keys and obligates a response, so only `updatesOwesResponse` conforms. For `b0`, the RFC neither requires nor forbids a KeyUpdate in reply, so both update reactions conform.\n\nAssumptions:\n- An abort \"with an X alert\" requires sending alert X. Aborting with no alert, or with a different alert, violates the rule.\n- Aborting a well-formed message is a violation, since §4.7.3 says the receiver MUST update its receiving keys.\n- The epoch limit is a sending-side rule, and receivers MUST NOT enforce it, so it does not affect this predicate.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  if x.bodyLength == .one then\n    if x.firstByte == .b0 then\n      x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n    else if x.firstByte == .b1 then\n      x.reaction == .updatesOwesResponse\n    else\n      -- b2 or b255: request_update is outside {0, 1}\n      x.reaction == .abortIllegalParameter\n  else\n    -- body length is not 1: the struct does not decode\n    x.reaction == .abortDecodeError\n```",
+ "input_tokens": 3163,
+ "output_tokens": 8056,
+ "cost_usd": 0.0046604,
+ "seconds": 40.14
+}

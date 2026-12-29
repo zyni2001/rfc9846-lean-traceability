@@ -1,0 +1,15 @@
+{
+ "key": "79aeffbd78e2c3a3dda04b9f",
+ "purpose": "stage_c:KeyUpdateSend:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5751,
+ "text": "The RFC gives two mandatory sending rules that apply to a client with an established connection:\n\n1. **Owed response (§4.7.3):** If the client received a KeyUpdate with `update_requested`, it MUST send a KeyUpdate with `update_not_requested` before its next Application Data record. Sending nothing is allowed when no Application Data follows directly, because the obligation is only \"prior to\" that record. If Application Data follows directly, the client must send `update_not_requested`. Sending `update_requested` or nothing violates the rule.\n2. **No second request while one is pending:** Until the peer sends a KeyUpdate, the client MUST NOT send another KeyUpdate with `update_requested` after its own pending request. Sending `update_not_requested` or nothing is allowed.\n\nAll other behavior is permitted or left open. The epoch limit, the SHOULD about ignoring `update_requested` near the limit, the crossing-request case, and the receiver-side alert rules do not constrain a send in this domain. The \"abort\" clause also adds no obligation here, since the RFC never requires an alert in place of a required KeyUpdate. The send-while-owing case with no directly following Application Data is treated as conforming, since no mandatory rule is breached at that point.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- Rule 1: a KeyUpdate owed in response must be update_not_requested\n  -- before Application Data, so if data follows directly it must be sent.\n  let responseMustBeSent := x.owesResponse && x.thenApplicationData\n  let respectsResponse :=\n    !responseMustBeSent || x.sends == .keyUpdateNotRequested\n  -- Rule 2: while an own update_requested is pending, none may be sent.\n  let respectsPending :=\n    !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n  respectsResponse && respectsPending\n```",
+ "input_tokens": 2978,
+ "output_tokens": 5878,
+ "cost_usd": 0.0030934100000000004,
+ "seconds": 30.22
+}

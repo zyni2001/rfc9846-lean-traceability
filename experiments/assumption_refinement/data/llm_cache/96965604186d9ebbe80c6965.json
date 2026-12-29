@@ -1,0 +1,15 @@
+{
+ "key": "96965604186d9ebbe80c6965",
+ "purpose": "stage_c:CompatibilityMode:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13421,
+ "text": "The `legacy_session_id` rules split on middlebox compatibility mode. Outside it, the field MUST be zero-length, which the RFC states as \"Otherwise, it MUST be set as a zero-length list.\" Inside it, the field MUST be non-empty, and a client that is not offering a pre-TLS 1.3 session MUST generate a new 32-byte value. The cached-session SHOULD is a recommendation, so departing from it conforms. Sending a cached value therefore requires that the client actually has one. Any other non-empty value violates the 32-byte rule, because the client is then not offering a cached session.\n\nThe dummy change_cipher_spec is an unconditional \"the client sends\" statement in the compatibility-mode bullets, so it is mandatory when the client operates in compatibility mode. Outside that mode, Section 5 says either side may send change_cipher_spec at any time, so sending it is permitted and does not violate anything.\n\n```lean\ndef sessionIdOk (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    match x.sessionId with\n    | .fresh32 => true\n    | .cachedValue => x.hasCachedOldSession\n    | _ => false\n  else\n    match x.sessionId with\n    | .empty => true\n    | _ => false\n\ndef ccsOk (x : CompatibilityMode) : Bool :=\n  !x.compatMode || x.sendsCcs\n\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdOk x && ccsOk x\n```",
+ "input_tokens": 5554,
+ "output_tokens": 6368,
+ "cost_usd": 0.0033641700000000005,
+ "seconds": 30.02
+}

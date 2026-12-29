@@ -1,0 +1,15 @@
+{
+ "key": "d2d51fd8f75e357c24b24303",
+ "purpose": "stage_c:ClientCertificate:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6748,
+ "text": "**Rules that apply to the client's authentication flight** (the excerpt is TLS 1.3 text, which RFC 8446 defines; I couldn't confirm that \"RFC 9846\" is the same document, so the rules below follow the quoted text and its cross-references):\n\n1. **Certificate presence (§4.4.2 cross-ref, §4.5.1).** The client MUST send a Certificate message if and only if the server sent a CertificateRequest. No exceptions. So `requested ↔ certificate ≠ omitted`.\n\n2. **Empty list when unsuitable (§4.5.1).** If the server requested and no suitable certificate is available, the client MUST send a Certificate with an empty `certificate_list`. Consequently, `requested ∧ ¬suitable → certificate = emptyList`. This also rules out sending certificates when none are suitable. When a suitable certificate exists, the RFC does not require either an empty or a non-empty list, so both conform.\n\n3. **CertificateVerify (§4.4.3 cross-ref).** A client MUST send CertificateVerify whenever it authenticates via a certificate, \"i.e., when the Certificate message is non-empty.\" Exception: when the list is empty, the RFC imposes no MUST, so the flag is not constrained. Only `nonEmptyList → sendsCertificateVerify` is required.\n\n4. **Finished (§4.5.1).** A Finished message MUST be sent regardless of whether the Certificate message is empty. No exceptions. So `sendsFinished = true` is required.\n\n**Out of scope:** The domain covers only handshakes that run to completion, so abort behavior does not arise. Constraints on certificate_request_context, certificate_list bounds, the RawPublicKey single-entry rule, and the OpenPGP prohibition are not expressed in this domain.\n\n```lean\ndef certPresenceOk (x : ClientCertificate) : Bool :=\n  x.requested == !(x.certificate == .omitted)\n\ndef emptyWhenUnsuitable (x : ClientCertificate) : Bool :=\n  !(x.requested && !x.suitable) || (x.certificate == .emptyList)\n\ndef verifyWhenNonEmpty (x : ClientCertificate) : Bool :=\n  !(x.certificate == .nonEmptyList) || x.sendsCertificateVerify\n\ndef finishedAlways (x : ClientCertificate) : Bool :=\n  x.sendsFinished\n\ndef S (x : ClientCertificate) : Bool :=\n  certPresenceOk x && emptyWhenUnsuitable x && verifyWhenNonEmpty x && finishedAlways x\n```",
+ "input_tokens": 3263,
+ "output_tokens": 5087,
+ "cost_usd": 0.0027009500000000006,
+ "seconds": 23.74
+}

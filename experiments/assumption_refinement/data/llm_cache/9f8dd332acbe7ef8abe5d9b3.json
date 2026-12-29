@@ -1,0 +1,15 @@
+{
+ "key": "9f8dd332acbe7ef8abe5d9b3",
+ "purpose": "stage_c:KeyUpdateSend:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5636,
+ "text": "The mandatory rules that constrain what a client sends in a KeyUpdate situation are:\n\n1. **Owed response.** If the client received a KeyUpdate with `update_requested` and has not sent a KeyUpdate since, it MUST send a KeyUpdate with `update_not_requested` before its next Application Data record. The rule is violated when `owesResponse` and `thenApplicationData` hold but `sends` is not `keyUpdateNotRequested`.\n\n2. **No repeated request.** After sending a KeyUpdate with `update_requested`, the client MUST NOT send another one with `update_requested` until it receives a subsequent KeyUpdate from the peer. The rule is violated when `ownRequestPending` holds and `sends` is `keyUpdateRequested`.\n\nOther mandatory rules cannot be checked from these fields and are not modeled. These are the key-generation and old-key encryption rules, the 2^48-1 epoch limit (far away per the domain), and the alert-based termination rules. An endpoint that aborts sends an alert rather than a KeyUpdate, and the abort case has no app data following, so it does not violate either rule. Sending `update_not_requested` proactively, or sending `update_requested` when no request is pending and no response is owed, is permitted and conforms.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  let owedResponseOk : Bool :=\n    !(x.owesResponse && x.thenApplicationData) ||\n      (x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested)\n  let noRepeatedRequest : Bool :=\n    !(x.ownRequestPending && x.sends == KeyUpdateSend.Sends.keyUpdateRequested)\n  owedResponseOk && noRepeatedRequest\n```",
+ "input_tokens": 2947,
+ "output_tokens": 4199,
+ "cost_usd": 0.00225341,
+ "seconds": 21.24
+}

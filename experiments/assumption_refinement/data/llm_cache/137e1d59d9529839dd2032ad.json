@@ -1,0 +1,15 @@
+{
+ "key": "137e1d59d9529839dd2032ad",
+ "purpose": "stage_c:SignatureCheck:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6529,
+ "text": "The rules that bind the client here are in the CertificateVerify receiver clause. The client MUST verify the signature, and if verification fails it MUST terminate the handshake with a `decrypt_error` alert. The RFC also states that SHA-1 algorithms are \"not valid for CertificateVerify signatures,\" so a `sha1Legacy` signature cannot verify, whatever the `verifies` field says. A signature under a scheme incompatible with the key also cannot verify, because the RFC requires compatibility with the key.\n\nSo a signature is valid only when `verifies`, `fitsKey`, and \"not SHA-1\" all hold. The `offered` field imposes no client obligation here: the \"MUST be one offered\" rule binds the server, and the RFC gives the client no mandatory check on it. If the signature is invalid, the only conforming reaction is `abortDecryptError`. Any acceptance, or any other alert or silent abort, violates the mandatory rule. If the signature is valid, the RFC imposes no mandatory reaction, so every reaction conforms.\n\n```lean\ndef S (x : SignatureCheck) : Bool :=\n  let valid : Bool :=\n    x.verifies && x.fitsKey && !(x.scheme == SignatureCheck.Scheme.sha1Legacy)\n  if valid then true\n  else x.reaction == SignatureCheck.Reaction.abortDecryptError\n```",
+ "input_tokens": 3267,
+ "output_tokens": 4284,
+ "cost_usd": 0.00229949,
+ "seconds": 23.15
+}

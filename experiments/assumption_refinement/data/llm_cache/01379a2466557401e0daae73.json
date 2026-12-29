@@ -1,0 +1,15 @@
+{
+ "key": "01379a2466557401e0daae73",
+ "purpose": "stage_c:SecondClientHello:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10107,
+ "text": "The RFC requires the second ClientHello to be identical to the first except for the listed modifications. The key_share and cookie bullets are mandatory when their condition holds, so they are modeled as requirements in both directions. The padding change is explicitly optional, so it is unconstrained. Random, legacy_session_id, and cipher_suites are not in the exception list, so they must be unchanged. An `otherChange` key_share or an `altered` cookie is never permitted.\n\n```lean\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == SecondClientHello.KeyShare.singleForSelected\n  else\n    x.keyShare == SecondClientHello.KeyShare.unchanged\n\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == SecondClientHello.Cookie.copied\n  else\n    x.cookie == SecondClientHello.Cookie.absent\n\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyShareOk x && cookieOk x\n```",
+ "input_tokens": 4507,
+ "output_tokens": 4617,
+ "cost_usd": 0.0032097000000000002,
+ "seconds": 23.26
+}

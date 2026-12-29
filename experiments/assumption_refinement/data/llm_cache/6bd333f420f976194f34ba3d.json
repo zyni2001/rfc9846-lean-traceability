@@ -1,0 +1,15 @@
+{
+ "key": "6bd333f420f976194f34ba3d",
+ "purpose": "stage_c:HelloExtensions:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23131,
+ "text": "`S` accepts an initial ClientHello exactly when all of the following hold.\n\n| Condition | Basis |\n|---|---|\n| `supported_versions` with 0x0304 is present | §9.2: REQUIRED for all ClientHellos. It is also what makes this an attempt to negotiate TLS 1.3. |\n| `supported_groups` and `key_share` are both present | §9.2: both are REQUIRED for (EC)DHE, which every value in this domain uses. An empty `client_shares` list is permitted. |\n| `signature_algorithms` is present if there is no `pre_shared_key` | §9.2 ClientHello requirements. |\n| `psk_key_exchange_modes` is present if `pre_shared_key` is | §4.3.9 and §9.2. |\n| Nothing follows `pre_shared_key` | §4.3 and §4.3.11. |\n| No extension type appears twice | §4.3. |\n\nChoices where the text leaves room:\n- **PSK without `signature_algorithms`:** this conforms. The extension is required only for certificate authentication, which a PSK offer need not include.\n- **`psk_key_exchange_modes` without `pre_shared_key`:** this conforms. No rule forbids it, and §4.3.9 says the modes also restrict PSKs the server might later supply through NewSessionTicket.\n- **`pskNotLast = true` with `preSharedKey = false`:** this combination contradicts the field's own description, so it describes no real ClientHello. `S` rejects it.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- §9.2: supported_versions is REQUIRED in every TLS 1.3 ClientHello\n  x.supportedVersions &&\n  -- §9.2: (EC)DHE requires both supported_groups and key_share (share list may be empty)\n  x.supportedGroups &&\n  x.keyShare &&\n  -- §9.2: without pre_shared_key, signature_algorithms is mandatory\n  (x.preSharedKey || x.signatureAlgorithms) &&\n  -- §4.3.9: pre_shared_key requires psk_key_exchange_modes\n  (!x.preSharedKey || x.pskModes) &&\n  -- §4.3.11: pre_shared_key MUST be the last extension\n  !x.pskNotLast &&\n  -- §4.3: at most one extension of each type\n  !x.duplicateType\n```",
+ "input_tokens": 8835,
+ "output_tokens": 1722,
+ "cost_usd": 0.0204395,
+ "seconds": 13.0
+}

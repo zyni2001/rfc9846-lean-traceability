@@ -1,0 +1,15 @@
+{
+ "key": "4117cdde4b146678b2504707",
+ "purpose": "stage_c:CcsReceive:weaken-strengthen:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4521,
+ "text": "The RFC gives three mandatory rules for a change_cipher_spec record received by a client that has sent its first ClientHello:\n\n1. **Drop window.** An unencrypted record consisting of the single byte 0x01 MUST be dropped if it arrives after the first ClientHello and before the peer's Finished. This covers the `awaitingServerHello` and `beforeServerFinished` phases.\n2. **Abort on any other value.** Any other change_cipher_spec value, and any protected change_cipher_spec record, MUST abort the handshake with an `unexpected_message` alert.\n3. **After the peer's Finished.** A change_cipher_spec record received after the peer's Finished MUST be treated as an unexpected record type. Unexpected record types MUST terminate the connection with `unexpected_message`.\n\nThe definition below encodes these rules. It requires `abortUnexpectedMessage` in every case where the RFC mandates an abort, and `drops` only in the drop window. The RFC names `unexpected_message` specifically in each of these cases, so `abortOtherAlert` and `abortNoAlert` do not conform. The weakening and strengthening checks showed no further adjustment. Protected records are handled before the single-byte test, so a protected record whose payload happens to be 0x01 still has to abort.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  -- Abort is mandatory if the record is after the peer's Finished, is protected,\n  -- or is not the unprotected single byte 0x01.\n  let mustAbort : Bool :=\n    x.phase == .afterServerFinished || x.isProtected || !x.singleByteOne\n  if mustAbort then\n    x.reaction == .abortUnexpectedMessage\n  else\n    -- Otherwise the record is an unprotected 0x01 received in the drop window\n    -- (awaitingServerHello or beforeServerFinished), which MUST be dropped.\n    x.reaction == .drops\n```",
+ "input_tokens": 2525,
+ "output_tokens": 6779,
+ "cost_usd": 0.0035403300000000004,
+ "seconds": 32.85
+}

@@ -1,0 +1,15 @@
+{
+ "key": "90c4b279ba1cfe07d4662bdb",
+ "purpose": "stage_e_refine:SignatureCheck",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 25411,
+ "text": "The old rule treated every non-modern or non-verifying case the same way, so it accepted `decrypt_error` for a semantically invalid message. The RFC gives two distinct obligations:\n\n- **Semantic invalidity (§6, §4.3.3):** A CertificateVerify whose scheme is not defined for handshake signatures (PKCS#1 v1.5 or the SHA-1 legacy schemes, which \"are not defined for use in signed TLS handshake messages\"), or whose scheme is incompatible with the end-entity key, is \"syntactically correct but semantically invalid.\" The receiver MUST terminate with `illegal_parameter`.\n- **Failed verification (§4.5.2):** If the signature does not verify, the receiver MUST terminate with `decrypt_error`.\n\nSection 6.2 defines \"terminate the connection with an X alert\" as \"MUST send alert X if it sends any alert.\" So a silent abort satisfies every such obligation, and any other alert violates it. When both obligations apply, only a silent abort satisfies both. When neither applies, no mandatory rule is violated, so S is true.\n\nThe `offered` field is not constrained. The RFC's MUST that the server use an offered scheme has an exception (no valid chain without unsupported algorithms) that the domain does not model, and the RFC gives the client no explicit reaction for that case.\n\nThe corrected `S` checks the two obligations independently and conjoins them:\n\n```lean\n/-- Section 6.2: \"terminate the connection with an X alert\" means the endpoint MUST\n    send X if it sends any alert; sending no alert is also conforming. -/\ndef terminatesWith (req : SignatureCheck.Reaction) (r : SignatureCheck.Reaction) : Bool :=\n  r == .abortNoAlert || r == req\n\n/-- Semantically invalid (RFC 6, 4.3.3, 4.5.2): the scheme is not defined for\n    TLS 1.3 handshake signatures (PKCS#1 v1.5 and SHA-1 legacy schemes are not),\n    or the scheme is incompatible with the end-entity certificate's key. -/\ndef semanticallyInvalid (x : SignatureCheck) : Bool :=\n  !(x.scheme == .modern) || !x.fitsKey\n\ndef S (x : SignatureCheck) : Bool :=\n  -- Section 6: semantically invalid messages MUST terminate with illegal_parameter.\n  let alertIllegal : Bool :=\n    if semanticallyInvalid x then terminatesWith .abortIllegalParameter x.reaction else true\n  -- Section 4.5.2: a failed signature verification MUST terminate with decrypt_error.\n  let alertDecrypt : Bool :=\n    if !x.verifies then terminatesWith .abortDecryptError x.reaction else true\n  alertIllegal && alertDecrypt\n```",
+ "input_tokens": 9933,
+ "output_tokens": 7961,
+ "cost_usd": 0.005966899999999999,
+ "seconds": 38.9
+}

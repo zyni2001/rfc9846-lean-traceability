@@ -1,0 +1,15 @@
+{
+ "key": "118627746eabcd50bd16a119",
+ "purpose": "stage_c:SignatureCheck:exceptions:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6620,
+ "text": "The formalization covers the client-side rules that apply after the client has accepted the server's certificate chain:\n\n1. **Verification (MUST).** The receiver MUST verify the signature. If verification fails, it MUST terminate with a `decrypt_error` alert. A failed verification therefore allows only `abortDecryptError`.\n2. **Key compatibility and SHA-1.** The signature MUST be compatible with the key, and SHA-1 MUST NOT be used in CertificateVerify signatures. A signature that is not key-compatible or uses SHA-1 cannot verify, so the client must abort. Under RFC 8446 §6.2, `decrypt_error` covers failed signature verification, and `illegal_parameter` covers a field that is out of range or inconsistent. Both are allowed here.\n3. **Abort must carry an alert.** An error condition obliges the endpoint to send an appropriate alert, so `abortNoAlert` is never conforming. `abortOtherAlert` is not excluded, since the RFC does not restrict which alert is sent in the valid-signature case.\n4. **Offered algorithm (not a client rule).** The \"MUST be one offered\" rule is a server requirement, with an exception in §4.3.3 that the client cannot observe. Accepting a non-offered scheme does not violate a mandatory client rule, so `offered` does not affect the result.\n5. **Valid signature.** A signature that verifies under a compatible, non-SHA-1 scheme places no constraint on the client beyond rule 3.\n\n```lean\n/-- Rule 1: verification failure forces decrypt_error.\n    Rule 2: a key-incompatible or SHA-1 signature cannot verify, so the client must abort\n            with decrypt_error or illegal_parameter (RFC 8446 §6.2).\n    Rule 3: any abort must send an alert, so abortNoAlert never conforms.\n    Rule 4: the server-side offered rule imposes no client obligation, so `offered` is ignored.\n    Rule 5: a valid signature imposes no further constraint. -/\ndef sha1OrKeyMismatch (x : SignatureCheck) : Bool :=\n  (x.scheme == SignatureCheck.Scheme.sha1Legacy) || !(x.fitsKey)\n\ndef S (x : SignatureCheck) : Bool :=\n  if x.reaction == SignatureCheck.Reaction.abortNoAlert then false\n  else if !(x.verifies) then\n    x.reaction == SignatureCheck.Reaction.abortDecryptError\n  else if sha1OrKeyMismatch x then\n    (x.reaction == SignatureCheck.Reaction.abortDecryptError) ||\n    (x.reaction == SignatureCheck.Reaction.abortIllegalParameter)\n  else true\n```",
+ "input_tokens": 3295,
+ "output_tokens": 7620,
+ "cost_usd": 0.00396834,
+ "seconds": 38.94
+}

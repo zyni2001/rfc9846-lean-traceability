@@ -1,0 +1,15 @@
+{
+ "key": "f5b0f736afe548af1b4031fc",
+ "purpose": "stage_c:CcsReceive:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4423,
+ "text": "The RFC gives two mandatory outcomes for a change_cipher_spec record.\n\n1. **Drop (MUST).** The record is benign only if it is unencrypted, its payload is the single byte 0x01, and the client is between sending its first ClientHello and receiving the peer's Finished. That is the `awaitingServerHello` or `beforeServerFinished` phase. In that case the client MUST drop the record, so `drops` is the only conforming reaction.\n\n2. **Abort with `unexpected_message` (MUST).** Any other change_cipher_spec record must abort the handshake with an `unexpected_message` alert. This covers a protected record, any payload other than 0x01, and a record arriving in `afterServerFinished`, which the RFC treats as an unexpected record type. Here `abortUnexpectedMessage` is the only conforming reaction. An abort with another alert or with no alert violates the MUST.\n\nThe definition below encodes this as a single case split.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  let inWindow := x.phase == .awaitingServerHello || x.phase == .beforeServerFinished\n  let benign := !x.isProtected && x.singleByteOne && inWindow\n  if benign then x.reaction == .drops\n  else x.reaction == .abortUnexpectedMessage\n```",
+ "input_tokens": 2490,
+ "output_tokens": 4088,
+ "cost_usd": 0.0021942899999999998,
+ "seconds": 21.67
+}

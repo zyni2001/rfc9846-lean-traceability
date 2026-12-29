@@ -1,0 +1,15 @@
+{
+ "key": "45724ee5f11dd4b23aa8fb38",
+ "purpose": "stage_c:KeyShareOffer:policy-split:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7032,
+ "text": "The RFC's mandatory rules that apply to this offer are these:\n\n- **Clients MUST NOT offer any KeyShareEntry for a group not listed in \"supported_groups\".** Every share group must appear in `supported`.\n- **Each KeyShareEntry MUST appear in the same order as the supported groups.** The share list must be an order-preserving subsequence of `supported`. The RFC allows this subsequence to be non-contiguous and to omit the most preferred groups, so the check is subsequence, not equality.\n- **Clients MUST NOT offer multiple KeyShareEntry values for the same group.** The share list must have no duplicates.\n\nThe RFC permits an empty `client_shares` list (it \"MAY be empty\"), so an empty list conforms. The other client rules in this section concern how key_exchange values are generated, key reuse, and processing of HelloRetryRequest or ServerHello. The domain does not record any of those, so they are not encoded. The abort rules in the text are the client's obligations on receipt of a HelloRetryRequest or ServerHello and the server's optional check on a ClientHello. They do not make the offer itself non-conforming, so they do not enter `S`.\n\n```lean\ndef ksIsSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs => if a == b then ksIsSubseq as bs else ksIsSubseq (a :: as) bs\n\ndef ksNoDup : List Nat → Bool\n  | [] => true\n  | a :: as => !(as.any (fun b => b == a)) && ksNoDup as\n\ndef S (x : KeyShareOffer) : Bool :=\n  ksNoDup x.shares && ksIsSubseq x.shares x.supported\n```",
+ "input_tokens": 3444,
+ "output_tokens": 2751,
+ "cost_usd": 0.0015351399999999997,
+ "seconds": 15.36
+}

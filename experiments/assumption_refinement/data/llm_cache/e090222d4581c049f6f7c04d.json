@@ -1,0 +1,15 @@
+{
+ "key": "e090222d4581c049f6f7c04d",
+ "purpose": "stage_c:AlertReceive:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15185,
+ "text": "**Permitted behaviors, by situation** (level is ignored for receipt, per §6: \"the 'level' field can safely be ignored\"):\n\n- **Listed §6.2 error alert (any level):** §6 requires it to be treated as an error alert. §6 also requires that an error alert MUST NOT allow further data to be sent or received, and receipt of a fatal alert requires both parties to close immediately. Only `errorClose` conforms. `endOfData` and `keepsReading` violate those MUST rules.\n- **Unknown alert code (any level):** §6 requires it to be treated as an error alert, so only `errorClose` conforms.\n- **close_notify:** §6.1 requires data received after a closure alert to be ignored, so `keepsReading` (which delivers data) violates. `endOfData` conforms, as it satisfies the SHOULD. `errorClose` conforms, since an endpoint may abort and the RFC attaches no mandatory reaction to closure alerts beyond ignoring later data.\n- **user_canceled:** §6.1 places it among the closure alerts, so the same data-ignoring rule applies and `keepsReading` violates. The SHOULD to keep reading until close_notify is only a SHOULD, so `endOfData` and `errorClose` conform.\n\n```lean\n/-- S x = true iff the client's reaction to a received protected alert\n    violates no mandatory rule of RFC 9846. The alert level is ignored\n    on receipt (RFC 9846 §6). -/\ndef S (x : AlertReceive) : Bool :=\n  match x.description, x.reaction with\n  | .listedError, .errorClose => true\n  | .unknownCode, .errorClose => true\n  | .listedError, _ => false\n  | .unknownCode, _ => false\n  | .closeNotify, .keepsReading => false\n  | .userCanceled, .keepsReading => false\n  | .closeNotify, _ => true\n  | .userCanceled, _ => true\n```",
+ "input_tokens": 5950,
+ "output_tokens": 8763,
+ "cost_usd": 0.0055712999999999995,
+ "seconds": 40.97
+}

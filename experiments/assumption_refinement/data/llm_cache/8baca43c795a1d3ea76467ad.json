@@ -1,0 +1,15 @@
+{
+ "key": "8baca43c795a1d3ea76467ad",
+ "purpose": "stage_c:KeyUpdateReceive:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6206,
+ "text": "The RFC's mandatory rules for a KeyUpdate received after the server's Finished are:\n\n- **Valid message** (`request_update` is 0 or 1, one-byte body): the receiver MUST update its receiving keys. If the value is `update_requested` (1), it MUST send its own KeyUpdate before its next Application Data, so it owes a response. Aborting a valid KeyUpdate violates the update requirement.\n- **Invalid `request_update`** (any value other than 0 or 1): the receiver MUST terminate with an `illegal_parameter` alert. No other reaction conforms.\n- **Malformed length** (zero or two bytes, which the one-byte `KeyUpdate` struct does not allow): the message is not a valid KeyUpdate, so the client must not update keys and must abort. The RFC mandates no particular alert for a bad length beyond the `decode_error` definition, so any abort kind conforms.\n\nFor a valid `update_not_requested` (first byte 0), the RFC imposes no response obligation, so both \"updates, no response\" and \"updates, owes response\" are allowed. I read \"owes response\" as a permitted extra obligation rather than a violation. For a valid `update_requested` (first byte 1), only \"updates, owes response\" conforms.\n\n```lean\n/-- A reaction is an abort if it terminates the connection rather than updating keys. -/\ndef isAbortReaction (r : KeyUpdateReceive.Reaction) : Bool :=\n  r == .abortIllegalParameter ||\n  r == .abortDecodeError ||\n  r == .abortOtherAlert ||\n  r == .abortNoAlert\n\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength with\n  | .zero => isAbortReaction x.reaction\n  | .two => isAbortReaction x.reaction\n  | .one =>\n    match x.firstByte with\n    | .b0 => x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n    | .b1 => x.reaction == .updatesOwesResponse\n    | .b2 => x.reaction == .abortIllegalParameter\n    | .b255 => x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 3170,
+ "output_tokens": 7916,
+ "cost_usd": 0.00411471,
+ "seconds": 40.43
+}

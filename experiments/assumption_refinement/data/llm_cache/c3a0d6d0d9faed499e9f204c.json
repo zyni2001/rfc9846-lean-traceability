@@ -1,0 +1,15 @@
+{
+ "key": "c3a0d6d0d9faed499e9f204c",
+ "purpose": "stage_c:KeyShareOffer:weaken-strengthen:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 12017,
+ "text": "The RFC's client rules that bear on this offer are:\n\n- **Shares must come from the offered groups, in the same order.** Each `KeyShareEntry` must correspond to a group in `supported_groups`, in the same order. The shares may be a non-contiguous subset and may omit the most preferred groups. So `shares` must be a subsequence of `supported`, not a prefix. A prefix check would wrongly reject permitted offers.\n- **No duplicates in shares.** Clients MUST NOT offer multiple entries for the same group.\n- **No duplicates in supported_groups.** `named_group_list` MUST NOT contain duplicate entries. This applies to the client as sender.\n- **Empty shares are permitted.** A client MAY send an empty `client_shares` list.\n- **Syntax bounds.** `named_group_list<2..2^16-1>` is a byte length. Each group is 2 bytes, so the list has between 1 and 32767 entries. Each `KeyShareEntry` is at least 5 bytes (2-byte group, plus a 2-byte length prefix and at least 1 byte of `key_exchange`). So `client_shares<0..2^16-1>` holds at most 13107 entries.\n- **Presence.** Both extensions are always sent with these lists, so the \"send both\" rule holds by construction.\n- **Abort rules.** The \"MAY abort with illegal_parameter\" clauses govern recipients. They do not affect what the client may send, so they add no constraint here.\n\nDraft-and-refine: a prefix check for `shares` rejects permitted non-contiguous offers, so I weakened it to subsequence. An unordered membership check accepts shares in the wrong order, which is prohibited, so I kept the order constraint. Ignoring duplicates in `supported` accepts a prohibited offer, so I added a distinctness check on it.\n\n```lean\ndef allDistinct : List Nat → Bool\n  | [] => true\n  | a :: as => !(as.contains a) && allDistinct as\n\n-- true iff `xs` is a subsequence of `ys` (order preserved, gaps allowed)\ndef isSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs => if a == b then isSubseq as bs else isSubseq (a :: as) bs\n\ndef S (x : KeyShareOffer) : Bool :=\n  allDistinct x.supported &&\n  decide (1 ≤ x.supported.length) &&\n  decide (x.supported.length * 2 ≤ 65535) &&\n  decide (x.shares.length * 5 ≤ 65535) &&\n  isSubseq x.shares x.supported &&\n  allDistinct x.shares\n```",
+ "input_tokens": 5354,
+ "output_tokens": 5036,
+ "cost_usd": 0.0026957899999999996,
+ "seconds": 25.39
+}

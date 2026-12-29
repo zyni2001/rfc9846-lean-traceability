@@ -1,0 +1,15 @@
+{
+ "key": "29d2f46ec1df05e798bea418",
+ "purpose": "stage_c:KeyUpdateSend:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6982,
+ "text": "The RFC constrains the client in two places that the domain can express.\n\n1. **Owed response before application data** (4.7.3): If the client received a KeyUpdate with `update_requested` and has not sent one since, it MUST send a KeyUpdate with `update_not_requested` before its next Application Data record. So when `thenApplicationData` is true and `owesResponse` is true, `sends` must be `keyUpdateNotRequested`. Sending nothing, or sending `keyUpdateRequested`, violates this.\n2. **No repeated request while pending** (4.7.3): After sending `update_requested`, the sender MUST NOT send another `update_requested` until the peer's KeyUpdate arrives. So `ownRequestPending` together with `sends = keyUpdateRequested` is a violation.\n\nBehavior the RFC permits, and which therefore conforms:\n- Sending nothing when no response is owed, or when the response is owed but no application data follows immediately. The response is due only before the next application data record.\n- Sending `keyUpdateNotRequested` at any time, including unprompted.\n- Sending `keyUpdateRequested` when no request is pending, even while a response is owed and no application data follows directly. Nothing forbids it, and it is the crossing-KeyUpdate case the RFC describes.\n- Aborting. An endpoint that aborts sends an alert and no KeyUpdate, which corresponds to `sends = nothing`. The field `thenApplicationData` would then be false, so no violation arises.\n\nNot modeled, so they cannot make `S` false: the key-generation rules, the 2^48-1 epoch limit (the domain says limits are far away), the 5.5 usage limits, and all receiving-side rules.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- 4.7.3: a owed response must be sent (as update_not_requested) before the next application data record\n  let owedBeforeAppData : Bool := x.owesResponse && x.thenApplicationData\n  let respondsNotRequested : Bool := x.sends == .keyUpdateNotRequested\n  let violatesOwedResponse : Bool := owedBeforeAppData && !respondsNotRequested\n  -- 4.7.3: while an own update_requested is pending, MUST NOT send another update_requested\n  let violatesPendingRequest : Bool := x.ownRequestPending && x.sends == .keyUpdateRequested\n  !violatesOwedResponse && !violatesPendingRequest\n```",
+ "input_tokens": 3417,
+ "output_tokens": 5221,
+ "cost_usd": 0.00276968,
+ "seconds": 26.77
+}

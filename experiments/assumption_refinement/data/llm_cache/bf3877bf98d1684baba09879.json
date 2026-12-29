@@ -1,0 +1,15 @@
+{
+ "key": "bf3877bf98d1684baba09879",
+ "purpose": "stage_c:ClientCertificate:policy-split:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6743,
+ "text": "The RFC's mandatory client rules for this flight are these:\n\n1. **§4.5.1:** The client MUST send a Certificate message if and only if the server requested certificate-based client authentication. So the Certificate is sent (empty or not) exactly when `requested` holds.\n2. **§4.5.1:** If the server requested authentication but no suitable certificate is available, the client MUST send a Certificate with an empty `certificate_list`. The RFC does not require a non-empty list when a suitable certificate exists, so that case is left open.\n3. **§4.4.3:** The client MUST send CertificateVerify whenever it authenticates with a certificate, which the RFC defines as the Certificate message being non-empty. I encode this as an iff: CertificateVerify is sent exactly when the list is non-empty.\n4. **§4.5.1:** A Finished message MUST be sent regardless of whether the Certificate message is empty.\n\nEverything else in the RFC (certificate ordering, extensions, `certificate_request_context`, key types, and the policy question of whether a suitable certificate exists) is outside this domain or left to the environment, so it is not encoded.\n\n```lean\n/-- §4.5.1: the client MUST send a Certificate message iff the server requested it.\n    \"Sent\" means the list is either empty or non-empty, i.e. not `.omitted`. -/\ndef certSentIffRequested (x : ClientCertificate) : Bool :=\n  x.requested == (x.certificate != .omitted)\n\n/-- §4.5.1: if certificate-based authentication was requested but no suitable\n    certificate is available, the client MUST send a Certificate with an empty\n    certificate_list. Otherwise this imposes nothing. -/\ndef emptyWhenNoSuitable (x : ClientCertificate) : Bool :=\n  (!x.requested || x.suitable || x.certificate == .emptyList)\n\n/-- §4.4.3: the client MUST send CertificateVerify whenever it authenticates with a\n    certificate, i.e. when the Certificate message is non-empty (the RFC's \"i.e.\"). -/\ndef certVerifyIffNonEmpty (x : ClientCertificate) : Bool :=\n  x.sendsCertificateVerify == (x.certificate == .nonEmptyList)\n\n/-- §4.5.1: a Finished message MUST be sent regardless of whether the Certificate\n    message is empty. -/\ndef finishedAlwaysSent (x : ClientCertificate) : Bool :=\n  x.sendsFinished\n\n/-- `S x = true` exactly when the client's authentication flight violates no\n    mandatory rule of RFC 9846 (as encoded above). -/\ndef S (x : ClientCertificate) : Bool :=\n  certSentIffRequested x &&\n  emptyWhenNoSuitable x &&\n  certVerifyIffNonEmpty x &&\n  finishedAlwaysSent x\n```",
+ "input_tokens": 3264,
+ "output_tokens": 5722,
+ "cost_usd": 0.00301865,
+ "seconds": 25.59
+}

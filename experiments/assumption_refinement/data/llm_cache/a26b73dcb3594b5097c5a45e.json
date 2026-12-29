@@ -1,0 +1,15 @@
+{
+ "key": "a26b73dcb3594b5097c5a45e",
+ "purpose": "stage_c:HelloExtensions:weaken-strengthen:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23114,
+ "text": "The RFC's client-side ClientHello rules reduce to these mandatory conditions:\n\n1. **Duplicate types (§4.3):** \"There MUST NOT be more than one extension of the same type in a given extension block.\" This applies to every ClientHello, so `duplicateType` must be false.\n2. **pre_shared_key last (§4.3.11):** \"pre_shared_key MUST be the last extension in the ClientHello.\" This is unconditional, so `pskNotLast` must be false.\n3. **psk_key_exchange_modes with PSK (§4.3.9):** \"A client MUST provide a psk_key_exchange_modes extension if it offers a pre_shared_key extension.\" This is unconditional, so `preSharedKey` requires `pskModes`.\n4. **Attempt-scoped rules (§9.2):** A client is attempting TLS 1.3 when supported_versions with 0x0304 is present. Only for such a ClientHello:\n   - Without pre_shared_key, it MUST contain both signature_algorithms and supported_groups.\n   - supported_groups and key_share MUST appear together (\"and vice versa\"). An empty client_shares list is allowed, which the Bool encoding already permits.\n\nI did not require supported_versions on its own. Its \"REQUIRED\" wording applies to implementations \"when offering applicable features,\" and a ClientHello without it is simply not an attempt at TLS 1.3, which the domain's definition excludes. Scoping the group and key_share rules to the attempt is the weakening step: a non-attempt with key_share alone is permitted. The unconditional rules (duplicates, last-position PSK, PSK modes) are the strengthened side, since they apply even to PSK-only or non-attempt ClientHellos.\n\nThe RFC's abort and alert rules concern what a server or client does on receipt, not what a ClientHello contains, so they add no constraint on this structure. The PSK-mode rule about key_share depends on which modes are listed, which this domain does not record, so I left it out.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  !x.duplicateType && !x.pskNotLast &&\n  (!x.preSharedKey || x.pskModes) &&\n  (!x.supportedVersions ||\n    ((x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n     (x.supportedGroups == x.keyShare)))\n```",
+ "input_tokens": 8894,
+ "output_tokens": 6278,
+ "cost_usd": 0.0049176,
+ "seconds": 28.45
+}

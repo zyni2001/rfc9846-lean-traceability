@@ -1,0 +1,15 @@
+{
+ "key": "4b76ab6546e38100326150ec",
+ "purpose": "stage_c:HelloAfterRetry:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5099,
+ "text": "The domain has three relevant mandatory rules, all from RFC 9846 §4.2.4 and the key-share rules it refers to:\n\n1. **Cipher suite (§4.2.4):** the client MUST check that the ServerHello cipher suite equals the HelloRetryRequest's, and otherwise abort with `illegal_parameter`. So `suiteMatches = false` requires `abortIllegalParameter`.\n2. **Key share group (§4.2.8):** if the server's group does not match the HelloRetryRequest's `selected_group` (when the HRR had a `key_share`), or was not one the client offered a share for (when it did not), the client MUST abort with `illegal_parameter`. The domain's `groupMatches` already folds in both cases, so `retryHadKeyShare` adds no separate condition. So `groupMatches = false` requires `abortIllegalParameter`.\n3. **Otherwise:** nothing mandates a particular reaction. Continuing, or aborting with any alert, does not violate a mandatory rule, so it conforms.\n\nA mandatory `illegal_parameter` abort is violated by `continues`, `abortOtherAlert`, and `abortNoAlert`, since the RFC names the alert. The `supported_versions` rule and the HRR-side checks are not part of this domain.\n\n```lean\ndef requiresIllegalParameterAbort (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || !x.groupMatches\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if requiresIllegalParameterAbort x = true then\n    x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter\n  else\n    true\n```",
+ "input_tokens": 2832,
+ "output_tokens": 7134,
+ "cost_usd": 0.00371938,
+ "seconds": 32.54
+}

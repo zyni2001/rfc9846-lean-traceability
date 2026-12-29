@@ -1,0 +1,15 @@
+{
+ "key": "ce7d0e1b66ca8c2a160533e2",
+ "purpose": "stage_e_judge:HelloExtensions",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 4793,
+ "text": "Each point is a client's ClientHello extension set, judged against the 9.2 requirements. The PSK-related flags in points 242 and 246 are internally inconsistent (`pskNotLast` is true while `preSharedKey` is false), but Section 9.2 does not address PSK position, so that does not change the verdicts.\n\n```json\n[\n  {\"id\": 204, \"label\": \"permitted\", \"section\": \"9.2\", \"quote\": \"If containing a \\\"supported_groups\\\" extension, it MUST also contain a \\\"key_share\\\" extension, and vice versa.\", \"reason\": \"The client has a pre_shared_key, so the signature_algorithms/supported_groups mandate does not apply, and it omits both supported_groups and key_share, which satisfies the vice-versa pairing rule.\"},\n  {\"id\": 242, \"label\": \"required\", \"section\": \"9.2\", \"quote\": \"If not containing a \\\"pre_shared_key\\\" extension, it MUST contain both a \\\"signature_algorithms\\\" extension and a \\\"supported_groups\\\" extension.\", \"reason\": \"With no pre_shared_key, the client must send signature_algorithms and supported_groups, and it also sends key_share as the pairing rule requires (the pskNotLast=true flag conflicts with preSharedKey=false but does not affect 9.2).\"},\n  {\"id\": 140, \"label\": \"permitted\", \"section\": \"9.2\", \"quote\": \"If not containing a \\\"pre_shared_key\\\" extension, it MUST contain both a \\\"signature_algorithms\\\" extension and a \\\"supported_groups\\\" extension.\", \"reason\": \"The client has a pre_shared_key, so omitting signature_algorithms is allowed, and omitting both supported_groups and key_share satisfies the pairing rule.\"},\n  {\"id\": 246, \"label\": \"required\", \"section\": \"9.2\", \"quote\": \"If not containing a \\\"pre_shared_key\\\" extension, it MUST contain both a \\\"signature_algorithms\\\" extension and a \\\"supported_groups\\\" extension.\", \"reason\": \"With no pre_shared_key, the client must send signature_algorithms and supported_groups, and it sends them with key_share, so it complies; the extra psk_key_exchange_modes is not prohibited.\"}\n]\n```",
+ "input_tokens": 2776,
+ "output_tokens": 2989,
+ "cost_usd": 0.0020495,
+ "seconds": 15.82
+}

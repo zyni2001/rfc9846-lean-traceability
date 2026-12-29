@@ -1,0 +1,15 @@
+{
+ "key": "80407e2a0e38f4362bd5a80e",
+ "purpose": "stage_c:SignatureOffer:weaken-strengthen:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16664,
+ "text": "The RFC's mandatory rules on a client's `signature_algorithms` offer reduce to three checks:\n\n1. **Category 3 must never be offered.** Section 4.3.3 says the deprecated pairs (MD5, SHA-224, DSA) \"MUST NOT be offered or negotiated by any implementation.\"\n2. **Legacy SHA-1 entries (category 2) must come last.** The RFC says clients offering these values \"MUST list them as the lowest priority (listed after all other algorithms in SignatureSchemeList).\" Offering them at all is permitted (MAY, for TLS 1.2 compatibility), and the SHOULD NOT negotiate them is not a mandatory rule, so it does not affect `S`. Category 1 (RSASSA-PKCS1-v1_5 with SHA-2) is also permitted in the offer, since the RFC allows it \"for backward compatibility with TLS 1.2.\"\n3. **The length bound.** The field is `SignatureScheme supported_signature_algorithms<2..2^16-2>`. TLS vector bounds count bytes, and each scheme is 2 bytes, so the entry count must satisfy 2 ≤ 2n ≤ 65534, i.e. 1 ≤ n ≤ 32767.\n\nI drafted the definition with these three checks. Then I tested both directions. Permitted offers such as a single entry, duplicate entries, arbitrary orderings of categories 0 and 1, and category 2 entries at the end are all accepted. Prohibited offers such as category 3 entries, an empty list, more than 32767 entries, or any category 0/1 entry after a category 2 entry are all rejected. No weakening or strengthening was needed.\n\n```lean\ndef offerNoStrayAfterLegacy : Bool → List Nat → Bool\n  | _, [] => true\n  | seen, c :: cs =>\n    if c == 2 then offerNoStrayAfterLegacy true cs\n    else if seen then false\n    else offerNoStrayAfterLegacy seen cs\n\ndef S (x : SignatureOffer) : Bool :=\n  let n := x.schemes.length\n  decide (1 ≤ n) && decide (n ≤ 32767) &&\n  x.schemes.all (fun c => c != 3) &&\n  offerNoStrayAfterLegacy false x.schemes\n```",
+ "input_tokens": 7088,
+ "output_tokens": 4092,
+ "cost_usd": 0.00224189,
+ "seconds": 21.45
+}

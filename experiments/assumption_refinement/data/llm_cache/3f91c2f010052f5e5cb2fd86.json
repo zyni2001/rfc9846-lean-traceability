@@ -1,0 +1,15 @@
+{
+ "key": "3f91c2f010052f5e5cb2fd86",
+ "purpose": "stage_c:AlertReceive:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5553,
+ "text": "The RFC's mandatory rules on the receiving side depend only on the alert description. The level field is ignored, and the one SHOULD (indicating end-of-data for `close_notify`) doesn't bind.\n\n- **`close_notify`**: The RFC says the receiver SHOULD indicate end-of-data. That is a SHOULD, so every reaction conforms.\n- **`user_canceled`**: Section 6.2 lists it, so §6 requires it to be treated as an error alert regardless of level. The only conforming reaction is `errorClose`.\n- **Alerts listed in §6.2**: Same requirement, so only `errorClose` conforms.\n- **Unassigned codes**: \"Unknown Alert types MUST be treated as error alerts,\" so only `errorClose` conforms.\n\nRequiring `errorClose` also covers the MUST NOT allow further data to be sent or received. The SHOULD to indicate an error to the application is not checked.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify  => true\n  | .userCanceled => x.reaction == .errorClose\n  | .listedError  => x.reaction == .errorClose\n  | .unknownCode  => x.reaction == .errorClose\n```",
+ "input_tokens": 2934,
+ "output_tokens": 3969,
+ "cost_usd": 0.00213828,
+ "seconds": 20.27
+}

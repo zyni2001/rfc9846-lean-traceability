@@ -1,0 +1,15 @@
+{
+ "key": "d0d40d857112399a4111f20a",
+ "purpose": "stage_c:KeyUpdateSend:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6867,
+ "text": "The definition encodes the two mandatory rules of RFC 9846 §4.7.3 that depend on the fields in this domain.\n\n1. **Owed response:** after receiving `update_requested`, the client MUST send a `KeyUpdate` with `update_not_requested` before its next Application Data record.\n   - If a response is owed and Application Data follows directly, `sends` must be `.keyUpdateNotRequested`.\n   - Sending `update_requested` instead does not satisfy this.\n   - If no Application Data follows yet, the response can still be sent later, so this rule is not violated.\n2. **Own request pending:** until the client receives a `KeyUpdate` from the peer, it MUST NOT send another one with `update_requested`.\n\nThese other clauses add no constraint here:\n- **Unsolicited updates:** sending `update_not_requested` when nothing is owed is not forbidden.\n- **Key and epoch limits:** the domain states that key usage limits are far away. I read this as also meaning the 2^48-1 epoch bound is not at issue.\n\n```lean\n/-- §4.7.3: an owed `update_not_requested` response MUST be sent before the\n    next Application Data record. -/\ndef responseRuleOk (x : KeyUpdateSend) : Bool :=\n  !(x.owesResponse && x.thenApplicationData) ||\n    x.sends == .keyUpdateNotRequested\n\n/-- §4.7.3: until a subsequent KeyUpdate arrives from the peer, the sender\n    MUST NOT send another `update_requested`. -/\ndef requestRuleOk (x : KeyUpdateSend) : Bool :=\n  !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n\ndef S (x : KeyUpdateSend) : Bool :=\n  responseRuleOk x && requestRuleOk x\n```",
+ "input_tokens": 3329,
+ "output_tokens": 1148,
+ "cost_usd": 0.0141528,
+ "seconds": 10.9
+}

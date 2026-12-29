@@ -1,0 +1,15 @@
+{
+ "key": "09d4a69a3b13b63e988e90df",
+ "purpose": "stage_c:CcsReceive:exceptions:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4514,
+ "text": "## Rules extracted from RFC 5 (Record Protocol)\n\nThe rules below come from the RFC 8446 section 5 text you supplied. I used that text as the authority and did not check it against RFC 9846.\n\n1. **Drop rule (in-window, unprotected, 0x01).** A client may receive an unencrypted change_cipher_spec record whose payload is the single byte 0x01 at any time after it has sent the first ClientHello and before the peer's Finished has been received. It MUST simply drop the record. Since every phase in the domain follows the first ClientHello, the window is `phase ≠ afterServerFinished`.\n2. **Protected-record rule (in-window).** A protected change_cipher_spec record received in the window MUST abort the handshake with an `unexpected_message` alert. This is an exception to rule 1, so a protected record is never dropped.\n3. **Other-value rule (in-window).** Any other change_cipher_spec value received in the window MUST abort with `unexpected_message`. This is also an exception to rule 1.\n4. **Unexpected-record-type rule (outside the window).** A change_cipher_spec record after the peer's Finished is treated as an unexpected record type. An implementation that receives an unexpected record type MUST terminate the connection with an `unexpected_message` alert. This applies whatever the protection and payload, so it overrides rules 1 to 3 for `afterServerFinished`.\n5. **Alert semantics.** Where the RFC says \"abort ... with an `unexpected_message` alert\" or \"terminate ... with an `unexpected_message` alert\", the alert is mandatory. Sending a different alert, or no alert, does not conform. The RFC's permission to send no alert or another alert does not apply to these mandatory cases.\n\nThe conformance condition is therefore: the reaction must be `drops` exactly when the record is in the window, unprotected, and has payload 0x01. In every other case the reaction must be `abortUnexpectedMessage`.\n\n```lean\n-- In the window, the client has sent ClientHello and the server's Finished has not been received.\ndef inWindow (x : CcsReceive) : Bool :=\n  x.phase != CcsReceive.Phase.afterServerFinished\n\n-- The one case where the RFC mandates dropping: in window, unprotected, payload exactly 0x01.\ndef mustDrop (x : CcsReceive) : Bool :=\n  inWindow x && !x.isProtected && x.singleByteOne\n\ndef S (x : CcsReceive) : Bool :=\n  if mustDrop x then\n    x.reaction == CcsReceive.Reaction.drops\n  else\n    x.reaction == CcsReceive.Reaction.abortUnexpectedMessage\n```",
+ "input_tokens": 2514,
+ "output_tokens": 5719,
+ "cost_usd": 0.00300984,
+ "seconds": 27.29
+}

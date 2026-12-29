@@ -1,0 +1,15 @@
+{
+ "key": "ab5f79ecc90e51c713bc432b",
+ "purpose": "stage_c:SecondClientHello:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20132,
+ "text": "The relation permits a second ClientHello only when the HelloRetryRequest actually changes it, and then only with the listed changes. The key points:\n\n- **Unchanged fields.** The text allows changes only to `key_share`, `cookie`, `pre_shared_key`, `early_data`, `padding`, and extensions the HRR defines. `random`, `legacy_session_id`, and `cipher_suites` must be unchanged.\n- **`key_share`.** If the HRR carried `key_share`, the client MUST replace the list with exactly one entry for the selected group. If it did not, the list MUST be unchanged.\n- **`cookie`.** If the HRR carried a cookie, the client MUST copy its contents. If it did not, no cookie may be sent, because the text permits a cookie only when one was provided.\n- **`padding`.** Adding, removing, or resizing it is optional, so it is unconstrained.\n- **No-change HRR.** If the HRR carries neither `key_share` nor `cookie`, the client MUST abort with `illegal_parameter` and must not send a second ClientHello. So any second ClientHello in that situation violates the RFC. This follows the abort rule in the text. The domain comment says the HRR is valid, so this case is a judgment call, and the code treats it as a violation.\n\n```lean\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then x.keyShare == .singleForSelected\n  else x.keyShare == .unchanged\n\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then x.cookie == .copied\n  else x.cookie == .absent\n\ndef S (x : SecondClientHello) : Bool :=\n  (x.retryHasKeyShare || x.retryHasCookie) &&\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n  keyShareOk x && cookieOk x\n```",
+ "input_tokens": 7982,
+ "output_tokens": 4845,
+ "cost_usd": 0.0026271400000000005,
+ "seconds": 24.24
+}

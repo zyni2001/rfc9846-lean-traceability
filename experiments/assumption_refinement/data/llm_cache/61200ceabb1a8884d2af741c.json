@@ -1,0 +1,15 @@
+{
+ "key": "61200ceabb1a8884d2af741c",
+ "purpose": "stage_c:ProtectedRecord:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5120,
+ "text": "The 5.4 clauses that constrain a receiving client are these:\n\n- **Zero-length Handshake or Alert content** (`contentLength = 0`, type `handshake` or `alert`): the receiver MUST terminate with `unexpected_message`, so the reaction must be `abortUnexpectedMessage`.\n- **Inner plaintext size bound**: the full TLSInnerPlaintext (content, one content-type octet, and padding) MUST NOT exceed 2^14 + 1 octets. A violating record is refused with `record_overflow`, the alert the RFC assigns to length violations, so the reaction must be `abortRecordOverflow`.\n\nThe other 5.4 clauses don't constrain client behavior here:\n- The all-zero padding rule applies only to the sender.\n- Zero-length Application Data is permitted.\n- The padding policy is left open.\n\nThe all-zero-plaintext scan failure has no representation in this domain, so I have not encoded it. Both rules are conjoined, so a record that triggers both (zero-length handshake with an oversized padding) has no conforming reaction and `S` is false for it.\n\n```lean\n/-- RFC 9846 §5.4: the full encoded TLSInnerPlaintext MUST NOT exceed 2^14 + 1 octets. -/\ndef innerPlaintextLimit : Nat := 2 ^ 14 + 1\n\n/-- Encoded TLSInnerPlaintext length: content, then the content-type octet, then padding. -/\ndef innerPlaintextLength (x : ProtectedRecord) : Nat :=\n  x.contentLength + 1 + x.paddingLength\n\n/-- §5.4: Handshake and Alert records must not have zero-length TLSInnerPlaintext.content. -/\ndef emptyHandshakeOrAlert (x : ProtectedRecord) : Bool :=\n  x.contentLength == 0 &&\n    (x.type == ProtectedRecord.Type_.handshake || x.type == ProtectedRecord.Type_.alert)\n\n/-- The encoded TLSInnerPlaintext exceeds the §5.4 bound. -/\ndef overflows (x : ProtectedRecord) : Bool :=\n  decide (innerPlaintextLimit < innerPlaintextLength x)\n\n/-- `S x = true` iff the client's reaction violates no mandatory §5.4 rule. -/\ndef S (x : ProtectedRecord) : Bool :=\n  (!(emptyHandshakeOrAlert x) || x.reaction == ProtectedRecord.Reaction.abortUnexpectedMessage) &&\n  (!(overflows x) || x.reaction == ProtectedRecord.Reaction.abortRecordOverflow)\n```",
+ "input_tokens": 2757,
+ "output_tokens": 8396,
+ "cost_usd": 0.00434925,
+ "seconds": 40.04
+}

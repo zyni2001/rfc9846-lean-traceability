@@ -1,0 +1,15 @@
+{
+ "key": "3c2830bdf4a7e53137e287cb",
+ "purpose": "stage_c:CcsReceive:weaken-strengthen:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15733,
+ "text": "The RFC gives four mandatory rules for a change_cipher_spec record that arrives after the first ClientHello:\n\n1. **Unprotected, payload `0x01`, before the peer's Finished** (`awaitingServerHello` or `beforeServerFinished`): the client MUST simply drop it. Only `.drops` conforms.\n2. **Unprotected, payload `0x01`, after the server's Finished**: the record is treated as an unexpected record type, so the client MUST terminate with `unexpected_message`.\n3. **Protected record of any payload**: the client MUST abort with `unexpected_message`.\n4. **Unprotected record whose payload is not `0x01`**: the client MUST abort with `unexpected_message`.\n\nFor the abort cases, the RFC defines \"terminate the connection with an X alert\" and \"abort the handshake with an X alert\" as requiring alert X only *if the implementation sends any alert* (§6.2). The client may therefore also abort silently, so `.abortNoAlert` conforms as well. Sending a different alert (`.abortOtherAlert`) never conforms, and the RFC's \"SHOULD send\" language for fatal errors is not a mandate.\n\nChecking the draft against the method: a permitted behavior is not rejected (silent abort is allowed in the abort cases), and no prohibited behavior is accepted (dropping is accepted only in the single `0x01` window before the peer's Finished, and other alerts are rejected everywhere).\n\n```lean\ndef abortsAsRequired (r : CcsReceive.Reaction) : Bool :=\n  r == .abortUnexpectedMessage || r == .abortNoAlert\n\ndef S (x : CcsReceive) : Bool :=\n  if x.isProtected then\n    abortsAsRequired x.reaction\n  else if !x.singleByteOne then\n    abortsAsRequired x.reaction\n  else if x.phase == .afterServerFinished then\n    abortsAsRequired x.reaction\n  else\n    x.reaction == .drops\n```",
+ "input_tokens": 6222,
+ "output_tokens": 4214,
+ "cost_usd": 0.0033512000000000004,
+ "seconds": 20.14
+}

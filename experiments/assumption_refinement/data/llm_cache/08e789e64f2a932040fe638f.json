@@ -1,0 +1,15 @@
+{
+ "key": "08e789e64f2a932040fe638f",
+ "purpose": "stage_c:HelloExtensions:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4334,
+ "text": "The mandatory client rules in §9.2 reduce to these conditions on an initial ClientHello:\n\n1. **supported_versions** is REQUIRED for all ClientHello messages, so `supportedVersions` must be true.\n2. **signature_algorithms** is REQUIRED for certificate authentication. A ClientHello with `pre_shared_key` does not use certificate authentication, so the rule is `preSharedKey || signatureAlgorithms`. Its companion requirement, that a ClientHello without `pre_shared_key` MUST contain `supported_groups`, is covered by rule 3.\n3. **supported_groups** and **key_share** are REQUIRED for the (EC)DHE key exchange that the domain describes, so both must be present. The \"if one then the other\" rule is satisfied by this.\n4. **psk_key_exchange_modes** is REQUIRED whenever `pre_shared_key` is used, so `preSharedKey → pskModes`.\n5. **pre_shared_key must be last** (RFC 8446 §4.2.11, which the RFC 9846 extension rules carry forward), so `pskNotLast` is a violation. The §9.2 excerpt does not state this, but the domain models it.\n6. **No duplicate extension types** (RFC 8446 §4.2: \"There MUST NOT be more than one extension of the same type\"), so `duplicateType` is a violation.\n\nI treated the (EC)DHE key exchange as always present, following the domain comment \"using (EC)DHE and possibly also PSKs\", so `supportedGroups` and `keyShare` are required even when a PSK is offered. I did not add the server-side `missing_extension` abort, since it governs a server's response, and I did not add the `server_name` rule, since it concerns implementation support that the domain does not model.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  x.supportedVersions &&\n  (x.preSharedKey || x.signatureAlgorithms) &&\n  x.supportedGroups &&\n  x.keyShare &&\n  (!x.preSharedKey || x.pskModes) &&\n  !x.pskNotLast &&\n  !x.duplicateType\n```",
+ "input_tokens": 2622,
+ "output_tokens": 5724,
+ "cost_usd": 0.00301323,
+ "seconds": 27.49
+}

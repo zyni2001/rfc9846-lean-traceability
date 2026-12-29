@@ -165,7 +165,7 @@ def trace(index, reach):
                         links.append((number, r["name"], module, r["line"], "module header table",
                                       permalink(module, r["line"])))
     order = list(rfc.sections())
-    return sorted(set(links), key=lambda l: (order.index(l[0]), l[1]))
+    return sorted(set(links), key=lambda l: (order.index(l[0]), *l[1:]))
 
 
 if __name__ == "__main__":

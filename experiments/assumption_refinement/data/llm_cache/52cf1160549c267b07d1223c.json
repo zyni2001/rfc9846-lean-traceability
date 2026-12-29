@@ -1,0 +1,15 @@
+{
+ "key": "52cf1160549c267b07d1223c",
+ "purpose": "stage_c:HelloAfterRetry:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22599,
+ "text": "The mandatory rules that apply here are the cipher-suite and key-share checks in RFC 9846 §4.2.3 and §4.2.4. Section 6.2 defines what \"abort the handshake with an X alert\" permits: the endpoint MUST send X if it sends any alert, so sending no alert is allowed.\n\n- **Cipher suite mismatch:** the client MUST abort with `illegal_parameter`.\n- **Group mismatch:** when the HelloRetryRequest carried a `key_share`, the client MUST abort with `illegal_parameter`. When it carried none, a `server_share` must still be in a group the client offered (§4.2.3), so an unoffered group also requires an abort with `illegal_parameter`. The `retryHadKeyShare` flag therefore does not change the obligation.\n- **Permitted aborts:** after either mismatch, `abortIllegalParameter` and `abortNoAlert` conform. `abortOtherAlert` violates the \"MUST send alert X\" rule, and `continues` violates the abort requirement.\n- **No mandate:** when both fields match, no mandatory rule constrains the reaction, so `S` is true.\n\n```lean\ndef mismatchPresent (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || !x.groupMatches\n\ndef permittedAbort (r : HelloAfterRetry.Reaction) : Bool :=\n  r == HelloAfterRetry.Reaction.abortIllegalParameter ||\n  r == HelloAfterRetry.Reaction.abortNoAlert\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if mismatchPresent x then permittedAbort x.reaction else true\n```",
+ "input_tokens": 8805,
+ "output_tokens": 5495,
+ "cost_usd": 0.00295942,
+ "seconds": 27.64
+}

@@ -1,0 +1,15 @@
+{
+ "key": "064d9f80799df7ca110a94f4",
+ "purpose": "stage_c:ServerHelloChecks:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8453,
+ "text": "The RFC clauses that bind a client here are the legacy_version rule, the session-id echo rule, the cipher-suite rule, the compression rule, and the key-share group rule. Each is a MUST that names a specific alert. A reaction violates a rule when the rule's condition holds and the reaction is not that abort, so `S` is the conjunction of these checks.\n\n- **legacy_version:** A client that receives a TLS 1.3 ServerHello with legacy_version not equal to 0x0303 MUST abort with `protocol_version`. This applies only when `version = tls13`.\n- **legacy_session_id_echo:** A mismatched echo MUST abort with `illegal_parameter`. This is unconditional.\n- **cipher_suite:** An unoffered suite MUST abort with `illegal_parameter`. This is unconditional.\n- **legacy_compression_method:** A TLS 1.3 ServerHello with a nonzero value MUST abort with `illegal_parameter`. This applies only when `version = tls13`.\n- **key_share group:** A server share for a group the client did not send a share for MUST abort with `illegal_parameter`. This rule is in RFC 8446 §4.2.8, not in the excerpt. I included it because the domain tracks `groupShared`.\n\nTwo cases impose no mandatory reaction from the quoted text, so they conform for any reaction:\n- `version = absent` or `other`: the \"MUST contain supported_versions\" rule binds TLS 1.3 servers, so it does not define a reaction for a ServerHello that indicates TLS 1.2 or below. The legacy_version and compression rules also apply only to TLS 1.3 ServerHellos.\n- A situation where no rule is triggered: continuing conforms, and so does aborting, since the RFC does not mandate an abort in that case.\n\nIf two triggered rules demand different alerts, no single reaction satisfies both, so `S` is `false` for every reaction in that case.\n\n```lean\ndef mustReact (x : ServerHelloChecks) (cond : Bool) (alert : ServerHelloChecks.Reaction) : Bool :=\n  !cond || x.reaction == alert\n\ndef S (x : ServerHelloChecks) : Bool :=\n  let isTLS13 := x.version == .tls13\n  mustReact x (isTLS13 && x.legacyVersion != .v0303) .abortProtocolVersion\n  && mustReact x (!x.echoMatches) .abortIllegalParameter\n  && mustReact x (!x.suiteOffered) .abortIllegalParameter\n  && mustReact x (isTLS13 && !x.compressionZero) .abortIllegalParameter\n  && mustReact x (!x.groupShared) .abortIllegalParameter\n```",
+ "input_tokens": 4126,
+ "output_tokens": 11967,
+ "cost_usd": 0.00615034,
+ "seconds": 54.26
+}

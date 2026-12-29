@@ -1,0 +1,15 @@
+{
+ "key": "5b9485e0dd31e7b228a36329",
+ "purpose": "stage_c:KeyUpdateSend:weaken-strengthen:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6965,
+ "text": "The definition encodes two mandatory rules from §4.7.3. No other rule in the text restricts a value of this domain.\n\n1. **Response before Application Data.** If the client owes a response and sends Application Data directly afterwards, the KeyUpdate sent at this point must be `update_not_requested`.\n   - Sending nothing breaks this rule.\n   - Sending `update_requested` also breaks it, because that is not the response the RFC requires.\n   - If no Application Data follows, the client may still send the response later, so nothing is violated yet.\n2. **No repeated request.** While the client's own `update_requested` is unanswered, it must not send another `update_requested`.\n\nBehaviors I checked as permitted:\n- sending an unsolicited KeyUpdate of either kind, subject to rule 2;\n- sending `update_not_requested` while the client's own request is pending;\n- sending Application Data while the client's own request is pending.\n\nThe other rules in the text don't apply here:\n- The epoch limit (2^48-1) and the AEAD limits are out of reach, since the domain says key usage limits are far away.\n- The connection is already established, so the client has sent its Finished message.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- MUST send KeyUpdate(update_not_requested) before the next Application Data record\n  let responseOk :=\n    !(x.owesResponse && x.thenApplicationData) || x.sends == .keyUpdateNotRequested\n  -- MUST NOT send another update_requested until a KeyUpdate arrives from the peer\n  let requestOk :=\n    !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n  responseOk && requestOk\n```",
+ "input_tokens": 3367,
+ "output_tokens": 1317,
+ "cost_usd": 0.026634,
+ "seconds": 12.74
+}

@@ -1,0 +1,15 @@
+{
+ "key": "c1df8ab0ba4af57884cf5e89",
+ "purpose": "stage_c:CcsReceive:policy-split:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15721,
+ "text": "The RFC imposes four conditions on a client that receives a change_cipher_spec record in this domain:\n\n1. **Unprotected, single byte 0x01, before the server's Finished** (`awaitingServerHello` or `beforeServerFinished`): the client MUST simply drop the record. Any other reaction violates the RFC.\n2. **Unprotected, single byte 0x01, after the server's Finished**: the record is treated as an unexpected record type, so the client MUST terminate the connection with an `unexpected_message` alert.\n3. **Any unprotected record whose payload is not the single byte 0x01**: the client MUST abort the handshake with `unexpected_message`. This applies in every phase.\n4. **Any protected change_cipher_spec record**: the client MUST abort the handshake with `unexpected_message`. This also applies in every phase.\n\nSection 6.2 defines \"terminate with an X alert\" and \"abort with an X alert\" as requiring alert X only if the endpoint sends an alert at all. So `abortNoAlert` is a conforming abort, and `abortOtherAlert` is not. Whether to send an alert, and whether to log it, are left to implementation policy and are not encoded.\n\n```lean\n-- An abort with `unexpected_message` is conforming if the endpoint sends no alert,\n-- or sends exactly `unexpected_message`. Any other alert violates the RFC (RFC 9846 §6.2).\ndef abortUnexpected (r : CcsReceive.Reaction) : Bool :=\n  r == .abortUnexpectedMessage || r == .abortNoAlert\n\ndef S (x : CcsReceive) : Bool :=\n  -- Protected change_cipher_spec: MUST abort with unexpected_message (§5).\n  if x.isProtected then\n    abortUnexpected x.reaction\n  -- Any other change_cipher_spec value: MUST abort with unexpected_message (§5).\n  else if !x.singleByteOne then\n    abortUnexpected x.reaction\n  -- Unprotected 0x01 after the peer's Finished: unexpected record type, so MUST\n  -- terminate with unexpected_message (§5).\n  else if x.phase == .afterServerFinished then\n    abortUnexpected x.reaction\n  -- Unprotected 0x01 before the peer's Finished: MUST simply drop it (§5).\n  else\n    x.reaction == .drops\n```",
+ "input_tokens": 6221,
+ "output_tokens": 3841,
+ "cost_usd": 0.0021081,
+ "seconds": 19.09
+}

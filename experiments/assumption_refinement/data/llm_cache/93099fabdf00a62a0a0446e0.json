@@ -1,0 +1,15 @@
+{
+ "key": "93099fabdf00a62a0a0446e0",
+ "purpose": "stage_c:SignatureOffer:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16681,
+ "text": "The formalization treats `S` as a predicate over every offer the client could send, so any list that breaks no mandatory rule is accepted.\n\n**Rules that reject an offer**\n\n| Rule | Source | Encoding |\n|---|---|---|\n| The list has syntax `<2..2^16-2>` bytes at 2 bytes per scheme, so it holds 1 to 32767 entries. | §4.3.3, structure definition | length bound |\n| Unallocated deprecated TLS 1.2 pairs (MD5, SHA-224, DSA and so on) MUST NOT be offered by any implementation. | §4.3.3, TLS 1.2 notes | no category 3 |\n| Clients offering SHA-1 schemes MUST list them after all other algorithms. | §4.3.3, legacy algorithms | once a 2 appears, only 2s follow |\n\n**Behaviors that conform**\n- **RSASSA-PKCS1-v1_5 schemes (category 1):** these MAY appear, in any position relative to category 0.\n- **SHA-1 schemes (category 2):** offering them is permitted if they come last. The \"SHOULD NOT negotiate\" wording is not mandatory.\n- **Lists with no category 0 entry:** the given text has no MUST that requires a client to offer a TLS 1.3 handshake scheme. This includes a list made only of SHA-1 schemes.\n- **Order and repetition:** the preference order among non-legacy schemes is the client's choice, and the text does not forbid duplicates.\n\n**Modeling choice:** the domain gives no meaning to category numbers above 3. `S` rejects them as not denoting any scheme. This is my assumption, not an RFC rule.\n\n```lean\n/-- Categories that may appear in an offer: TLS 1.3 handshake schemes (0),\n    RSASSA-PKCS1-v1_5 with SHA-2 (1) and legacy SHA-1 (2).\n    Category 3 MUST NOT be offered. Numbers above 3 have no meaning in the domain. -/\ndef offerableCategory (c : Nat) : Bool :=\n  c == 0 || c == 1 || c == 2\n\n/-- SignatureScheme supported_signature_algorithms<2..2^16-2>, two bytes per entry. -/\ndef lengthWithinBounds (l : List Nat) : Bool :=\n  decide (1 ≤ l.length) && decide (l.length ≤ 32767)\n\n/-- Legacy SHA-1 schemes are listed after all other algorithms:\n    from the first legacy entry onward, every entry is legacy. -/\ndef legacyLast (l : List Nat) : Bool :=\n  (l.dropWhile (fun c => c != 2)).all (fun c => c == 2)\n\ndef S (x : SignatureOffer) : Bool :=\n  lengthWithinBounds x.schemes &&\n  x.schemes.all offerableCategory &&\n  legacyLast x.schemes\n```",
+ "input_tokens": 7023,
+ "output_tokens": 1813,
+ "cost_usd": 0.021160500000000002,
+ "seconds": 15.09
+}

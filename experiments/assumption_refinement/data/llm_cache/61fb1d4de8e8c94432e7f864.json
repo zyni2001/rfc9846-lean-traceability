@@ -1,0 +1,15 @@
+{
+ "key": "61fb1d4de8e8c94432e7f864",
+ "purpose": "stage_c:KeyUpdateSend:weaken-strengthen:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6965,
+ "text": "The draft has two mandatory client rules, one for each obligation in the RFC text. Both are stated against the current state, and an abort is modeled as sending nothing with no application data:\n\n1. **Response before application data (§4.7.3).** If the client owes a response (`owesResponse`) and sends application data directly afterwards (`thenApplicationData`), it must first send a KeyUpdate with `update_not_requested`. Any other `sends` value violates this rule. If no application data follows, nothing is violated yet, because the obligation only binds before the next application data record.\n2. **No repeated request (§4.7.3).** While the client's own request is pending (`ownRequestPending`), it MUST NOT send another KeyUpdate with `update_requested`.\n\nI checked the draft for both directions:\n\n- **Permitted behavior rejected?** Sending `update_requested` while owing a response, with no application data following, is allowed. An unsolicited `update_not_requested` is allowed. Sending `nothing` while a request is pending is allowed. None of these is rejected.\n- **Prohibited behavior accepted?** Both listed MUST NOT / MUST cases are rejected. An abort sends only an alert, which is not a KeyUpdate, so `sends = nothing` is consistent with aborting. The abort case also has `thenApplicationData = false`, so it is not excused from the response rule in any way the RFC does not allow.\n\nThe RFC's epoch limit and §5.5 key-usage limits are outside this domain, and the key-generation rules have no field here, so they are not modeled.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  let violatesResponseRule :=\n    x.owesResponse && x.thenApplicationData &&\n      !(x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested)\n  let violatesRequestRule :=\n    x.ownRequestPending && (x.sends == KeyUpdateSend.Sends.keyUpdateRequested)\n  !violatesResponseRule && !violatesRequestRule\n```",
+ "input_tokens": 3419,
+ "output_tokens": 7793,
+ "cost_usd": 0.00405532,
+ "seconds": 37.06
+}

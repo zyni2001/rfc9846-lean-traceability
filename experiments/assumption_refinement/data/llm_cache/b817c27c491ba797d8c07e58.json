@@ -1,0 +1,15 @@
+{
+ "key": "b817c27c491ba797d8c07e58",
+ "purpose": "stage_c:HelloExtensions:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23016,
+ "text": "The RFC's mandatory client rules on a ClientHello reduce to five checks:\n\n1. **Attempt-only completeness.** If the ClientHello attempts TLS 1.3 (`supported_versions` present) and has no `pre_shared_key`, it MUST contain both `signature_algorithms` and `supported_groups`.\n2. **Groups and key share pair up.** Under the same attempt condition, `supported_groups` and `key_share` MUST appear together (\"vice versa\" makes this an equivalence). An empty `key_share` list is allowed, and the flag only records presence.\n3. **PSK requires modes.** A client that offers `pre_shared_key` MUST also send `psk_key_exchange_modes`.\n4. **`pre_shared_key` is last.** `pskNotLast` must be false.\n5. **No duplicate extension types.** `duplicateType` must be false.\n\nInterpretive choices:\n- The server-side abort rules (`missing_extension`, `illegal_parameter`, `decode_error`, `unsupported_extension`) constrain servers, not the client's ClientHello, so they add no clause.\n- A ClientHello without `supported_versions` is not an attempt to negotiate TLS 1.3, so the attempt-scoped rules are vacuous there. I read \"REQUIRED for all ClientHello messages\" as applying only when the client offers applicable features (Section 9.2).\n- The \"signature_algorithms is REQUIRED for certificate authentication\" bullet is not an unconditional client rule, since a PSK-only client does no certificate authentication. Clause 1 already covers it.\n- Rules 3–5 are not gated on the attempt, since they are general ClientHello or extension-block rules.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  let attempts := x.supportedVersions\n  let rule1 := !attempts || x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)\n  let rule2 := !attempts || (x.supportedGroups == x.keyShare)\n  let rule3 := !x.preSharedKey || x.pskModes\n  let rule4 := !x.pskNotLast\n  let rule5 := !x.duplicateType\n  rule1 && rule2 && rule3 && rule4 && rule5\n```",
+ "input_tokens": 8858,
+ "output_tokens": 4795,
+ "cost_usd": 0.00260995,
+ "seconds": 23.38
+}

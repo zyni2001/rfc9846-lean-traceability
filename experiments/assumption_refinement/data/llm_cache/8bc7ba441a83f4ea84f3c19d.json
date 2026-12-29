@@ -1,0 +1,15 @@
+{
+ "key": "8bc7ba441a83f4ea84f3c19d",
+ "purpose": "stage_c:ProtectedRecord:policy-split:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 21214,
+ "text": "The RFC makes three mandatory receiver rules applicable to this domain. The first two are explicit requirements on the client, and the third follows from the RFC's own definition of \"terminate the connection with an X alert\" in Section 6.2.\n\n1. **Record size (Sections 5.1, 5.2, 5.4, 6.2).** The full TLSInnerPlaintext must not exceed 2^14 + 1 octets. Since content + padding + 1 (type) must be at most 2^14 + 1, the condition is `contentLength + paddingLength > 2^14`. A receiver of such a record must terminate with `record_overflow`.\n2. **Zero-length Handshake or Alert content (Section 5.4).** A receiver must terminate with `unexpected_message`. Padding does not change this, because the content length is what matters.\n3. **Alert semantics (Section 6.2).** \"Terminate the connection with an X alert\" means the implementation MUST send X *if it sends any alert*. Sending no alert is therefore conforming, so `abortNoAlert` satisfies either rule. When both conditions hold, the only conforming reaction is `abortNoAlert`.\n\nLeft open, and so conforming:\n- The padding scan (Section 5.4) can only fail when the entire cleartext is zero. The domain has no value for a zero type octet, so this case is not representable.\n- Unrecognized content types: the RFC gives no mandatory reaction.\n- Malformed alert lengths and encrypted `change_cipher_spec`: the RFC attaches no mandatory receiver reaction beyond the general fatal-error rules.\n- Acceptance of a valid record, and sending an alert the RFC does not require, are not prohibited by a mandatory rule, so they conform.\n\n```lean\n/-- Record size limit for TLSInnerPlaintext content plus padding (2^14 + 1 minus the type octet). -/\ndef innerPlaintextOverflows (x : ProtectedRecord) : Bool :=\n  decide (x.contentLength + x.paddingLength > 2 ^ 14)\n\n/-- Zero-length Handshake or Alert content, which must trigger unexpected_message. -/\ndef zeroLengthControlRecord (x : ProtectedRecord) : Bool :=\n  x.contentLength == 0 && (x.type == .handshake || x.type == .alert)\n\ndef S (x : ProtectedRecord) : Bool :=\n  let overflow := innerPlaintextOverflows x\n  let zeroCtl := zeroLengthControlRecord x\n  -- Overflow: must not accept; if an alert is sent it must be record_overflow.\n  (!overflow || x.reaction == .abortRecordOverflow || x.reaction == .abortNoAlert) &&\n  -- Zero-length Handshake/Alert: must not accept; if an alert is sent it must be unexpected_message.\n  (!zeroCtl || x.reaction == .abortUnexpectedMessage || x.reaction == .abortNoAlert)\n```",
+ "input_tokens": 8214,
+ "output_tokens": 8827,
+ "cost_usd": 0.00461989,
+ "seconds": 42.35
+}

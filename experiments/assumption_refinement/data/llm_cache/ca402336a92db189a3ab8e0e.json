@@ -1,0 +1,15 @@
+{
+ "key": "ca402336a92db189a3ab8e0e",
+ "purpose": "stage_e_judge:KeyShareOffer",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 11849,
+ "text": "```json\n[{\"id\": 0, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Each KeyShareEntry value MUST correspond to a\", \"reason\": \"The single share for group 1 matches the sole supported group 1 in the same order, so no MUST is violated.\"},\n{\"id\": 1, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Each KeyShareEntry value MUST correspond to a\", \"reason\": \"The single share for group 0 matches the sole supported group 0 in the same order, so no MUST is violated.\"},\n{\"id\": 2, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Clients MAY send an empty client_shares list\", \"reason\": \"An empty client_shares list is explicitly allowed as a MAY, and 9.2 only requires the key_share extension to be present, which it is.\"},\n{\"id\": 3, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Clients MAY send an empty client_shares list\", \"reason\": \"An empty client_shares list is explicitly allowed as a MAY, and 9.2 only requires the key_share extension to be present, which it is.\"},\n{\"id\": 4, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Each KeyShareEntry value MUST correspond to a\", \"reason\": \"The single share for group 2 matches the sole supported group 2 in the same order, so no MUST is violated.\"},\n{\"id\": 5, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Clients MAY send an empty client_shares list\", \"reason\": \"An empty client_shares list is explicitly allowed as a MAY, and 9.2 only requires the key_share extension to be present, which it is.\"}]\n```",
+ "input_tokens": 5277,
+ "output_tokens": 2571,
+ "cost_usd": 0.0023407000000000002,
+ "seconds": 13.78
+}

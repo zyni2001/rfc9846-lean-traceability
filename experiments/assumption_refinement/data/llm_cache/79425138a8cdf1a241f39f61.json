@@ -1,0 +1,15 @@
+{
+ "key": "79425138a8cdf1a241f39f61",
+ "purpose": "stage_c:KeyShareOffer:weaken-strengthen:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7044,
+ "text": "The definition below encodes these mandatory client rules for the ClientHello `key_share`:\n\n- **Subset and order:** every share must correspond to a supported group, in the same relative order, so `shares` must be a subsequence of `supported`. Non-contiguous subsets and omitting the most preferred groups are permitted. The empty list is also permitted, since clients MAY send it to request a HelloRetryRequest.\n- **No duplicates:** clients MUST NOT offer multiple KeyShareEntry values for the same group.\n- **Syntax bounds:** `client_shares<0..2^16-1>` gives at most 65535 entries. `supported_groups` is `named_group_list<2..2^16-1>`, which is from its syntax in Section 4.2.7 and is not in the excerpt. `NamedGroup` is a uint16, so each group value must be below 65536.\n\nI checked the draft against the permitted and prohibited cases. An empty `shares` and a non-contiguous subset are accepted. Duplicates, out-of-order shares, and shares for unsupported groups are rejected. The SHOULD and MAY text on servers and key-share reuse does not constrain the client's ClientHello, so it adds no conditions.\n\n```lean\ndef isSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs => if a == b then isSubseq as bs else isSubseq (a :: as) bs\n\ndef noDup : List Nat → Bool\n  | [] => true\n  | a :: l => !(l.contains a) && noDup l\n\ndef allBelow65536 (l : List Nat) : Bool :=\n  l.all (fun g => decide (g < 65536))\n\ndef S (x : KeyShareOffer) : Bool :=\n  decide (2 ≤ x.supported.length) &&\n  decide (x.supported.length ≤ 65535) &&\n  decide (x.shares.length ≤ 65535) &&\n  allBelow65536 x.supported &&\n  allBelow65536 x.shares &&\n  noDup x.shares &&\n  isSubseq x.shares x.supported\n```",
+ "input_tokens": 3448,
+ "output_tokens": 3997,
+ "cost_usd": 0.0026879,
+ "seconds": 20.98
+}

@@ -1,0 +1,15 @@
+{
+ "key": "cb2362a67ffbbc1a49716b6d",
+ "purpose": "stage_c:ClientCertificate:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16171,
+ "text": "The rules that constrain this flight are:\n\n1. **Certificate presence (MUST, iff):** the client sends a Certificate message if and only if the server sent a CertificateRequest. So `requested` requires a non-omitted message, and `¬requested` requires an omitted one.\n2. **No suitable certificate (MUST):** if the server requested authentication and no suitable certificate is available, the client MUST send an empty `certificate_list`. The RFC does not require an empty list when a suitable certificate exists, so that case is left unconstrained.\n3. **CertificateVerify (MUST, placement and presence):** clients MUST send CertificateVerify whenever the Certificate message is non-empty. The RFC says that when this message is sent, it MUST immediately follow the Certificate message. An omitted Certificate leaves no such predecessor, so sending CertificateVerify is a violation. An empty list also has no end-entity key to sign with, so the RFC's signing requirements cannot be met. The message is therefore sent exactly when the certificate list is non-empty.\n4. **Finished (MUST):** the client MUST always send Finished.\n\nAbort-alert rules in Section 6 do not apply, because this flight follows an accepted server Finished in a handshake that completes.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- 4.5.1: Certificate is sent iff the server sent a CertificateRequest\n  let certOk :=\n    if x.requested then x.certificate != .omitted\n    else x.certificate == .omitted\n  -- 4.5.1: no suitable certificate => MUST send an empty certificate_list\n  let emptyOk :=\n    if x.requested && !x.suitable then x.certificate == .emptyList\n    else true\n  -- 4.5.2: CertificateVerify MUST be sent when the Certificate is non-empty,\n  -- and when sent it MUST immediately follow a Certificate message\n  let cvOk := x.sendsCertificateVerify == (x.certificate == .nonEmptyList)\n  -- 4.5.1: Finished MUST be sent regardless of whether Certificate is empty\n  let finOk := x.sendsFinished\n  certOk && emptyOk && cvOk && finOk\n```",
+ "input_tokens": 6332,
+ "output_tokens": 4175,
+ "cost_usd": 0.00227412,
+ "seconds": 20.81
+}

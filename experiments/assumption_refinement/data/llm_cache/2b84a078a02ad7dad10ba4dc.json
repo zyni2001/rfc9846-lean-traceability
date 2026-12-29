@@ -1,0 +1,15 @@
+{
+ "key": "2b84a078a02ad7dad10ba4dc",
+ "purpose": "stage_c:KeyUpdateReceive:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15761,
+ "text": "The clauses that apply here are these:\n\n- **Body length (syntax):** `KeyUpdate` is a struct with one 1-byte field. Any other body length cannot be parsed, so the peer MUST terminate with `decode_error`. Under §6.2, \"terminate with X\" means the peer MUST send X *if it sends any alert*. Sending no alert is therefore allowed, so `abortNoAlert` also conforms.\n- **Invalid enum value (semantics):** A one-byte body with a value other than 0 or 1 is syntactically valid but semantically invalid, so the peer MUST terminate with `illegal_parameter`. The same alert rule applies, so `abortNoAlert` conforms here too.\n- **`update_not_requested` (b0):** The receiver MUST update its receiving keys and has no duty to respond. Only `updatesNoResponse` conforms.\n- **`update_requested` (b1):** The receiver MUST update its receiving keys and MUST send its own KeyUpdate before its next Application Data record. Only `updatesOwesResponse` conforms.\n- **Abort with a different alert:** `abortOtherAlert` never conforms, because each abort case either requires a specific alert or requires no abort at all.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  if x.bodyLength == .one then\n    if x.firstByte == .b0 then\n      x.reaction == .updatesNoResponse\n    else if x.firstByte == .b1 then\n      x.reaction == .updatesOwesResponse\n    else\n      x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  else\n    x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6278,
+ "output_tokens": 3351,
+ "cost_usd": 0.0018630999999999997,
+ "seconds": 17.35
+}

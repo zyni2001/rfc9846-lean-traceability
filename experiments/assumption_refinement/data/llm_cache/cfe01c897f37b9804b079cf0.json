@@ -1,0 +1,15 @@
+{
+ "key": "cfe01c897f37b9804b079cf0",
+ "purpose": "stage_e_refine:SignatureCheck",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 25411,
+ "text": "The original definition treated every non-modern or unverified signature as a verification failure, so it allowed `decrypt_error` where the RFC requires `illegal_parameter`. The counterexample is correct. Section 4.3.3 says the RSASSA-PKCS1-v1_5 and legacy SHA-1 code points \"are not defined for use in signed TLS handshake messages.\" A CertificateVerify that uses one is therefore syntactically valid but semantically invalid. Section 6 requires termination with `illegal_parameter` for that case. Section 6 also defines `illegal_parameter` as covering a field \"incorrect or inconsistent with other fields,\" which fits a scheme that was not offered or does not fit the certificate key.\n\nThe corrected rules are:\n\n1. **Semantic validity (checked first).** The scheme must be a handshake-signature scheme (`modern`), it must be in the client's `signature_algorithms` (Section 4.3.3, server signature rule), and it must be compatible with the end-entity key (Section 4.3.3). If any of these fails, the message is semantically invalid. The client must not accept it. Under Section 6.2, \"terminate with an X alert\" means the client must send X if it sends any alert, so sending no alert is allowed, and any alert sent must be `illegal_parameter`.\n2. **Verification failure.** If the message is valid but the signature does not verify, Section 4.5.2 requires terminating with `decrypt_error`. The same no-alert allowance applies.\n3. **Otherwise.** A valid, verified signature imposes no mandatory reaction, so the result is `true`.\n\n```lean\ndef S (x : SignatureCheck) : Bool :=\n  -- Section 4.3.3: only `modern` schemes are defined for handshake signatures\n  -- (pkcs1 SHA-2 and legacy SHA-1 are not); the scheme must also be offered\n  -- (Section 4.5.2) and fit the key. Any failure is a semantically invalid\n  -- field, so Section 6 requires illegal_parameter if an alert is sent.\n  let semanticallyInvalid : Bool :=\n    !(x.scheme == .modern) || !x.offered || !x.fitsKey\n  -- Section 4.5.2: a failed signature verification must terminate with decrypt_error.\n  let verifyFailed : Bool := !x.verifies\n  if semanticallyInvalid then\n    -- Must not accept. Any alert sent must be illegal_parameter;\n    -- sending no alert is permitted by Section 6.2.\n    x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  else if verifyFailed then\n    -- Must not accept. Any alert sent must be decrypt_error.\n    x.reaction == .abortDecryptError || x.reaction == .abortNoAlert\n  else\n    true\n```",
+ "input_tokens": 9933,
+ "output_tokens": 5904,
+ "cost_usd": 0.0031767200000000005,
+ "seconds": 28.72
+}

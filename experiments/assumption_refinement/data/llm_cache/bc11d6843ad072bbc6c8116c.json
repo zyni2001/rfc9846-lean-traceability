@@ -1,0 +1,15 @@
+{
+ "key": "bc11d6843ad072bbc6c8116c",
+ "purpose": "stage_c:KeyShareOffer:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 11919,
+ "text": "The client-side mandatory rules that apply to this offer are:\n\n- **supported_groups** (4.3.7): the list must not contain duplicates, and its encoding must fit `named_group_list<2..2^16-1>`, so it has at least one 2-byte entry and at most 65535 bytes.\n- **key_share** (4.3.8): every share's group must be in `supported_groups`. The shares must appear in the same relative order as the supported groups, forming a subsequence. No group may have two shares. Empty `client_shares` is permitted, and omitting groups is permitted.\n- **Syntax bounds**: `client_shares<0..2^16-1>` limits the encoded length. Each `KeyShareEntry` is at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of key_exchange), so the share count is capped at 65535 / 5. `NamedGroup` is 2 bytes, so every group value must be below 65536.\n\nThe RFC's other client obligations (such as the separate `supported_versions`/`signature_algorithms` checks in 9.2, which are outside this domain) and the server-side and HelloRetryRequest rules are not modeled here, because they concern data this structure does not contain.\n\n```lean\ndef noDupNat : List Nat → Bool\n  | [] => true\n  | a :: as => !(as.contains a) && noDupNat as\n\ndef isSubseqNat : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs =>\n      if a == b then isSubseqNat as bs else isSubseqNat (a :: as) bs\n\ndef S (x : KeyShareOffer) : Bool :=\n  -- named_group_list<2..2^16-1>: byte length 2*n with 2 <= 2*n <= 65535\n  (decide (1 ≤ x.supported.length) && decide (2 * x.supported.length ≤ 65535)) &&\n  -- client_shares<0..2^16-1>: each KeyShareEntry is at least 5 bytes\n  decide (x.shares.length * 5 ≤ 65535) &&\n  -- NamedGroup is a 2-byte value\n  x.supported.all (fun g => decide (g < 65536)) &&\n  x.shares.all (fun g => decide (g < 65536)) &&\n  -- supported_groups MUST NOT contain duplicate entries\n  noDupNat x.supported &&\n  -- each share MUST correspond to a supported group\n  x.shares.all (fun g => x.supported.contains g) &&\n  -- MUST NOT offer multiple KeyShareEntry values for the same group\n  noDupNat x.shares &&\n  -- shares MUST appear in the same order as supported_groups\n  isSubseqNat x.shares x.supported\n```",
+ "input_tokens": 5326,
+ "output_tokens": 4573,
+ "cost_usd": 0.00246515,
+ "seconds": 23.63
+}

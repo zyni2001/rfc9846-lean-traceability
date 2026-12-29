@@ -1,0 +1,15 @@
+{
+ "key": "dea51e36b668ee944be82094",
+ "purpose": "stage_c:AlertReceive:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5668,
+ "text": "**Permitted behaviors, by situation**\n\n- **`close_notify`**: The RFC makes only a SHOULD requirement here (indicate end-of-data). Ending data, ignoring the alert and continuing to read, or closing as failed all conform, since departing from a SHOULD conforms. The level is ignored, so every reaction is permitted at every level.\n- **`user_canceled`**: It is listed in Section 6.2, so it is an error alert. Section 6 requires that such alerts be treated as error alerts regardless of level. An error alert must not allow further data to be sent or received, so only `errorClose` conforms. The level does not change this.\n- **A listed Section 6.2 alert** (any level): Same as above. Only `errorClose` conforms.\n- **An unassigned code** (any level): \"Unknown Alert types MUST be treated as error alerts.\" Only `errorClose` conforms.\n\nThe level field never affects the result, because the text says it \"can safely be ignored\" in TLS 1.3. This analysis uses only the Section 6 text you provided.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify => true\n  | .userCanceled => x.reaction == .errorClose\n  | .listedError => x.reaction == .errorClose\n  | .unknownCode => x.reaction == .errorClose\n```",
+ "input_tokens": 2967,
+ "output_tokens": 4855,
+ "cost_usd": 0.00258218,
+ "seconds": 22.69
+}

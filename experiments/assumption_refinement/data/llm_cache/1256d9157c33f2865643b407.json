@@ -1,0 +1,15 @@
+{
+ "key": "1256d9157c33f2865643b407",
+ "purpose": "stage_c:KeyUpdateReceive:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15761,
+ "text": "The definition rests on these readings of the RFC text:\n\n| Received body | Conforming reactions |\n|---|---|\n| One byte, `0` (`update_not_requested`) | Update keys, with or without recording an owed KeyUpdate |\n| One byte, `1` (`update_requested`) | Update keys and record that a KeyUpdate is owed |\n| One byte, any other value | Abort with `illegal_parameter`, or with no alert |\n| Zero or two bytes | Abort with `decode_error`, or with no alert |\n\n- **Aborting without an alert:** \"Terminate the connection with an X alert\" means X must be sent *if any alert is sent* (§6.2), so sending no alert conforms.\n- **Unrequested KeyUpdate:** Either peer may send a KeyUpdate after its Finished. Recording one as owed after `update_not_requested` is therefore allowed.\n- **Wrong length with a bad first byte:** A two-byte body does not parse, so I apply `decode_error`. `illegal_parameter` is for messages that are syntactically correct.\n- **Epoch limit (assumption):** A client that would exceed 2^48-1 key updates must not send its own KeyUpdate. The domain has no field for the epoch, so I assume the client is below the limit. Under that assumption, ignoring `update_requested` is a violation.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength with\n  | .one =>\n    match x.firstByte with\n    -- update_not_requested: MUST update receiving keys; sending a KeyUpdate anyway is permitted\n    | .b0 => x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n    -- update_requested: MUST update and MUST send its own KeyUpdate\n    | .b1 => x.reaction == .updatesOwesResponse\n    -- any other value: illegal_parameter, if any alert is sent\n    | .b2 | .b255 => x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  -- wrong length: cannot be parsed, so decode_error, if any alert is sent\n  | .zero | .two => x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6217,
+ "output_tokens": 1863,
+ "cost_usd": 0.021576,
+ "seconds": 15.13
+}

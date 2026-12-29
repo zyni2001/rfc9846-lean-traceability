@@ -1,0 +1,15 @@
+{
+ "key": "612d97d38e6a954c83a6363d",
+ "purpose": "stage_e_refine:HelloAfterRetry",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24499,
+ "text": "The three counterexamples misread RFC 6.2. The RFC defines \"abort the handshake with an X alert\" to mean the implementation MUST send alert X *if it sends any alert*. Sending no alert is therefore permitted. Each counterexample is a silent abort (`abortNoAlert`) after a mismatch that requires aborting with `illegal_parameter`, and silent aborts conform. Sending a different alert (`abortOtherAlert`) or continuing would violate the rule. The previous rule already encodes this, so its behavior on these points is correct. I've restated it with the RFC 6.2 definition made explicit.\n\n**Assumptions and guarantees:**\n\n1. **Cipher suite not matching the HelloRetryRequest** (`!suiteMatches`). Section 4.2.3 says the client MUST abort. Any alert sent must be `illegal_parameter`. So the reaction must be `abortIllegalParameter` or `abortNoAlert`.\n2. **HelloRetryRequest had a `key_share` and the ServerHello group differs** (`retryHadKeyShare && !groupMatches`). Section 4.3.8 says the client MUST abort with `illegal_parameter` if the check fails. The same silent-or-`illegal_parameter` guarantee applies.\n\nCases without a mandatory client rule stay unconstrained. These include a group mismatch when the HelloRetryRequest had no `key_share`, since the RFC gives the client no mandatory check there, and any reaction when both checks pass. The `key_share` rule is stated for asymmetric key establishment; I'm treating the domain's `groupMatches` as covering that case.\n\n```lean\n/-- Material implication: `a → b`. -/\ndef implies (a b : Bool) : Bool :=\n  !a || b\n\n/-- RFC 6.2: \"abort the handshake with an X alert\" requires that, if any alert is sent,\n    it is X. Sending no alert is permitted, and so is aborting with X. Continuing and\n    sending any other alert are not. -/\ndef abortsWithIllegalParameterOrSilently (r : HelloAfterRetry.Reaction) : Bool :=\n  r == HelloAfterRetry.Reaction.abortIllegalParameter ||\n  r == HelloAfterRetry.Reaction.abortNoAlert\n\ndef S (x : HelloAfterRetry) : Bool :=\n  -- Assumption 1: cipher suite differs from the HelloRetryRequest (RFC 4.2.3, 4.2.4)\n  -- Guarantee: abort, and any alert sent is illegal_parameter\n  implies (!x.suiteMatches)\n          (abortsWithIllegalParameterOrSilently x.reaction) &&\n  -- Assumption 2: HRR had key_share and the ServerHello group differs (RFC 4.3.8)\n  -- Guarantee: abort, and any alert sent is illegal_parameter\n  implies (x.retryHadKeyShare && !x.groupMatches)\n          (abortsWithIllegalParameterOrSilently x.reaction)\n```",
+ "input_tokens": 9593,
+ "output_tokens": 5133,
+ "cost_usd": 0.0044849,
+ "seconds": 24.93
+}

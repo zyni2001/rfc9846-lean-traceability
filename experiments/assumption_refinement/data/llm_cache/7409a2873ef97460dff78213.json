@@ -1,0 +1,15 @@
+{
+ "key": "7409a2873ef97460dff78213",
+ "purpose": "stage_c:CcsReceive:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4538,
+ "text": "**Permitted behavior, by phase.** The domain assumes the client has already sent its first ClientHello, so the window for the first two phases is open.\n\n- **`awaitingServerHello` and `beforeServerFinished`:**\n  - An unprotected record whose payload is the single byte 0x01 MUST be dropped \"without further processing.\" The only conforming reaction is `drops`.\n  - Any other change_cipher_spec, meaning a different payload or a protected record, MUST abort the handshake with `unexpected_message`. The only conforming reaction is `abortUnexpectedMessage`.\n- **`afterServerFinished`:** The record is outside the window, so it is an unexpected record type. The client MUST terminate the connection with `unexpected_message`. Dropping is not allowed, and neither is aborting with a different alert or with no alert. The only conforming reaction is `abortUnexpectedMessage`.\n\nThe RFC names `unexpected_message` explicitly for every abort it mandates here, so I treat `abortOtherAlert` and `abortNoAlert` as violations in each case. The RFC does not otherwise leave a choice of alert in these situations, so nothing else is permitted.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  match x.phase with\n  | CcsReceive.Phase.afterServerFinished =>\n      x.reaction == CcsReceive.Reaction.abortUnexpectedMessage\n  | _ =>\n      if !x.isProtected && x.singleByteOne then\n        x.reaction == CcsReceive.Reaction.drops\n      else\n        x.reaction == CcsReceive.Reaction.abortUnexpectedMessage\n```",
+ "input_tokens": 2513,
+ "output_tokens": 4970,
+ "cost_usd": 0.0026341900000000002,
+ "seconds": 23.56
+}

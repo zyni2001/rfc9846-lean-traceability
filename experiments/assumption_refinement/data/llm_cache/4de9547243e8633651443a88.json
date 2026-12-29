@@ -1,0 +1,15 @@
+{
+ "key": "4de9547243e8633651443a88",
+ "purpose": "stage_e_refine:CompatibilityMode",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15747,
+ "text": "The three counterexamples all have `sendsCcs := false` and all are reported as conforming, so the error is in `ccsOk`, not in the session-ID rule.\n\n- **Session ID.** Section 4.2.2 gives four cases. With a cached pre-TLS 1.3 session, the client SHOULD echo it, so only the compatibility-mode requirement of non-empty applies. Without a cached session in compatibility mode, the client MUST generate a new 32-byte value. Without a cached session and outside compatibility mode, the \"Otherwise\" clause requires a zero-length value. Outside compatibility mode with a cached session, no mandatory value applies. The previous `sessionIdOk` already encoded these cases, so I keep it and restate it with comments.\n- **Dummy change_cipher_spec.** Appendix E.4 presents the CCS as one optional way to \"increase the chance\" of passing middleboxes. Its only unconditional wording is \"either side can send change_cipher_spec at any time\", which is permissive. The only mandatory CCS rule is on the server, and it applies only when the client sends a non-empty session ID. Section 5 gives receivers a drop rule, which does not apply to the client's sending. So the client has no mandatory CCS obligation, and `ccsOk` is removed.\n\n```lean\n/-- Session-ID requirements (RFC 9846 §4.2.2 legacy_session_id).\n    - Cached session, compatibility mode: the field MUST be non-empty\n      (the SHOULD to echo the cached value is not mandatory).\n    - Cached session, outside compatibility mode: no mandatory value.\n    - No cached session, compatibility mode: MUST generate a new 32-byte value.\n    - No cached session, outside compatibility mode: \"Otherwise\" MUST be zero-length. -/\ndef sessionIdOk (x : CompatibilityMode) : Bool :=\n  if x.hasCachedOldSession then\n    !x.compatMode || !(x.sessionId == CompatibilityMode.SessionId.empty)\n  else if x.compatMode then\n    x.sessionId == CompatibilityMode.SessionId.fresh32\n  else\n    x.sessionId == CompatibilityMode.SessionId.empty\n\n/-- S x = true iff the client's behavior violates no mandatory rule of RFC 9846.\n    The dummy change_cipher_spec of Appendix E.4 is an optional compatibility\n    technique with no mandatory client rule, so it does not constrain S. -/\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdOk x\n```",
+ "input_tokens": 6473,
+ "output_tokens": 5427,
+ "cost_usd": 0.0040079,
+ "seconds": 26.66
+}

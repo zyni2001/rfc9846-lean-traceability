@@ -1,0 +1,15 @@
+{
+ "key": "5d66afcd7324d5805e849dae",
+ "purpose": "stage_c:ServerHelloChecks:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8453,
+ "text": "The rules that apply to this situation are:\n\n- **legacy_version** (§4.2.3): a TLS 1.3 ServerHello (supported_versions selecting 0x0304) with legacy_version ≠ 0x0303 requires a `protocol_version` abort.\n- **legacy_session_id_echo** and **cipher_suite** (§4.2.3): a mismatched echo or an unoffered suite requires an `illegal_parameter` abort. These apply to any ServerHello.\n- **legacy_compression_method** (§4.2.3): a TLS 1.3 ServerHello with a nonzero value requires an `illegal_parameter` abort.\n- **supported_versions**: a client that offered only TLS 1.3 cannot accept a ServerHello that does not select 0x0304, so it must abort with `protocol_version`. I read this from the §4.2.1 version-negotiation rules; the excerpt you gave does not quote that clause.\n- **key_share group** (§4.2.8): a server share for a group the client did not send requires an `illegal_parameter` abort.\n- **Downgrade marker**: the situation has none, so the Random check imposes nothing.\n- **Alerts** (§6.2): a fatal condition requires sending the appropriate alert before closing. An abort with no alert, or with a different alert, violates the rule.\n\nSeveral requirements can apply at once, and they can name different alerts. The client processes fields in wire order, so the first violation determines the required alert. A valid ServerHello must lead to continuing, since a spurious abort is not an error response the RFC authorizes.\n\n```lean\n/-- The alert mandated by the first violated rule, checking fields in wire order.\n    `none` means no mandatory rule is violated. -/\ndef requiredAlert (x : ServerHelloChecks) : Option ServerHelloChecks.Reaction :=\n  let tls13 := x.version == ServerHelloChecks.Version.tls13\n  if tls13 && x.legacyVersion != ServerHelloChecks.LegacyVersion.v0303 then\n    some ServerHelloChecks.Reaction.abortProtocolVersion\n  else if !x.echoMatches then\n    some ServerHelloChecks.Reaction.abortIllegalParameter\n  else if !x.suiteOffered then\n    some ServerHelloChecks.Reaction.abortIllegalParameter\n  else if tls13 && !x.compressionZero then\n    some ServerHelloChecks.Reaction.abortIllegalParameter\n  else if !tls13 then\n    some ServerHelloChecks.Reaction.abortProtocolVersion\n  else if !x.groupShared then\n    some ServerHelloChecks.Reaction.abortIllegalParameter\n  else none\n\ndef S (x : ServerHelloChecks) : Bool :=\n  match requiredAlert x with\n  | none => x.reaction == ServerHelloChecks.Reaction.continues\n  | some a => x.reaction == a\n```",
+ "input_tokens": 4116,
+ "output_tokens": 12188,
+ "cost_usd": 0.006258839999999999,
+ "seconds": 55.89
+}

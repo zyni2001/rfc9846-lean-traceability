@@ -1,0 +1,15 @@
+{
+ "key": "b8018f31254589fd0401db82",
+ "purpose": "stage_c:CompatibilityMode:exceptions:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13397,
+ "text": "The supplied text is from RFC 8446 (TLS 1.3), not RFC 9846, so I formalized it as written.\n\n**Rules for the client that the domain can express**\n\n- **R1 (4.2.2, legacy_session_id):** \"In compatibility mode (see Appendix E.4), this field MUST be non-empty.\" Scope: `compatMode = true`. No exception is stated. Violated by `sessionId = .empty`.\n- **R2 (4.2.2):** \"a client not offering a pre-TLS 1.3 session MUST generate a new 32-byte value.\" Scope: compatibility mode and `hasCachedOldSession = false`. Violated by any value other than `.fresh32`, which covers `.cachedValue` (there is no cached session to echo) and `.otherNonEmpty`.\n- **R3 (4.2.2):** \"Otherwise, it MUST be set as a zero-length list.\" Scope: `compatMode = false`. Violated by any nonempty value, including `.cachedValue`, which overrides the SHOULD below.\n\n**Not mandatory, so they conform:**\n\n- \"A client which has a cached session ID ... SHOULD set this field to that value.\" Compatibility mode with a cache and `.fresh32` or `.otherNonEmpty` departs only from a SHOULD.\n- \"SHOULD be unpredictable\" is a SHOULD.\n- The Appendix E.4 bullets describe optional compatibility techniques. The dummy change_cipher_spec is not required of the client, and Section 5 permits either side to send it at any time. So `sendsCcs` never makes `S` false.\n- The 0..32 length bound on legacy_session_id is not violated by the domain values: `.fresh32` is exactly 32 bytes, and `.otherNonEmpty` is treated as within the bound, since nothing in the domain says otherwise.\n- The abort-alert and change_cipher_spec receiving rules concern the receiver, and the domain describes only what the client sends, so they do not apply here.\n\n`S x` is true exactly when none of R1–R3 is violated.\n\n```lean\n/-- Mandatory-rule violations for legacy_session_id (RFC 8446 §4.2.2). -/\ndef legacySessionIdViolation (x : CompatibilityMode) : Bool :=\n  -- R1: in compatibility mode the field MUST be non-empty.\n  (x.compatMode && x.sessionId == CompatibilityMode.SessionId.empty)\n  -- R2: in compatibility mode with no cached session, the client MUST generate a new 32-byte value.\n  || (x.compatMode && !x.hasCachedOldSession\n        && !(x.sessionId == CompatibilityMode.SessionId.fresh32))\n  -- R3: outside compatibility mode (\"Otherwise\") the field MUST be zero-length.\n  || (!x.compatMode && !(x.sessionId == CompatibilityMode.SessionId.empty))\n\ndef S (x : CompatibilityMode) : Bool :=\n  !legacySessionIdViolation x\n```\n\n```lean\n```",
+ "input_tokens": 5553,
+ "output_tokens": 7325,
+ "cost_usd": 0.00384342,
+ "seconds": 34.93
+}

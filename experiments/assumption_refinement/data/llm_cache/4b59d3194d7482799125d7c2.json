@@ -1,0 +1,15 @@
+{
+ "key": "4b59d3194d7482799125d7c2",
+ "purpose": "stage_e_refine:SignatureOffer",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 17483,
+ "text": "The counterexample does not hold. `[0, 0, 0, 0]` contains only category 0 entries, and category 0 is \"any scheme defined for TLS 1.3 handshake signatures,\" so no entry is a deprecated TLS 1.2 pair. Section 4.3.3's prohibition (\"MUST NOT be offered or negotiated\") applies only to category 3, which this list doesn't contain. `S` should return `true`, so I'm leaving the rules unchanged.\n\nI rechecked each rule against the RFC text:\n\n- **No category 3:** \"MD5, SHA-224, and DSA MUST NOT be used\" and \"MUST NOT be offered or negotiated by any implementation.\" `sigNoDeprecated` enforces this.\n- **Legacy entries last:** \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms in SignatureSchemeList).\" `sigLegacyLast` requires every entry after the first category 2 entry to also be category 2.\n- **Length:** `supported_signature_algorithms<2..2^16-2>` is a byte count. Each scheme is 2 bytes, so the entry count is between 1 and 32767. `sigLengthOk` enforces this.\n- **Category 1 and category 2 are not forbidden:** the RFC says these values \"MAY appear\" in `signature_algorithms` for TLS 1.2 backward compatibility. Category 1 is permitted in the offer, and category 2 is permitted at the tail of the list.\n\n```lean\ndef sigNoDeprecated (s : List Nat) : Bool :=\n  s.all (fun c => c != 3)\n\ndef sigLegacyLast : List Nat → Bool\n  | [] => true\n  | c :: rest =>\n    if c == 2 then rest.all (fun d => d == 2)\n    else sigLegacyLast rest\n\ndef sigLengthOk (s : List Nat) : Bool :=\n  decide (1 ≤ s.length ∧ s.length ≤ 32767)\n\ndef S (x : SignatureOffer) : Bool :=\n  sigLengthOk x.schemes && sigNoDeprecated x.schemes && sigLegacyLast x.schemes\n```",
+ "input_tokens": 7462,
+ "output_tokens": 2184,
+ "cost_usd": 0.0025842,
+ "seconds": 12.68
+}

@@ -1,0 +1,15 @@
+{
+ "key": "992c62182e88a4c32a6a4616",
+ "purpose": "stage_c:RetryRequest:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 25190,
+ "text": "The client's required reaction depends on three things: whether the RFC forces an abort, which alert (if any) it names, and whether a second ClientHello is mandated.\n\n- **Mandatory abort.** Any of these forces an abort: no `supported_versions` (the client cannot determine the version); a selected version other than 0x0304 (the client offered only TLS 1.3); a second HelloRetryRequest; a `key_share` selected group that is not offered or already has a share; no key_share change and no cookie (the ClientHello would not change); a `legacy_session_id_echo` mismatch; or a cipher suite that was not offered.\n- **Otherwise, a second ClientHello is mandatory.** Section 4.2.4 says \"Otherwise, the client MUST … send a second updated ClientHello\", so sending it is required whenever no abort condition holds.\n- **Alert names.** \"Abort with an X alert\" means that if the client sends any alert, it must be X. So `abortNoAlert` complies with any named-alert rule. Where two rules name different alerts (for example a second HelloRetryRequest that also fails the echo check), only `abortNoAlert` complies with both. Plain \"abort the handshake\" names no alert, so any abort reaction complies there.\n\n```lean\ndef rrMustAbort (x : RetryRequest) : Bool :=\n  x.version == .absent || x.version == .other || x.secondRetry ||\n  x.keyShare == .alreadyShared || x.keyShare == .notOffered ||\n  (x.keyShare == .absent && !x.hasCookie) ||\n  !x.echoMatches || !x.suiteOffered\n\ndef rrIllegalParameterRequired (x : RetryRequest) : Bool :=\n  x.keyShare == .alreadyShared || x.keyShare == .notOffered ||\n  (x.keyShare == .absent && !x.hasCookie) ||\n  !x.echoMatches || !x.suiteOffered\n\ndef S (x : RetryRequest) : Bool :=\n  ((x.reaction == .sendsSecondHello) == !rrMustAbort x) &&\n  (!rrIllegalParameterRequired x || x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert) &&\n  (!x.secondRetry || x.reaction == .abortUnexpectedMessage || x.reaction == .abortNoAlert)\n```",
+ "input_tokens": 9719,
+ "output_tokens": 11784,
+ "cost_usd": 0.00611363,
+ "seconds": 51.8
+}

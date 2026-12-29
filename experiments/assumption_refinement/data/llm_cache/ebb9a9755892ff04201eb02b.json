@@ -1,0 +1,15 @@
+{
+ "key": "ebb9a9755892ff04201eb02b",
+ "purpose": "stage_c:HelloExtensions:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4334,
+ "text": "The client-side mandatory rules in RFC 9846 that this domain can express are:\n\n1. **supported_versions is REQUIRED** in every ClientHello (Section 9.2), so `supportedVersions` must be true.\n2. **Without pre_shared_key, the ClientHello MUST contain both signature_algorithms and supported_groups** (Section 9.2).\n3. **supported_groups and key_share MUST appear together**, \"and vice versa\" (Section 9.2).\n4. **A client offering pre_shared_key MUST also send psk_key_exchange_modes** (Section 4.2.9/4.2.11).\n5. **pre_shared_key MUST be the last extension** in the ClientHello (Section 4.2.11).\n6. **No two extensions of the same type in one block** (Section 4.2: \"There MUST NOT be more than one extension of the same type\").\n\nThree RFC statements are excluded because the domain can't represent them or they don't bind a client's hello:\n- The `missing_extension` abort and the server-side `illegal_parameter` abort apply to servers, not to a client's behavior.\n- The server_name rule concerns implementation capability, with no per-ClientHello field.\n- \"REQUIRED for certificate authentication\" and \"REQUIRED for PSK key agreement\" are conditioned on a situation the domain doesn't encode.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  x.supportedVersions &&\n  (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n  (!x.supportedGroups || x.keyShare) &&\n  (!x.keyShare || x.supportedGroups) &&\n  (!x.preSharedKey || x.pskModes) &&\n  (!x.pskNotLast) &&\n  (!x.duplicateType)\n```",
+ "input_tokens": 2615,
+ "output_tokens": 2664,
+ "cost_usd": 0.00148183,
+ "seconds": 15.19
+}

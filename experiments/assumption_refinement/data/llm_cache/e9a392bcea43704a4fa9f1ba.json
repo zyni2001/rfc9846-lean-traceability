@@ -1,0 +1,15 @@
+{
+ "key": "e9a392bcea43704a4fa9f1ba",
+ "purpose": "stage_c:KeyUpdateReceive:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15876,
+ "text": "The RFC requirements split by body length and first byte:\n\n- **Body length 0 or 2:** The body does not parse as the one-byte `KeyUpdate` struct. Section 6 requires `decode_error`. Silently closing is also allowed, because Section 6.2 says \"MUST send alert X if it sends any alert.\" The first byte is irrelevant here.\n- **Body length 1, first byte 0 (`update_not_requested`):** The client MUST update its receiving keys. No response is required. Recording an owed KeyUpdate is not prohibited, so both non-aborting reactions conform.\n- **Body length 1, first byte 1 (`update_requested`):** The client MUST update its receiving keys and MUST send its own KeyUpdate (`update_not_requested`) before its next Application Data record. Only `updatesOwesResponse` conforms. The epoch-limit exception cannot be modeled because the domain has no epoch field.\n- **Body length 1, first byte 2 or 255:** This is an invalid enum value, so the client MUST terminate with `illegal_parameter`. Silently closing is allowed, and `illegal_parameter` is the only alert it may send.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength with\n  | .zero | .two =>\n      x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n  | .one =>\n      match x.firstByte with\n      | .b0 =>\n          x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n      | .b1 =>\n          x.reaction == .updatesOwesResponse\n      | .b2 | .b255 =>\n          x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6305,
+ "output_tokens": 4700,
+ "cost_usd": 0.0025373,
+ "seconds": 23.49
+}

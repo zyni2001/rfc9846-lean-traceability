@@ -1,0 +1,15 @@
+{
+ "key": "d8ec2ccc8a5d97818234dc4a",
+ "purpose": "stage_c:SecondClientHello:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10198,
+ "text": "The quoted text is the TLS 1.3 ClientHello section (4.1.2 and 4.2.2, RFC 8446). I formalize it as given. Section 4.2.8 (key_share) is cross-referenced for the single-entry requirement.\n\n**Mandatory rules for the second ClientHello**\n\n1. **Base rule (MUST):** The client sends the same ClientHello \"without modification,\" except as listed. Random, legacy_session_id, and cipher_suites have no listed exception, so they must be unchanged.\n2. **key_share (MUST, exception-driven):**\n   - If the HelloRetryRequest had a key_share extension, the client replaces the share list with exactly one KeyShareEntry for the selected group. Under 4.2.8 the original shares did not include that group, so \"unchanged\" cannot satisfy the rule. Only `singleForSelected` conforms.\n   - If the HelloRetryRequest had no key_share extension, no change to client_shares is permitted. Only `unchanged` conforms.\n   - `otherChange` never conforms.\n3. **cookie (MUST, exception-driven):**\n   - If the HelloRetryRequest had a cookie, the client MUST include it with the received contents (4.2.2 says \"MUST copy\"). Only `copied` conforms.\n   - If it had no cookie, the client may not add one. Only `absent` conforms.\n4. **early_data and pre_shared_key:** The rules remove or recompute these only if present. The first ClientHello had neither, so they impose no constraint.\n5. **padding:** Adding, removing, or resizing is optional (\"Optionally...\"), so any `paddingChanged` value conforms.\n6. **Other extensions:** The \"future extension\" exception applies only to extensions in the HelloRetryRequest. None is involved, so no other modification is allowed. The domain has no field for it, so there is nothing to check.\n\nSHOULD and RECOMMENDED items in the text (for example, the session ID being unpredictable) are not checked.\n\n```lean\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == (.singleForSelected : SecondClientHello.KeyShare)\n  else\n    x.keyShare == (.unchanged : SecondClientHello.KeyShare)\n\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == (.copied : SecondClientHello.Cookie)\n  else\n    x.cookie == (.absent : SecondClientHello.Cookie)\n\ndef S (x : SecondClientHello) : Bool :=\n  keyShareOk x && cookieOk x && x.sameRandom && x.sameSessionId && x.sameSuites\n```",
+ "input_tokens": 4527,
+ "output_tokens": 4803,
+ "cost_usd": 0.00257083,
+ "seconds": 24.67
+}

@@ -1,0 +1,15 @@
+{
+ "key": "8f244dd03fd54957537dce49",
+ "purpose": "stage_c:SecondClientHello:assume-guarantee:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20110,
+ "text": "**Assumptions and guarantees** (from RFC 9846 §4.2.2, §4.2.4, §4.3.2, §4.3.8)\n\nThe second ClientHello must equal the first except for the listed exceptions.\n\n1. **HRR carried key_share.** The client MUST replace `client_shares` with a single entry for the selected group, so `keyShare = singleForSelected`.\n2. **HRR carried no key_share.** No exception applies, so `keyShare = unchanged`.\n3. **HRR carried a cookie.** The client MUST copy the received contents, so `cookie = copied`.\n4. **HRR carried no cookie.** Including a cookie is allowed only if one was provided, so `cookie = absent`.\n5. **Always.** `random`, `legacy_session_id`, and `cipher_suites` are not in the exception list, so each must be unchanged.\n6. **HRR would cause no change.** The client MUST abort with `illegal_parameter` instead of sending a second ClientHello. With no key_share and no cookie in the HRR, sending one violates that, so this situation requires `rhk ∨ rhc`.\n\nPadding may be added, removed, or resized at the client's option, so it has no guarantee. The abort rule permits an alert but not a second ClientHello, so sending a second ClientHello in situation 6 is a violation.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  let rhk := x.retryHasKeyShare\n  let rhc := x.retryHasCookie\n  -- 1. HRR had key_share  -> keyShare replaced by a single entry for the selected group\n  (!rhk || x.keyShare == SecondClientHello.KeyShare.singleForSelected) &&\n  -- 2. HRR had no key_share -> keyShare unchanged\n  (rhk || x.keyShare == SecondClientHello.KeyShare.unchanged) &&\n  -- 3. HRR had cookie -> cookie copied\n  (!rhc || x.cookie == SecondClientHello.Cookie.copied) &&\n  -- 4. HRR had no cookie -> no cookie sent\n  (rhc || x.cookie == SecondClientHello.Cookie.absent) &&\n  -- 5. random, legacy_session_id, cipher_suites unchanged\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n  -- 6. HRR must cause a change, otherwise the client must abort\n  (rhk || rhc)\n```",
+ "input_tokens": 7980,
+ "output_tokens": 5806,
+ "cost_usd": 0.003108,
+ "seconds": 28.75
+}

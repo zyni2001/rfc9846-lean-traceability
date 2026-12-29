@@ -1,0 +1,15 @@
+{
+ "key": "36414944a13fcd847d6b0fba",
+ "purpose": "stage_c:HelloAfterRetry:policy-split:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5185,
+ "text": "The mandatory rules in RFC 8446 §4.2.4 and §4.2.8 for a ServerHello that follows a HelloRetryRequest cover two checks, and both lead to the same requirement:\n\n- **Cipher suite (§4.2.4):** \"clients MUST check that the cipher suite supplied in the ServerHello is the same as that in the HelloRetryRequest and otherwise abort the handshake with an 'illegal_parameter' alert.\"\n- **Key share group (§4.2.8):** the group in the ServerHello's key_share must match the HelloRetryRequest's selected_group when the HelloRetryRequest carried a key_share. When it did not, the group must be one the client sent a share for. A mismatch is handled by aborting with \"illegal_parameter.\"\n\nWhen either check fails, the RFC requires an abort with `illegal_parameter`. Any other reaction violates it: continuing, aborting with a different alert, or aborting with no alert. When both checks pass, the RFC imposes no mandatory rule on the reaction, so every reaction conforms. This includes continuing and aborting on a valid message, since the RFC does not forbid either.\n\n`retryHadKeyShare` has no independent effect. Its distinction is already captured by how `groupMatches` is defined, so the formalization does not reference it. The `reaction` field is the only thing checked against the requirement.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then\n    true\n  else\n    x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 2867,
+ "output_tokens": 6510,
+ "cost_usd": 0.0034096300000000003,
+ "seconds": 31.91
+}

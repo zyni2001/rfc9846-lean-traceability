@@ -1,0 +1,15 @@
+{
+ "key": "48a63ed7334a99e917a56a7c",
+ "purpose": "stage_c:SignatureCheck:policy-split:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6615,
+ "text": "The client's mandatory duties in this section are to verify the CertificateVerify signature and, when verification fails, to terminate with a `decrypt_error` alert. Verification fails if the signature does not verify, if the scheme does not fit the end-entity key, or if the scheme is SHA-1, because SHA-1 algorithms are \"not valid for CertificateVerify signatures.\" A failed verification therefore requires `abortDecryptError`. Any other reaction, including silently closing, violates the MUST.\n\nTwo points are left open:\n\n- The rule that the server's scheme must be one the client offered is a constraint on the server, and the section gives the client no mandatory reaction to it. The exception for chains that cannot be built without unsupported algorithms depends on the environment. So `offered` does not affect `S`.\n- A valid signature imposes no reaction requirement in this section, so `S` accepts any reaction when verification succeeds.\n\n```lean\n/-- Verification succeeds only if the signature verifies under the end-entity key\n    and the scheme is not SHA-1, which is not valid for CertificateVerify. -/\ndef verifySucceeds (x : SignatureCheck) : Bool :=\n  x.verifies && x.fitsKey && !(x.scheme == .sha1Legacy)\n\n/-- S is true exactly when the client's reaction violates no mandatory rule of\n    RFC 9846 Section 4.5.2. If verification fails, the receiver MUST terminate\n    the handshake with a \"decrypt_error\" alert, so that is the only conforming reaction. -/\ndef S (x : SignatureCheck) : Bool :=\n  if verifySucceeds x then true\n  else x.reaction == .abortDecryptError\n```",
+ "input_tokens": 3295,
+ "output_tokens": 6939,
+ "cost_usd": 0.0036278400000000002,
+ "seconds": 35.43
+}

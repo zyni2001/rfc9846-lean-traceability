@@ -1,0 +1,15 @@
+{
+ "key": "aeb83e528e607005cd73d27c",
+ "purpose": "stage_c:HelloExtensions:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4449,
+ "text": "The rules are per-hello requirements on the extension set, so I encoded each mandatory clause as one helper and combined them with `&&`.\n\nPermitted behaviors and how they are handled:\n- **supported_versions**: REQUIRED in every ClientHello, so it must be present.\n- **Duplicate types**: \"There MUST NOT be more than one extension of the same type,\" so any duplicate violates.\n- **pre_shared_key placement**: it MUST be the last extension, so `pskNotLast` violates.\n- **PSK offered**: psk_key_exchange_modes is REQUIRED, so `preSharedKey` requires `pskModes`. Sending psk_key_exchange_modes without a PSK is not forbidden.\n- **No PSK**: signature_algorithms and supported_groups MUST both be present. With a PSK, the text imposes no such requirement, so none is added.\n- **supported_groups ↔ key_share**: each MUST accompany the other. An empty key_share list is permitted, and it is captured by `keyShare = true`.\n\nNot encoded: the mandatory-to-implement list and the server_name support obligation concern implementation capability, not a field of this hello. The abort/alert text concerns servers and has no client-hello field here.\n\n```lean\n/-- supported_versions with 0x0304 is REQUIRED in every ClientHello. -/\ndef supportedVersionsOk (x : HelloExtensions) : Bool :=\n  x.supportedVersions\n\n/-- No two extensions in a block may have the same type. -/\ndef noDuplicateTypes (x : HelloExtensions) : Bool :=\n  !x.duplicateType\n\n/-- pre_shared_key MUST be the last extension. -/\ndef pskPlacementOk (x : HelloExtensions) : Bool :=\n  !x.pskNotLast\n\n/-- A client offering pre_shared_key MUST also provide psk_key_exchange_modes. -/\ndef pskModesOk (x : HelloExtensions) : Bool :=\n  !x.preSharedKey || x.pskModes\n\n/-- Without pre_shared_key, the ClientHello MUST contain both signature_algorithms\n    and supported_groups. -/\ndef certSigGroupsOk (x : HelloExtensions) : Bool :=\n  x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)\n\n/-- supported_groups and key_share MUST appear together (an empty key_share list is allowed). -/\ndef groupsShareOk (x : HelloExtensions) : Bool :=\n  x.supportedGroups == x.keyShare\n\ndef S (x : HelloExtensions) : Bool :=\n  supportedVersionsOk x &&\n  noDuplicateTypes x &&\n  pskPlacementOk x &&\n  pskModesOk x &&\n  certSigGroupsOk x &&\n  groupsShareOk x\n```",
+ "input_tokens": 2653,
+ "output_tokens": 6923,
+ "cost_usd": 0.0036132300000000003,
+ "seconds": 33.05
+}

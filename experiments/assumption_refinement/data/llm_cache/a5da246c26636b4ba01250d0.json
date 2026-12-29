@@ -1,0 +1,15 @@
+{
+ "key": "a5da246c26636b4ba01250d0",
+ "purpose": "stage_c:SecondClientHello:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10222,
+ "text": "The RFC's mandatory rules for the second ClientHello (Section 4.2.2) are:\n\n- **Unchanged fields:** The client MUST send the same ClientHello, so `random`, `legacy_session_id`, and `cipher_suites` must be unchanged.\n- **key_share:** If the HelloRetryRequest had a key_share, the list must be replaced by a single entry for the selected group. Otherwise the list must be unchanged. \"Other changes\" are never permitted here, since the first ClientHello had no other extension that could be modified.\n- **cookie:** If the HelloRetryRequest had a cookie, the client MUST copy its contents into the new ClientHello. Otherwise no cookie may be sent. Altered contents are never permitted.\n- **Not constrained:** `early_data` and `pre_shared_key` are absent from the first ClientHello, so nothing applies to them. Padding may be added, removed, or resized, so `paddingChanged` is unconstrained. Nothing in the RFC requires a client to abort here.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  let keyOk : Bool :=\n    if x.retryHasKeyShare then\n      x.keyShare == SecondClientHello.KeyShare.singleForSelected\n    else\n      x.keyShare == SecondClientHello.KeyShare.unchanged\n  let cookieOk : Bool :=\n    if x.retryHasCookie then\n      x.cookie == SecondClientHello.Cookie.copied\n    else\n      x.cookie == SecondClientHello.Cookie.absent\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyOk && cookieOk\n```",
+ "input_tokens": 4534,
+ "output_tokens": 3734,
+ "cost_usd": 0.0027735999999999998,
+ "seconds": 20.17
+}

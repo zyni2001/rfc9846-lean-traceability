@@ -1,0 +1,15 @@
+{
+ "key": "2f9b5b6b3a74b69ae1f9fbd2",
+ "purpose": "stage_c:HelloAfterRetry:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22484,
+ "text": "The rules that bear on this situation are:\n\n- **Cipher suite:** the ServerHello's cipher_suite must match the HelloRetryRequest's, and otherwise the client must abort with `illegal_parameter` (Section 4.2.4). So `suiteMatches = false` requires that abort.\n- **Group:** the server_share must be in a group the client offered (Section 4.3.8). When the HelloRetryRequest carried a key_share, the selected group must equal its selected_group, and a mismatch requires an `illegal_parameter` abort. I apply the same requirement when the HelloRetryRequest had no key_share, since the domain defines `groupMatches` for that case as well. `retryHadKeyShare` therefore does not change the result.\n- **Alert semantics:** Section 6.2 says \"abort the handshake with an X alert\" means the client MUST send X *if it sends any alert*. Sending no alert is therefore permitted, so `abortNoAlert` conforms to a mandated abort. `abortOtherAlert` does not.\n- **Valid case:** when both checks pass, the client must continue. The RFC has no error condition that permits an abort there.\n\n```lean\n/-- True when the RFC mandates that the client abort: a cipher suite mismatch,\n    or a server_share group that does not match the required group. -/\ndef helloAfterRetryMustAbort (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || !x.groupMatches\n\n/-- An abort permitted by Section 6.2: the alert must be illegal_parameter if any\n    alert is sent, and sending no alert at all is allowed. -/\ndef helloAfterRetryMayAbort (r : HelloAfterRetry.Reaction) : Bool :=\n  r == HelloAfterRetry.Reaction.abortIllegalParameter ||\n    r == HelloAfterRetry.Reaction.abortNoAlert\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if helloAfterRetryMustAbort x then\n    helloAfterRetryMayAbort x.reaction\n  else\n    x.reaction == HelloAfterRetry.Reaction.continues\n```",
+ "input_tokens": 8786,
+ "output_tokens": 8276,
+ "cost_usd": 0.00435182,
+ "seconds": 41.31
+}

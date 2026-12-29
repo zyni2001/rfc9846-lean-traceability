@@ -1,0 +1,15 @@
+{
+ "key": "ae5100e0f6c1ab9faf7a9366",
+ "purpose": "stage_c:HelloAfterRetry:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22484,
+ "text": "The mandatory rules that constrain this situation are:\n\n1. **Cipher suite (ServerHello, Section 4.2.3):** \"A client which receives a cipher suite that was not offered MUST abort\" and the client MUST check that the ServerHello suite equals the HelloRetryRequest suite, otherwise abort with \"illegal_parameter\". So `suiteMatches = false` requires an illegal_parameter abort.\n2. **Group (Section 4.3.8):** If the HelloRetryRequest contained a `key_share`, the client MUST verify that the ServerHello group equals `selected_group`, otherwise abort with \"illegal_parameter\". The domain's `groupMatches` is defined to mean exactly this when `retryHadKeyShare` is true.\n3. **Group when the HelloRetryRequest had no `key_share`:** The RFC places the \"not a group the client offered\" prohibition on servers (\"Servers MUST NOT send a KeyShareEntry for any group not indicated…\"), and it gives the client no mandated abort here. So I treat that case as unconstrained.\n4. **Abort alerts (Section 6.2):** \"abort the handshake with an X alert\" means the implementation MUST send alert X *if it sends any alert*. Sending no alert is therefore a conforming way to abort. `abortNoAlert` is allowed, while `abortOtherAlert` and `continues` are not.\n\nWhen a mandatory abort is triggered, the only conforming reactions are `abortIllegalParameter` and `abortNoAlert`. Otherwise the RFC imposes no mandatory reaction, so every reaction conforms.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  let mustAbortIllegal : Bool :=\n    (!x.suiteMatches) || (x.retryHadKeyShare && !x.groupMatches)\n  if mustAbortIllegal then\n    x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  else\n    true\n```",
+ "input_tokens": 8782,
+ "output_tokens": 4365,
+ "cost_usd": 0.0039387,
+ "seconds": 24.01
+}

@@ -1,0 +1,15 @@
+{
+ "key": "9cb00c8b888962d5c49b8de2",
+ "purpose": "stage_c:HelloAfterRetry:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22484,
+ "text": "The client violates a mandatory rule in two cases, and both are governed by the RFC's own meaning of \"abort\":\n\n- **Cipher suite mismatch** (§4.2.3, §4.2.4): the client MUST abort with `illegal_parameter`. Under §6.2, \"abort with an X alert\" means the client MUST send X if it sends any alert, so sending no alert is allowed. The client may therefore use `abortIllegalParameter` or `abortNoAlert`, but not `continues` or `abortOtherAlert`.\n- **Group mismatch**:\n  - If the HelloRetryRequest had a `key_share`, the ServerHello group must equal `selected_group`, and a failed check requires an abort with `illegal_parameter` (§4.3.8). The same alert-wording rule applies, so `abortIllegalParameter` or `abortNoAlert` is allowed.\n  - If it had no `key_share`, the `server_share` must be in a group the client offered a share for (§4.3.8). A violation is a fatal error, so the client MUST close the connection (§6.2). The RFC names no specific alert here, so any abort variant is allowed, but `continues` is not.\n\nReactions to a valid ServerHello are not restricted, since no mandatory rule forbids them. The helpers below encode the two abort kinds, and `S` combines the checks.\n\n```lean\n/-- Acceptable where an abort with `illegal_parameter` is mandated (RFC 6.2): if an alert is sent\n    it must be `illegal_parameter`; sending no alert is allowed. -/\ndef abortIllegalOK (r : HelloAfterRetry.Reaction) : Bool :=\n  r == .abortIllegalParameter || r == .abortNoAlert\n\n/-- Acceptable where the client must close the connection with no alert mandated (RFC 6.2):\n    any abort is fine, including sending no alert; continuing is not. -/\ndef abortAnyOK (r : HelloAfterRetry.Reaction) : Bool :=\n  r != .continues\n\ndef S (x : HelloAfterRetry) : Bool :=\n  let suiteOK := x.suiteMatches || abortIllegalOK x.reaction\n  let groupOK :=\n    x.groupMatches ||\n      (if x.retryHadKeyShare then abortIllegalOK x.reaction else abortAnyOK x.reaction)\n  suiteOK && groupOK\n```",
+ "input_tokens": 8784,
+ "output_tokens": 6392,
+ "cost_usd": 0.0034094200000000002,
+ "seconds": 30.69
+}

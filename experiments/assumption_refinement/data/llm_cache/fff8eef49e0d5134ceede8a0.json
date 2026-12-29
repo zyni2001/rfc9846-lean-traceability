@@ -1,0 +1,15 @@
+{
+ "key": "fff8eef49e0d5134ceede8a0",
+ "purpose": "stage_c:ProtectedRecord:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5211,
+ "text": "## Rules and their scope\n\n1. **Padding (§5.4):** Padding is optional (MAY), and the zero-octet requirement binds the sender. Neither constrains the client's reaction, so every padding length conforms.\n\n2. **Zero-length Handshake/Alert (§5.4):** If `TLSInnerPlaintext.content` is empty for a Handshake or Alert record, the receiver MUST terminate the connection with `unexpected_message`. The only conforming reaction is `abortUnexpectedMessage`. Zero-length Application Data is permitted, so no rule forbids accepting it or aborting on it.\n\n3. **Inner plaintext size (§5.4, with the alert definition in §6.2):** The full TLSInnerPlaintext (content + 1 type octet + padding) MUST NOT exceed 2^14 + 1 octets. The record_overflow alert is defined in §6.2 as the response to a record that decrypts to more than 2^14 + 1 bytes, and it is always fatal. The situation fixes that no extension reduced the limit, so the 2^14 + 1 bound applies. The conforming reaction is `abortRecordOverflow`.\n\n4. **Aborting (§6.2):** A detected error that has a defined fatal alert requires that alert to be sent before closing. `abortNoAlert` and `abortOtherAlert` therefore violate rules 2 and 3 when they apply. With no triggering condition, no mandatory rule restricts aborting, so those reactions conform.\n\n5. **Conflicts:** If a record triggers both rule 2 and rule 3, no reaction satisfies both MUST clauses, so `S` is false.\n\n**Not encoded:** The sender-only prohibitions (for example, zero-length Handshake, Alert, or ChangeCipherSpec records MUST NOT be sent) impose no requirement on the client's reaction. The RFC text gives no receiver reaction for unknown content types, so `undefined` is unconstrained except by the size rules. The \"scan for a non-zero octet\" rule cannot be expressed here, since the domain already supplies the scanned type.\n\n```lean\ndef S (x : ProtectedRecord) : Bool :=\n  -- TLSInnerPlaintext = content || type octet || padding (§5.4)\n  let inner := x.contentLength + 1 + x.paddingLength\n  -- Rule 3: inner plaintext must not exceed 2^14 + 1; record_overflow is required (§5.4, §6.2)\n  let overflowViolated :=\n    decide (inner > 2 ^ 14 + 1) && !(x.reaction == .abortRecordOverflow)\n  -- Rule 2: zero-length Handshake or Alert must terminate with unexpected_message (§5.4)\n  let zeroViolated :=\n    x.contentLength == 0 &&\n    (x.type == .handshake || x.type == .alert) &&\n    !(x.reaction == .abortUnexpectedMessage)\n  !overflowViolated && !zeroViolated\n```",
+ "input_tokens": 2785,
+ "output_tokens": 10595,
+ "cost_usd": 0.0058543,
+ "seconds": 49.68
+}

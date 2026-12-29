@@ -1,0 +1,15 @@
+{
+ "key": "d6af1b9cc86cc9798952ef0a",
+ "purpose": "stage_c:ServerHelloChecks:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8453,
+ "text": "The RFC's mandatory rules for this situation are:\n\n- **legacy_version (§4.2.3):** for a TLS 1.3 ServerHello, legacy_version MUST be 0x0303. Otherwise the client MUST abort with `protocol_version`. The client offered only TLS 1.3, so an absent or other `supported_versions` value also means the server did not select a version the client offered. I treat that as the same `protocol_version` abort.\n- **legacy_session_id_echo:** a mismatch MUST abort with `illegal_parameter`.\n- **cipher_suite:** an unoffered suite MUST abort with `illegal_parameter`.\n- **legacy_compression_method:** a nonzero value MUST abort with `illegal_parameter`.\n- **key_share group (§4.2.8):** a group the client did not send a share for MUST abort with `illegal_parameter`.\n\nThe downgrade-marker rule does not apply, because the situation has no marker. The random field has no other mandatory check here.\n\nThe fields are checked in wire order, and the first failing check fixes the one alert the client must send. A violation is any reaction other than that alert, including continuing or aborting without an alert. If no check fails, no mandatory rule is violated, so `S` is true for any reaction.\n\n```lean\ndef requiredAlert (x : ServerHelloChecks) : Option ServerHelloChecks.Reaction :=\n  if !(x.version == .tls13 && x.legacyVersion == .v0303) then\n    some ServerHelloChecks.Reaction.abortProtocolVersion\n  else if !x.echoMatches then\n    some ServerHelloChecks.Reaction.abortIllegalParameter\n  else if !x.suiteOffered then\n    some ServerHelloChecks.Reaction.abortIllegalParameter\n  else if !x.compressionZero then\n    some ServerHelloChecks.Reaction.abortIllegalParameter\n  else if !x.groupShared then\n    some ServerHelloChecks.Reaction.abortIllegalParameter\n  else\n    none\n\ndef S (x : ServerHelloChecks) : Bool :=\n  match requiredAlert x with\n  | none => true\n  | some r => x.reaction == r\n```",
+ "input_tokens": 4118,
+ "output_tokens": 6879,
+ "cost_usd": 0.00360474,
+ "seconds": 33.8
+}

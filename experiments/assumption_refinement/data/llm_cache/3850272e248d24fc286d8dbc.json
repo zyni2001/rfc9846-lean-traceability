@@ -1,0 +1,15 @@
+{
+ "key": "3850272e248d24fc286d8dbc",
+ "purpose": "stage_c:CcsReceive:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15750,
+ "text": "The RFC permits these behaviors for a CCS record, by situation:\n\n- **Before the server's Finished (phases `awaitingServerHello` and `beforeServerFinished`), unprotected, single byte 0x01:** the client MUST drop it. Dropping is the only conforming reaction.\n- **Same window, protected or any other value:** the client MUST abort with `unexpected_message`. Under Section 6.2, \"abort with an X alert\" means the client MUST send X if it sends any alert, so sending no alert also conforms. `abortOtherAlert` and `drops` do not.\n- **After the server's Finished (`afterServerFinished`), any CCS record:** the record is an unexpected record type, so the client MUST terminate with `unexpected_message`. Sending no alert conforms by the same 6.2 rule. Dropping is not permitted, even for a valid-looking single byte 0x01.\n\nThe RFC's SHOULD for sending an alert is not mandatory, so it does not change the result.\n\n```lean\ndef inHandshakeWindow (x : CcsReceive) : Bool :=\n  x.phase == CcsReceive.Phase.awaitingServerHello ||\n  x.phase == CcsReceive.Phase.beforeServerFinished\n\ndef isDroppableRecord (x : CcsReceive) : Bool :=\n  !x.isProtected && x.singleByteOne\n\ndef isPermittedAbort (x : CcsReceive) : Bool :=\n  x.reaction == CcsReceive.Reaction.abortUnexpectedMessage ||\n  x.reaction == CcsReceive.Reaction.abortNoAlert\n\ndef S (x : CcsReceive) : Bool :=\n  if inHandshakeWindow x && isDroppableRecord x then\n    x.reaction == CcsReceive.Reaction.drops\n  else\n    isPermittedAbort x\n```",
+ "input_tokens": 6218,
+ "output_tokens": 3839,
+ "cost_usd": 0.00210555,
+ "seconds": 20.27
+}

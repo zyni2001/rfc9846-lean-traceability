@@ -1,0 +1,15 @@
+{
+ "key": "dfb73555660e15575166000e",
+ "purpose": "stage_c:SecondClientHello:policy-split:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10193,
+ "text": "The RFC's mandatory rules for the second ClientHello come from §4.2.2 (\"the client MUST send the same ClientHello without modification, except as follows\"). The permitted changes are:\n\n- **key_share:** Only when the HelloRetryRequest carried a key_share must the list be replaced by a single entry for the selected group. Otherwise it must be unchanged. Keeping the list unchanged when the HRR carried a key_share is not the replacement the RFC requires, so I treat it as a violation.\n- **cookie:** If the HRR carried a cookie, the client must include it with the received contents. If not, no cookie may be added.\n- **random, legacy_session_id, cipher_suites:** None of these is in the permitted list, so each must be unchanged.\n- **early_data and pre_shared_key:** The first ClientHello had neither, so nothing applies.\n- **padding:** Optional add, remove, or resize is permitted, so `paddingChanged` is unconstrained.\n\nOnly the 4.2.2 text was supplied, so the cookie rule relies on the listed \"Including a cookie extension if one was provided\" item. The RFC's separate cookie section may state it more strongly. Extensions that a future HRR might introduce are not modelled, so they are not checked.\n\n```lean\nnamespace SecondClientHello\nend SecondClientHello\n\n/-- key_share: replaced by a single entry for the selected group iff the HRR carried key_share; otherwise unchanged. -/\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then x.keyShare == .singleForSelected\n  else x.keyShare == .unchanged\n\n/-- cookie: copied with the received contents iff the HRR carried a cookie; otherwise absent. -/\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then x.cookie == .copied\n  else x.cookie == .absent\n\n/-- S x = true iff the second ClientHello violates no mandatory rule of RFC 9846 §4.2.2. -/\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyShareOk x && cookieOk x\n```",
+ "input_tokens": 4534,
+ "output_tokens": 3775,
+ "cost_usd": 0.00205823,
+ "seconds": 20.56
+}

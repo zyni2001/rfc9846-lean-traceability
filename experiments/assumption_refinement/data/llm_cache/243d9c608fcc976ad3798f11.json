@@ -1,0 +1,15 @@
+{
+ "key": "243d9c608fcc976ad3798f11",
+ "purpose": "stage_c:SecondClientHello:weaken-strengthen:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10205,
+ "text": "The second ClientHello must match the first except for the listed changes. The RFC makes `key_share` replacement mandatory when the HelloRetryRequest supplied `key_share`, and makes the cookie copy mandatory when it supplied a cookie. Padding changes are optional, so `paddingChanged` is unconstrained.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n  (if x.retryHasKeyShare then x.keyShare == .singleForSelected\n   else x.keyShare == .unchanged) &&\n  (if x.retryHasCookie then x.cookie == .copied\n   else x.cookie == .absent)\n```",
+ "input_tokens": 4541,
+ "output_tokens": 3612,
+ "cost_usd": 0.002714,
+ "seconds": 19.55
+}

@@ -1,0 +1,15 @@
+{
+ "key": "89eb6e0b08c44d72e08e11cb",
+ "purpose": "stage_c:CcsReceive:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15750,
+ "text": "The rules come from Section 5, read together with the alert phrasing defined in Section 6.2. The client has already sent its first ClientHello, so the drop window is open until the server's Finished arrives.\n\n| Record | Phase | Permitted reactions |\n|---|---|---|\n| Unprotected, single byte 0x01 | before the server's Finished (both earlier phases) | drop only (\"MUST simply drop it without further processing\") |\n| Unprotected, single byte 0x01 | after the server's Finished | abort with `unexpected_message`, or with no alert (unexpected record type) |\n| Unprotected, any other value | any | abort with `unexpected_message`, or with no alert |\n| Protected, any value | any | abort with `unexpected_message`, or with no alert |\n\n- **Aborting with no alert conforms.** Section 6.2 says an implementation only SHOULD send an alert. \"Abort with an X alert\" means it must send X *if it sends any alert*. So a different alert violates the rule, but sending none does not.\n- **Protected record before the ServerHello.** A real client has no keys to identify the inner type at this point. The domain still describes this situation, and the text's rule for protected `change_cipher_spec` records has no phase condition, so I apply it as written.\n\n```lean\n/-- The record must be silently dropped: an unprotected single byte 0x01\n    received before the server's Finished. -/\ndef mustDrop (x : CcsReceive) : Bool :=\n  !x.isProtected && x.singleByteOne && !(x.phase == .afterServerFinished)\n\n/-- Reactions allowed by \"abort with an unexpected_message alert\" (RFC 9846 §6.2):\n    that alert, or no alert at all. -/\ndef abortsAsUnexpected (r : CcsReceive.Reaction) : Bool :=\n  r == .abortUnexpectedMessage || r == .abortNoAlert\n\ndef S (x : CcsReceive) : Bool :=\n  if mustDrop x then\n    x.reaction == .drops\n  else\n    abortsAsUnexpected x.reaction\n```",
+ "input_tokens": 6163,
+ "output_tokens": 1465,
+ "cost_usd": 0.039298,
+ "seconds": 12.66
+}

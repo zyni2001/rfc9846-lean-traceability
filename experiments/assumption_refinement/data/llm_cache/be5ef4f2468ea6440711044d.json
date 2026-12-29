@@ -1,0 +1,15 @@
+{
+ "key": "be5ef4f2468ea6440711044d",
+ "purpose": "stage_e_judge:SecondClientHello",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 20077,
+ "text": "```json\n[{\"id\": 126, \"label\": \"prohibited\", \"section\": \"4.2.4\", \"quote\": \"Clients MUST abort the handshake with an \\\"illegal_parameter\\\" alert if the HelloRetryRequest would not result in any change in the ClientHello.\", \"reason\": \"The HelloRetryRequest carried no key_share or cookie and the client changed nothing, so the mandated abort applies and sending an unchanged second ClientHello violates it.\"}, {\"id\": 127, \"label\": \"unresolved\", \"section\": \"4.2.4\", \"quote\": \"Clients MUST abort the handshake with an \\\"illegal_parameter\\\" alert if the HelloRetryRequest would not result in any change in the ClientHello.\", \"reason\": \"The padding resize is a client-optional edit that the HelloRetryRequest did not cause, so the text does not clearly say whether it counts as a change that avoids the abort, leaving the matter open.\"}]\n```",
+ "input_tokens": 7953,
+ "output_tokens": 2425,
+ "cost_usd": 0.0014153299999999998,
+ "seconds": 15.14
+}

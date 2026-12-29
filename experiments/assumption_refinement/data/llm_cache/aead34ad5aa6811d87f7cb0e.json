@@ -1,0 +1,15 @@
+{
+ "key": "aead34ad5aa6811d87f7cb0e",
+ "purpose": "stage_c:RetryRequest:weaken-strengthen:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6343,
+ "text": "I checked each HRR-handling rule and the abort alert it names. The client has to satisfy these conditions in order, and the first one that applies decides the required reaction:\n\n1. **Second HRR:** the client MUST abort with `unexpected_message`. This is checked first, since the message itself is unexpected.\n2. **legacy_session_id_echo mismatch:** Section 4.1.3 requires `illegal_parameter`.\n3. **Cipher suite not offered:** the client MUST abort. The RFC names no alert, so any alert-bearing abort conforms. Section 6 requires an appropriate alert, so `abortNoAlert` does not.\n4. **supported_versions absent:** the server MUST send this extension, and the client cannot determine the version. I used `missing_extension` (Section 9.2), which is not in the excerpt.\n5. **supported_versions selects another value:** the client MUST abort with `illegal_parameter`.\n6. **key_share selected_group already shared or not offered:** the HRR would not change the ClientHello, or the group is not in supported_groups. Either way the client MUST abort with `illegal_parameter`.\n7. **Otherwise:** the client MUST process the extensions and send a second ClientHello. Absent key_share, an offered group without a share, and a well-formed cookie are all permitted.\n\nSHOULD and MAY items do not affect the result. The second-HRR check is first, so a second HRR that also violates another rule must still abort with `unexpected_message`.\n\n```lean\n/-- Any abort that carries an alert. Section 6 requires an appropriate\n    fatal alert on abort, so an abort with no alert does not qualify. -/\ndef alertedAbort (r : RetryRequest.Reaction) : Bool :=\n  r == .abortIllegalParameter || r == .abortUnexpectedMessage\n    || r == .abortMissingExtension || r == .abortOtherAlert\n\ndef S (x : RetryRequest) : Bool :=\n  if x.secondRetry then\n    x.reaction == .abortUnexpectedMessage\n  else if !x.echoMatches then\n    x.reaction == .abortIllegalParameter\n  else if !x.suiteOffered then\n    alertedAbort x.reaction\n  else if x.version == .absent then\n    x.reaction == .abortMissingExtension\n  else if x.version == .other then\n    x.reaction == .abortIllegalParameter\n  else if x.keyShare == .alreadyShared || x.keyShare == .notOffered then\n    x.reaction == .abortIllegalParameter\n  else\n    x.reaction == .sendsSecondHello\n```",
+ "input_tokens": 3293,
+ "output_tokens": 12769,
+ "cost_usd": 0.0070429,
+ "seconds": 56.09
+}

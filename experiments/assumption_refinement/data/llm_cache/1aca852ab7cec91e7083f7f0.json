@@ -1,0 +1,15 @@
+{
+ "key": "1aca852ab7cec91e7083f7f0",
+ "purpose": "stage_c:HelloExtensions:weaken-strengthen:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23114,
+ "text": "I drafted the rules from the RFC's client-side mandates and then checked them against permitted and prohibited cases.\n\n- **Whole-block rules (any ClientHello):** no duplicate extension types (§4.3), `pre_shared_key` must be last (§4.3.11), and a client that sends `pre_shared_key` must also send `psk_key_exchange_modes` (§4.3.9).\n- **Attempt rules:** the RFC defines an attempt as a ClientHello with `supported_versions` containing 0x0304. For an attempt, the client must send `signature_algorithms` and `supported_groups` when it sends no `pre_shared_key` (§9.2). It must also send `supported_groups` if and only if it sends `key_share` (§9.2, with an empty key_share list allowed).\n\nChecks against the weakening and strengthening steps:\n- **Weakened:** the attempt rules are conditioned on `supportedVersions`, so a non-attempt hello is not rejected. The group/key_share biconditional is also conditioned on the attempt, because the RFC places it under the attempt requirements.\n- **Weakened:** a PSK hello with no groups or key_share is accepted. The domain does not record which PSK modes are offered, so the group requirement for `psk_dhe_ke` cannot be enforced. Requiring it would reject a permitted `psk_ke`-only hello.\n- **Strengthened:** `pskModes` is required whenever `preSharedKey` is present. This is unconditional in §4.3.9, so it is not tied to the attempt flag.\n\nLimitations:\n- `server_name` has no field in the domain, so its rule cannot be expressed.\n- The abort and `missing_extension` rules apply to servers, and the domain has no client-abort field, so they add no constraint here.\n- The RFC states that `supported_versions` is required in every ClientHello. The domain's `supportedVersions` flag means \"0x0304 present\", so a TLS 1.2-only hello that carries `supported_versions` cannot be distinguished from one that omits it. The definition therefore uses the RFC's own attempt definition and does not enforce that literal requirement.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- Whole extension block, for any ClientHello (§4.3):\n  -- no two extensions of the same type; pre_shared_key must be last.\n  (!x.duplicateType) && (!x.pskNotLast) &&\n  -- §4.3.9: a client that offers pre_shared_key MUST also send psk_key_exchange_modes.\n  (!x.preSharedKey || x.pskModes) &&\n  -- §9.2 requirements apply only to an attempt, i.e. supported_versions with 0x0304.\n  (!x.supportedVersions ||\n    ((x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n     (x.supportedGroups == x.keyShare)))\n```",
+ "input_tokens": 8901,
+ "output_tokens": 9281,
+ "cost_usd": 0.004855089999999999,
+ "seconds": 41.37
+}

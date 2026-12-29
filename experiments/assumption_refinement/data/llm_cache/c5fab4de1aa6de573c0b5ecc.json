@@ -1,0 +1,15 @@
+{
+ "key": "c5fab4de1aa6de573c0b5ecc",
+ "purpose": "stage_c:ClientCertificate:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6772,
+ "text": "## Permitted behaviors by situation\n\nThe relation depends on whether the server sent a CertificateRequest (`requested`) and whether the client has a suitable certificate (`suitable`).\n\n1. **`requested = false`:** The client MUST send a Certificate message if and only if the server requested one, so the Certificate message must be omitted. Sending an empty list or a non-empty list violates the rule.\n\n2. **`requested = true`, `suitable = false`:** The client MUST send a Certificate message containing no certificates. Only `emptyList` conforms. Omitting the message violates the \"MUST send\" rule, and sending certificates violates the \"containing no certificates\" rule.\n\n3. **`requested = true`, `suitable = true`:** The client MUST send a Certificate message, so `omitted` is forbidden. Both `emptyList` and `nonEmptyList` conform, because the text forbids neither and says only that an empty list is sent when no appropriate certificate is available.\n\n4. **CertificateVerify:** The RFC text provided does not contain this rule. I took it from Section 4.4.3 (not in the excerpt), which requires the client to send CertificateVerify whenever authenticating via a certificate, that is, when the Certificate message is non-empty. I encoded this as an iff: CertificateVerify is sent exactly when the Certificate message is `nonEmptyList`. If you want to permit or forbid CertificateVerify in other cases, that clause needs to change.\n\n5. **Finished:** The RFC says a Finished MUST be sent regardless of whether the Certificate message is empty, so `sendsFinished` must be `true`.\n\nThe behavior of an aborting endpoint does not apply, because the situation is a handshake that runs to completion.\n\n```lean\ndef clientCertificateRequirementsMet (x : ClientCertificate) : Bool :=\n  if x.requested then\n    x.certificate != ClientCertificate.Certificate.omitted &&\n    (x.suitable || x.certificate == ClientCertificate.Certificate.emptyList)\n  else\n    x.certificate == ClientCertificate.Certificate.omitted\n\ndef certificateVerifyRequirementsMet (x : ClientCertificate) : Bool :=\n  x.sendsCertificateVerify ==\n    (x.certificate == ClientCertificate.Certificate.nonEmptyList)\n\ndef S (x : ClientCertificate) : Bool :=\n  clientCertificateRequirementsMet x &&\n  certificateVerifyRequirementsMet x &&\n  x.sendsFinished\n```",
+ "input_tokens": 3273,
+ "output_tokens": 4101,
+ "cost_usd": 0.0022089999999999996,
+ "seconds": 21.81
+}

@@ -1,0 +1,15 @@
+{
+ "key": "2e678970d18ff0721d606d17",
+ "purpose": "stage_c:KeyShareOffer:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 11919,
+ "text": "The mandatory client rules that constrain this pair of lists are:\n\n- **supported_groups syntax** (`named_group_list<2..2^16-1>`, 2 bytes per NamedGroup): at least one and at most 32767 entries.\n- **NamedGroup encoding**: each group fits in 16 bits.\n- **No duplicates** in `named_group_list` (MUST NOT) and **no duplicate shares** for the same group (MUST NOT).\n- **client_shares syntax** (`<0..2^16-1>`): each KeyShareEntry takes at least 5 bytes (group, length, and at least one byte of key_exchange), so at most 13107 entries.\n- **Order and membership**: each share must correspond to a supported group and appear in the same order, which makes `shares` an order-preserving subsequence of `supported`. Non-contiguous and omitted groups are allowed, and an empty `shares` list is allowed (MAY).\n- **Pairing in 9.2**: both extensions are always sent with these lists, so the \"supported_groups requires key_share and vice versa\" rule holds by construction and needs no check.\n\nRules that concern servers, key-value contents, or HelloRetryRequest handling do not apply to a client's initial ClientHello offer and are omitted.\n\n```lean\ndef noDupNat : List Nat → Bool\n  | [] => true\n  | x :: xs => !(xs.contains x) && noDupNat xs\n\ndef isSubseqNat : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | x :: xs, y :: ys =>\n      if x == y then isSubseqNat xs ys else isSubseqNat (x :: xs) ys\n\ndef S (x : KeyShareOffer) : Bool :=\n  decide (1 ≤ x.supported.length) &&\n  decide (x.supported.length ≤ 32767) &&\n  decide (x.shares.length * 5 ≤ 65535) &&\n  x.supported.all (fun g => decide (g < 65536)) &&\n  x.shares.all (fun g => decide (g < 65536)) &&\n  noDupNat x.supported &&\n  noDupNat x.shares &&\n  isSubseqNat x.shares x.supported\n```",
+ "input_tokens": 5322,
+ "output_tokens": 6458,
+ "cost_usd": 0.0042932000000000005,
+ "seconds": 31.16
+}

@@ -1,0 +1,15 @@
+{
+ "key": "9753cc911a6b49a404e59812",
+ "purpose": "stage_c:KeyUpdateReceive:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15761,
+ "text": "The mandatory rules for a KeyUpdate received after the server's Finished come from three parts of the RFC:\n\n- **Syntax (Section 6, Note):** The body must be exactly one byte, the `KeyUpdate` struct. A zero-length or two-byte body is a syntax error, so the client MUST terminate with `decode_error`. Under Section 6.2, sending no alert is allowed, because \"MUST send alert X if it sends any alert\" does not require sending one. So `abortDecodeError` and `abortNoAlert` conform, and anything else violates. The first byte is irrelevant here because the syntax error comes first.\n- **Semantics:** A one-byte body whose value is not 0 or 1 (`b2`, `b255`) is syntactically correct but an invalid enum, so the client MUST terminate with `illegal_parameter`. Again `abortIllegalParameter` and `abortNoAlert` conform.\n- **Valid messages:** For a one-byte body with value 0 (`update_not_requested`) or 1 (`update_requested`), the client MUST update its receiving keys, so aborting violates the RFC. For value 1 the client MUST owe a KeyUpdate before its next Application Data, so `updatesNoResponse` violates. For value 0 the RFC imposes no response obligation, and sending an unsolicited KeyUpdate is permitted, so both update reactions conform.\n\nThe situation has no field for the Section 7.2 limit, so the SHOULD-ignore exception for `update_requested` cannot be modeled here.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  if x.bodyLength == .zero || x.bodyLength == .two then\n    x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n  else if x.firstByte == .b0 then\n    x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n  else if x.firstByte == .b1 then\n    x.reaction == .updatesOwesResponse\n  else\n    x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6280,
+ "output_tokens": 4568,
+ "cost_usd": 0.0024720000000000002,
+ "seconds": 23.59
+}

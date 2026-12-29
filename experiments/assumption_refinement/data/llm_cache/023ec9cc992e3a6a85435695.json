@@ -1,0 +1,15 @@
+{
+ "key": "023ec9cc992e3a6a85435695",
+ "purpose": "stage_c:HelloExtensions:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23131,
+ "text": "The relation for a client's ClientHello is the conjunction of these mandatory rules from Sections 9.2 and 4.3:\n\n1. **Version (§9.2):** \"supported_versions is REQUIRED for all ClientHello messages,\" so `supportedVersions` must be true.\n2. **Certificate path (§9.2):** without `pre_shared_key`, the ClientHello MUST contain `signature_algorithms` and `supported_groups`. With a PSK, these are not required.\n3. **Group/share pairing (§9.2):** `supported_groups` and `key_share` must appear together, in either direction. An empty `client_shares` list is allowed, so this is a presence check only.\n4. **PSK modes (§4.3.9):** a client that offers `pre_shared_key` MUST also send `psk_key_exchange_modes`. Sending `psk_key_exchange_modes` without a PSK is not prohibited, so it is permitted.\n5. **Last extension (§4.3.11):** `pre_shared_key` MUST be last. `pskNotLast` is defined as exactly this violation, so it must be false.\n6. **No duplicates (§4.3):** there MUST NOT be more than one extension of the same type, so `duplicateType` must be false.\n\nItems not modeled by the domain are not constraints on these flags. These include `cookie` (a ClientHello field with no flag), `server_name` (an implementation capability and a server MAY/SHOULD), trailing extension data, and any server-side or response-side rules. The alert-sending rules apply only when an endpoint aborts, and a ClientHello has no abort behavior to check here.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  x.supportedVersions\n  && (!x.preSharedKey || x.pskModes)\n  && !x.pskNotLast\n  && !x.duplicateType\n  && (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups))\n  && (x.supportedGroups == x.keyShare)\n```",
+ "input_tokens": 8892,
+ "output_tokens": 4244,
+ "cost_usd": 0.0023355500000000005,
+ "seconds": 21.15
+}

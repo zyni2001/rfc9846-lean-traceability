@@ -1,0 +1,15 @@
+{
+ "key": "4e3788ffda366a207feb449b",
+ "purpose": "stage_c:HelloAfterRetry:exceptions:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22575,
+ "text": "**Rules that apply**\n\n| # | Rule | Scope and exceptions | Source |\n|---|------|----------------------|--------|\n| 1 | The client MUST check that the ServerHello `cipher_suite` equals the HelloRetryRequest's, and otherwise abort with `illegal_parameter`. | Applies to every ServerHello after a HelloRetryRequest. | §4.2.4 |\n| 2 | The client MUST verify that the ServerHello's group equals the HelloRetryRequest's `selected_group`, and otherwise abort with `illegal_parameter`. | Applies only with asymmetric key establishment (true here, since there is a `server_share`) and only if the HelloRetryRequest contained `key_share`. | §4.3.8 |\n| 3 | \"Abort with X alert\" means X MUST be sent *if any alert is sent*. | So aborting without an alert conforms, but aborting with a different alert does not. | §6.2 |\n\n**Points the text leaves open**\n\n- **No `key_share` in the HelloRetryRequest, and the server picks a group the client sent no share for.** The server is breaking its own rule (`server_share` must match one of the client's shares). However, the supplied text gives the client no mandatory check or alert for this case, because rule 2 is explicitly limited to HelloRetryRequests with `key_share`. I therefore count every reaction as conforming, including `continues`. This is the most debatable choice: in practice the client could not complete the key exchange. A general \"semantically invalid message\" rule, if one exists elsewhere in the RFC, is not in the excerpt and is not encoded.\n- **A fully valid ServerHello.** No quoted rule says the client MUST continue, so aborting is not counted as a violation.\n\n```lean\nnamespace HelloAfterRetryRules\n\n/-- §4.2.4: the cipher suite differs from the HelloRetryRequest's. -/\ndef suiteViolation (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches\n\n/-- §4.3.8: the group differs from selected_group.\n    Scoped to HelloRetryRequests that contained key_share. -/\ndef groupViolation (x : HelloAfterRetry) : Bool :=\n  x.retryHadKeyShare && !x.groupMatches\n\n/-- §6.2: \"abort with illegal_parameter\" permits sending that alert or none. -/\ndef abortsAsIllegalParameter (r : HelloAfterRetry.Reaction) : Bool :=\n  r == .abortIllegalParameter || r == .abortNoAlert\n\nend HelloAfterRetryRules\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if HelloAfterRetryRules.suiteViolation x || HelloAfterRetryRules.groupViolation x then\n    HelloAfterRetryRules.abortsAsIllegalParameter x.reaction\n  else\n    true\n```",
+ "input_tokens": 8752,
+ "output_tokens": 3226,
+ "cost_usd": 0.067264,
+ "seconds": 25.25
+}

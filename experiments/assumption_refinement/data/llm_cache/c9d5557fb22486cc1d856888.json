@@ -1,0 +1,15 @@
+{
+ "key": "c9d5557fb22486cc1d856888",
+ "purpose": "stage_c:SignatureOffer:assume-guarantee:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10210,
+ "text": "**Assumptions and client obligations**\n\n1. **Syntax bound (unconditional).** Whenever the client sends this extension, `supported_signature_algorithms<2..2^16-2>` applies. Each entry is 2 octets, so the list has between 1 and 32767 entries.\n2. **Deprecated pair present (trigger: some entry has category 3).** The RFC says MD5, SHA-224, and DSA pairs \"MUST NOT be offered or negotiated.\" Offering one violates the RFC, so this implication is false whenever the trigger holds.\n3. **Legacy SHA-1 entry at position i (trigger: entry i has category 2).** The RFC says clients offering these values \"MUST list them as the lowest priority (listed after all other algorithms).\" So every later entry must also be category 2. Each suffix contributes one implication.\n\nNot encoded, because they conform either way:\n- Category 0 and category 1 entries carry no mandatory constraint. Category 1 \"MAY appear\" for backward compatibility.\n- Descending preference order is descriptive, not a MUST.\n- Not negotiating legacy algorithms is a SHOULD NOT.\n- The \"MUST advertise RSASSA-PSS\" point is not expressible with these categories, since PSS is inside category 0.\n\n```lean\n/-- Boolean implication: `impB p q` means `p → q`. -/\ndef impB (p q : Bool) : Bool := !p || q\n\n/-- Legacy SHA-1 entries (category 2) must come after every other entry.\n    For each entry `c :: cs`: if `c` is category 2, then every later entry is category 2. -/\ndef legacyLowest : List Nat → Bool\n  | [] => true\n  | c :: cs => impB (c == 2) (cs.all (fun d => d == 2)) && legacyLowest cs\n\ndef S (x : SignatureOffer) : Bool :=\n  -- A1 (unconditional syntax bound): supported_signature_algorithms<2..2^16-2>.\n  -- Each entry is 2 octets, so 2 ≤ 2n ≤ 2^16-2, i.e. 1 ≤ n ≤ 32767.\n  impB true (decide (1 ≤ x.schemes.length ∧ x.schemes.length ≤ 32767)) &&\n  -- A2: if a category-3 entry (MD5, SHA-224, DSA) is present, it MUST NOT be offered.\n  impB (x.schemes.any (fun c => c == 3)) false &&\n  -- A3: legacy SHA-1 entries MUST be listed last.\n  legacyLowest x.schemes\n```",
+ "input_tokens": 4861,
+ "output_tokens": 7164,
+ "cost_usd": 0.0037561900000000004,
+ "seconds": 33.19
+}

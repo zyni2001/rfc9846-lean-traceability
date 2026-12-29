@@ -1,0 +1,15 @@
+{
+ "key": "2a4180ed7d6f788480c89ba7",
+ "purpose": "stage_c:HelloAfterRetry:exceptions:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22575,
+ "text": "**Rules that apply to the ServerHello after a HelloRetryRequest**\n\n1. **Cipher suite (§4.2.4).** The ServerHello's suite MUST equal the HelloRetryRequest's suite. Otherwise the client aborts with `illegal_parameter`. This rule has no exception.\n2. **Group (§4.3.8).** The selected group MUST equal the HelloRetryRequest's group, and otherwise the client aborts with `illegal_parameter`. The rule applies only if:\n   - asymmetric key establishment is used (true here, since there is a `server_share`), and\n   - the HelloRetryRequest contained `key_share`.\n3. **Group when the retry had no `key_share`.** Rule 2 does not apply, so no specific alert is mandated. `server_share` must still be in the group of one of the client's shares (§4.3.8).\n4. **What \"abort with an X alert\" means (§6.2).** If any alert is sent, it MUST be X. Sending no alert is only a departure from a SHOULD, so closing silently conforms.\n5. **Valid ServerHello.** Nothing in the supplied text forbids a client from aborting for its own reasons, so any reaction conforms.\n\n**One interpretive call (rule 3).** The supplied text has no explicit client \"MUST abort\" for a wrong group when the retry had no `key_share`. I treat `continues` as non-conforming anyway. The client holds no private key for that group, so this is a fatal error condition, and §6.2 says the client MUST close the connection. Any form of abort conforms, with any alert or none.\n\n```lean\n/-- Rules that mandate `illegal_parameter`: the cipher suite check (unconditional),\n    and the group check (only when the HelloRetryRequest had a key_share). -/\ndef requiresIllegalParameter (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || (x.retryHadKeyShare && !x.groupMatches)\n\n/-- Any fatal condition. A group for which the client has no share is fatal\n    even when no particular alert is mandated. -/\ndef mustAbort (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || !x.groupMatches\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if requiresIllegalParameter x then\n    -- \"abort with an X alert\": send X if any alert is sent\n    x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  else if mustAbort x then\n    -- retry without key_share, wrong group: must close, alert not prescribed\n    x.reaction != .continues\n  else\n    -- valid ServerHello: no mandatory rule restricts the reaction\n    true\n```",
+ "input_tokens": 8746,
+ "output_tokens": 2783,
+ "cost_usd": 0.031036700000000004,
+ "seconds": 21.64
+}

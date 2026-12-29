@@ -1,0 +1,15 @@
+{
+ "key": "656c48e33ebf71bee8d57544",
+ "purpose": "stage_c:KeyUpdateSend:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6867,
+ "text": "The RFC has two mandatory sending rules that this domain can express. Section 4.7.3 requires a client that owes a response to send an `update_not_requested` KeyUpdate before its next Application Data record. It also forbids sending another `update_requested` KeyUpdate while its own earlier request is still unanswered. The remaining sending-related rules (new-generation keys after a KeyUpdate, the 2^48-1 epoch limit, and the Section 5.5 key-usage limits) depend on state that the domain does not record, so they cannot be expressed here. The alert-on-abort clauses concern receiving or closing the connection, not the sends in this domain, so they add no constraint.\n\n```lean\n/-- The client owes a response and is about to send Application Data without\n    having sent `update_not_requested` first (RFC 9846 §4.7.3). -/\ndef responseOwed (x : KeyUpdateSend) : Bool :=\n  x.owesResponse && x.thenApplicationData &&\n    !(x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested)\n\n/-- The client sends `update_requested` while its own earlier request is still\n    pending, which §4.7.3 forbids. -/\ndef repeatedRequest (x : KeyUpdateSend) : Bool :=\n  x.ownRequestPending && (x.sends == KeyUpdateSend.Sends.keyUpdateRequested)\n\ndef S (x : KeyUpdateSend) : Bool :=\n  !(responseOwed x || repeatedRequest x)\n```",
+ "input_tokens": 3387,
+ "output_tokens": 4518,
+ "cost_usd": 0.0024178800000000003,
+ "seconds": 23.21
+}

@@ -1,0 +1,15 @@
+{
+ "key": "4445b90f716aa81ddef65a33",
+ "purpose": "stage_c:ProtectedRecord:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5120,
+ "text": "The RFC 9846 text here is the record-padding section (§5.4). Its mandatory rules that apply to a client's reaction to a received record are:\n\n1. A Handshake or Alert record with zero-length content must end the connection with `unexpected_message`.\n2. If the scan finds no non-zero octet, the client must end the connection with `unexpected_message`. Since the type octet is the last non-zero octet only for defined types, this applies to `undefined`. The model also treats `changeCipherSpec` on an established connection as an unexpected record type (§5.1), which is my reading.\n3. The inner plaintext (content, type octet, and padding) must not exceed 2^14 + 1 octets. A received record over that bound is answered with `record_overflow`, as §5.2 does for oversized records. The RFC does not state this receiver rule in §5.4 itself, so this is my mapping.\n\nThe padding-octet rule (MUST be zero) concerns the sender's encoding, which the domain does not represent, so it is not modeled. Zero-length application data and any reaction when no rule applies are permitted, so they conform. If two rules demand different alerts, no reaction satisfies both, and `S` is `false`.\n\n```lean\n/-- 2^14 + 1: bound on the full encoded TLSInnerPlaintext (no reduction by extension). -/\ndef maxInnerPlaintextOctets : Nat := 16385\n\n/-- Rule: unexpected record type, or zero-length Handshake/Alert content, requires `unexpected_message`. -/\ndef requiresUnexpectedMessage (x : ProtectedRecord) : Bool :=\n  (x.«type» == ProtectedRecord.Type_.undefined) ||\n  (x.«type» == ProtectedRecord.Type_.changeCipherSpec) ||\n  ((x.«type» == ProtectedRecord.Type_.handshake || x.«type» == ProtectedRecord.Type_.alert)\n    && x.«contentLength» == 0)\n\n/-- Rule: inner plaintext over 2^14 + 1 octets requires `record_overflow`. -/\ndef requiresRecordOverflow (x : ProtectedRecord) : Bool :=\n  decide (x.«contentLength» + 1 + x.«paddingLength» > maxInnerPlaintextOctets)\n\ndef S (x : ProtectedRecord) : Bool :=\n  let unexpectedOk :=\n    !requiresUnexpectedMessage x ||\n      x.«reaction» == ProtectedRecord.Reaction.abortUnexpectedMessage\n  let overflowOk :=\n    !requiresRecordOverflow x ||\n      x.«reaction» == ProtectedRecord.Reaction.abortRecordOverflow\n  unexpectedOk && overflowOk\n```",
+ "input_tokens": 2763,
+ "output_tokens": 10786,
+ "cost_usd": 0.0055454499999999995,
+ "seconds": 49.05
+}

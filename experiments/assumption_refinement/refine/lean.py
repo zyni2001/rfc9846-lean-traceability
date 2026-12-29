@@ -4,7 +4,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from .common import LEAN, LOGS, config
+from .common import LEAN, config, write_log
 
 BUILD = LEAN / ".build"
 
@@ -51,8 +51,7 @@ def run(path, *, output=None, timeout=600):
 def build(name, timeout=900):
     """Compile lean/<name>.lean to an .olean that later files can import."""
     ok, text, seconds = run(LEAN / f"{name}.lean", output=BUILD / f"{name}.olean", timeout=timeout)
-    LOGS.mkdir(exist_ok=True)
-    (LOGS / f"lean_{name}.log").write_text(
+    write_log(f"lean_{name}.log",
         f"file: {name}.lean\nok: {ok}\nseconds: {seconds:.1f}\n{text}")
     if not ok:
         raise RuntimeError(f"{name}: {text[:2000]}")

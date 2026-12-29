@@ -1,0 +1,15 @@
+{
+ "key": "ce4d983426320190b3663049",
+ "purpose": "stage_c:ClientCertificate:weaken-strengthen:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16269,
+ "text": "The RFC's mandatory client rules for this flight are:\n\n- **Certificate presence (§4.5.1):** the client MUST send a Certificate message if and only if the server requested one. If no suitable certificate is available, it MUST send an empty `certificate_list`.\n- **Fallback and anonymity (§4.5.1.2):** a client MAY use a fallback chain or continue anonymously. So a suitable client may send an empty list, and the weakened rule for suitable clients allows any non-omitted Certificate.\n- **CertificateVerify (§4.5.2):** the client MUST send CertificateVerify whenever the Certificate is non-empty. It is a proof of possession of the certificate's key, so it cannot be sent without a non-empty certificate.\n- **Finished (§4.5.1):** a Finished message MUST be sent regardless of whether the Certificate is empty.\n\nAbort is not in this domain, because the flight follows a handshake that runs to completion. The alert-only path is therefore not a behavior this predicate judges.\n\n```lean\ndef certificateOk (x : ClientCertificate) : Bool :=\n  if x.requested then\n    if x.suitable then\n      !(x.certificate == ClientCertificate.Certificate.omitted)\n    else\n      x.certificate == ClientCertificate.Certificate.emptyList\n  else\n    x.certificate == ClientCertificate.Certificate.omitted\n\ndef verifyOk (x : ClientCertificate) : Bool :=\n  (x.certificate == ClientCertificate.Certificate.nonEmptyList) == x.sendsCertificateVerify\n\ndef S (x : ClientCertificate) : Bool :=\n  certificateOk x && verifyOk x && x.sendsFinished\n```",
+ "input_tokens": 6380,
+ "output_tokens": 11459,
+ "cost_usd": 0.0070053,
+ "seconds": 52.56
+}

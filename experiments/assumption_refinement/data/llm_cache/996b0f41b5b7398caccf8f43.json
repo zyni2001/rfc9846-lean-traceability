@@ -1,0 +1,15 @@
+{
+ "key": "996b0f41b5b7398caccf8f43",
+ "purpose": "stage_c:AlertReceive:weaken-strengthen:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15168,
+ "text": "The RFC's receive-side rules depend only on the alert's description and the client's reaction. The level is irrelevant: Section 6 says \"the 'level' field can safely be ignored,\" and listed and unknown alerts must be treated as errors \"regardless of the AlertLevel.\"\n\n- **`close_notify`** (Section 6.1): the client SHOULD indicate end-of-data, which is a SHOULD and not a MUST, so `endOfData` and `errorClose` conform. Any data received after it MUST be ignored, so `keepsReading` (which delivers data) violates.\n- **`user_canceled`**: this is a closure alert from Section 6.1, not one of the alerts listed in Section 6.2, so it is not universally fatal. Its only receive-side guidance is that the receiver SHOULD keep reading until `close_notify`, which is a SHOULD. All three reactions conform.\n- **Listed Section 6.2 alerts and unknown codes**: these MUST be treated as error alerts, and an error alert forbids further data in either direction. Only `errorClose` conforms.\n\nDraft-and-revise check: my first draft accepted `endOfData` for `closeNotify` only, which wrongly rejected the permitted `errorClose`. I weakened it to accept any reaction except `keepsReading`. My first draft also rejected `keepsReading` for `userCanceled`, which the SHOULD permits, so I made that case unconditionally `true`.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | AlertReceive.Description.closeNotify =>\n      !(x.reaction == AlertReceive.Reaction.keepsReading)\n  | AlertReceive.Description.userCanceled => true\n  | AlertReceive.Description.listedError =>\n      x.reaction == AlertReceive.Reaction.errorClose\n  | AlertReceive.Description.unknownCode =>\n      x.reaction == AlertReceive.Reaction.errorClose\n```",
+ "input_tokens": 5960,
+ "output_tokens": 4980,
+ "cost_usd": 0.00267461,
+ "seconds": 25.47
+}

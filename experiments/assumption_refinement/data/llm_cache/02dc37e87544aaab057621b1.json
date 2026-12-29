@@ -1,0 +1,15 @@
+{
+ "key": "02dc37e87544aaab057621b1",
+ "purpose": "stage_c:KeyUpdateSend:policy-split:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6953,
+ "text": "The client's only mandatory obligations in this domain come from Section 4.7.3:\n\n1. **Response rule.** If the client owes a response (`owesResponse`) and sends Application Data next (`thenApplicationData`), it must first send a KeyUpdate with `update_not_requested`. Any other value of `sends` in that situation violates the rule. The RFC says the response must be `update_not_requested`, so a `keyUpdateRequested` in that position also violates it.\n2. **No-repeat rule.** While the client's own `update_requested` is unanswered (`ownRequestPending`), it MUST NOT send another KeyUpdate with `update_requested`.\n\nEverything else is either permitted or outside the domain:\n- The RFC does not forbid sending `update_requested` while owing a response, unless it is followed by Application Data. That case is not flagged.\n- Aborting follows RFC 8446 Section 6: a fatal alert closes the connection and no further records are sent. An aborting client therefore has `thenApplicationData = false`, and the situation conforms. Aborting is not a way to satisfy the response rule, but the domain has no abort option for a client that owes a response and sends data.\n- The 2^48−1 epoch limit, the Section 5.5 key-usage limits, the SHOULD about ignoring `update_requested` near those limits, and the old-key encryption ordering are not represented in this domain, so they are not encoded.\n\n```lean\ndef violatesResponseRule (x : KeyUpdateSend) : Bool :=\n  x.owesResponse && x.thenApplicationData && !(x.sends == .keyUpdateNotRequested)\n\ndef violatesOwnRequestRule (x : KeyUpdateSend) : Bool :=\n  x.ownRequestPending && x.sends == .keyUpdateRequested\n\ndef S (x : KeyUpdateSend) : Bool :=\n  !(violatesResponseRule x || violatesOwnRequestRule x)\n```",
+ "input_tokens": 3414,
+ "output_tokens": 5820,
+ "cost_usd": 0.00306953,
+ "seconds": 29.88
+}

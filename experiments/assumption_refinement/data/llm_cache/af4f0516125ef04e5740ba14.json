@@ -1,0 +1,15 @@
+{
+ "key": "af4f0516125ef04e5740ba14",
+ "purpose": "stage_c:CcsReceive:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4423,
+ "text": "The RFC's Record Protocol section gives three mandatory rules for a change_cipher_spec record that arrives after the first ClientHello:\n\n1. **Compatibility drop:** An unencrypted record whose payload is the single byte 0x01 MUST be dropped \"at any time after the first ClientHello message has been sent or received and before the peer's Finished message has been received.\" That covers `awaitingServerHello` and `beforeServerFinished`, so the only conforming reaction is `.drops`.\n2. **Other values abort:** Any other change_cipher_spec value, and any protected change_cipher_spec record, MUST abort the handshake with an \"unexpected_message\" alert. This sentence is unconditional, so it applies in every phase.\n3. **After the peer's Finished:** A change_cipher_spec record received after the peer's Finished is an unexpected record type. Section 5 requires the connection to be terminated with an \"unexpected_message\" alert, so `afterServerFinished` also requires `.abortUnexpectedMessage`.\n\nThe RFC requires a specific alert in every case, so `.abortOtherAlert` and `.abortNoAlert` never conform. `S x` is therefore true exactly when the client's reaction equals the one the RFC requires.\n\n```lean\ndef expectedReaction (x : CcsReceive) : CcsReceive.Reaction :=\n  if x.isProtected || !x.singleByteOne then\n    .abortUnexpectedMessage\n  else\n    match x.phase with\n    | .awaitingServerHello => .drops\n    | .beforeServerFinished => .drops\n    | .afterServerFinished => .abortUnexpectedMessage\n\ndef S (x : CcsReceive) : Bool :=\n  x.reaction == expectedReaction x\n```",
+ "input_tokens": 2483,
+ "output_tokens": 5011,
+ "cost_usd": 0.00265439,
+ "seconds": 23.96
+}

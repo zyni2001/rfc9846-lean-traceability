@@ -1,0 +1,15 @@
+{
+ "key": "160e44dbf140fe25789593cc",
+ "purpose": "stage_c:CcsReceive:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15635,
+ "text": "The RFC imposes three requirements on a client that receives a change_cipher_spec record:\n\n1. **Drop (§5):** An unencrypted record whose payload is the single byte 0x01 MUST be dropped if it arrives after the first ClientHello and before the peer's Finished. That covers the `awaitingServerHello` and `beforeServerFinished` phases. Any other reaction violates the rule.\n2. **Abort with unexpected_message (§5):** Any other change_cipher_spec record, and any protected one, MUST abort the handshake with `unexpected_message`. This is a MUST-level requirement.\n3. **Unexpected record type (§5, final sentence):** A change_cipher_spec record after the peer's Finished is an unexpected record type, so the client MUST terminate with `unexpected_message`.\n\nUnder §6.2, \"terminate with an X alert\" means the client MUST send X *if it sends any alert*. A client that closes without sending any alert therefore still conforms, so `abortNoAlert` is an allowed reaction wherever `abortUnexpectedMessage` is. `abortOtherAlert` and `drops` are not allowed outside the drop case.\n\nThe definition below encodes this: a drop is mandatory exactly when the record is in the pre-Finished window, is unprotected, and has the single byte 0x01. Every other situation requires an abort with `unexpected_message` or with no alert.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  let inWindow : Bool := x.phase != .afterServerFinished\n  let mustDrop : Bool := inWindow && !x.isProtected && x.singleByteOne\n  if mustDrop then\n    x.reaction == .drops\n  else\n    x.reaction == .abortUnexpectedMessage || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6189,
+ "output_tokens": 3400,
+ "cost_usd": 0.0018859499999999997,
+ "seconds": 17.91
+}

@@ -1,0 +1,15 @@
+{
+ "key": "7a30bdef21910dfea7db712b",
+ "purpose": "stage_c:CcsReceive:policy-split:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15721,
+ "text": "A conforming client's behavior depends on the record and the phase:\n\n| Record | Phase | Conforming reactions |\n|---|---|---|\n| Unprotected, single byte `0x01` | Before the server's Finished (both earlier phases) | Drop it (§5: \"MUST simply drop it\") |\n| Unprotected, single byte `0x01` | After the server's Finished | Abort with `unexpected_message`, or with no alert |\n| Unprotected, any other value | Any | Abort with `unexpected_message`, or with no alert |\n| Protected, any value | Any | Abort with `unexpected_message`, or with no alert |\n\n- **Aborting without an alert conforms.** By §6.2, \"abort the handshake with an X alert\" means X MUST be the alert if any alert is sent, and sending one at all is only a SHOULD. Sending a different alert violates the rule.\n- **Late records are unexpected record types.** A `0x01` record after the server's Finished therefore falls under \"MUST terminate the connection with an `unexpected_message` alert\".\n- **The stateless caveat doesn't apply.** The RFC's exception about telling these cases apart is for stateless servers, not for this client.\n- **Protected record before ServerHello.** A real client could hardly observe this, since it has no keys to read the inner type yet. I applied the unconditional protected-record rule to it as written.\n\nNo policy choice is left open beyond whether to send the alert when aborting. I have not compiled the code below.\n\n```lean\n/-- The only case RFC 9846 §5 says to drop: an unprotected CCS with the single byte 0x01,\n    received after the first ClientHello and before the server's Finished. -/\ndef ccsMustDrop (x : CcsReceive) : Bool :=\n  !x.isProtected && x.singleByteOne &&\n    (x.phase == .awaitingServerHello || x.phase == .beforeServerFinished)\n\n/-- \"Abort / terminate with an unexpected_message alert\" (§6.2): that alert if any alert is sent. -/\ndef ccsConformingAbort (r : CcsReceive.Reaction) : Bool :=\n  r == .abortUnexpectedMessage || r == .abortNoAlert\n\ndef S (x : CcsReceive) : Bool :=\n  if ccsMustDrop x then\n    x.reaction == .drops\n  else\n    ccsConformingAbort x.reaction\n```",
+ "input_tokens": 6163,
+ "output_tokens": 1786,
+ "cost_usd": 0.042508000000000004,
+ "seconds": 15.59
+}

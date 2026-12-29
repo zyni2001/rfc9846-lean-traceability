@@ -1,0 +1,15 @@
+{
+ "key": "a4ab6a8d8c2f4bfdb7db31e3",
+ "purpose": "stage_c:RetryRequest:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 25305,
+ "text": "The relation has two cases. If any check fails, the client must abort, and if the RFC names an alert for that failure, the client may send only that alert or none. If no check fails, the client must send the second ClientHello.\n\n**Permitted behavior by situation**\n\n- **No failed check:** the client MUST process the extensions and send a second ClientHello (`sendsSecondHello` only). Aborting here violates the rule.\n- **Version absent or other:** the client cannot continue with a TLS 1.3 ClientHello because the RFC requires it to determine the version from `supported_versions` first. The RFC names no alert for this, so any abort conforms, since sending an alert is only a SHOULD.\n- **Legacy session ID mismatch or unoffered cipher suite:** the RFC says \"abort with an `illegal_parameter` alert.\" Per Section 6.2, that means the client MUST send `illegal_parameter` if it sends any alert, so `abortIllegalParameter` and `abortNoAlert` conform.\n- **Key share already shared or not in `supported_groups`:** same treatment as above, with `illegal_parameter`.\n- **No change to the ClientHello** (no key share and no cookie): the RFC requires `illegal_parameter`, with the same treatment.\n- **Second HRR in the connection:** the RFC requires `unexpected_message`, so `abortUnexpectedMessage` and `abortNoAlert` conform.\n- **Two named alerts apply at once:** a client that sends any alert would violate one of the two requirements, so only `abortNoAlert` conforms.\n\n```lean\ndef isAbort : RetryRequest.Reaction → Bool\n  | .sendsSecondHello => false\n  | _ => true\n\ndef S (x : RetryRequest) : Bool :=\n  let versionFails : Bool := !(x.version == .tls13)\n  let illegalParam : Bool :=\n    (!x.echoMatches) || (!x.suiteOffered)\n      || (x.keyShare == .absent && !x.hasCookie)\n      || (x.keyShare == .alreadyShared) || (x.keyShare == .notOffered)\n  let unexpected : Bool := x.secondRetry\n  let mustAbort : Bool := versionFails || illegalParam || unexpected\n  let r := x.reaction\n  if mustAbort then\n    isAbort r\n      && (!illegalParam || r == .abortIllegalParameter || r == .abortNoAlert)\n      && (!unexpected || r == .abortUnexpectedMessage || r == .abortNoAlert)\n  else\n    r == .sendsSecondHello\n```",
+ "input_tokens": 9749,
+ "output_tokens": 16957,
+ "cost_usd": 0.00870043,
+ "seconds": 74.41
+}

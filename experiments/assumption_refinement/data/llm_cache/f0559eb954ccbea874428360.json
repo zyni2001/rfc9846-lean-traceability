@@ -1,0 +1,15 @@
+{
+ "key": "f0559eb954ccbea874428360",
+ "purpose": "stage_c:SignatureOffer:weaken-strengthen:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10215,
+ "text": "**Reading the RFC rules against the domain**\n\nEach list entry is a category (0 to 3), so the mandatory rules reduce to three checks on the offer, plus a syntax bound:\n\n- **Category 3 (MD5, SHA-224, DSA pairs):** \"They MUST NOT be offered or negotiated by any implementation.\" Any category-3 entry makes the offer non-conforming.\n- **Category 2 (SHA-1 legacy):** Offering is permitted for backward compatibility, and \"SHOULD NOT negotiate\" is only a SHOULD, so it does not violate anything. But \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms).\" So once a category-2 entry appears, every later entry must also be category 2.\n- **Category 0 and 1:** Both are permitted in the extension (category 1 \"MAY appear ... for backward compatibility\"), so they are never rejected by themselves.\n- **Syntax bound:** `supported_signature_algorithms<2..2^16-2>` is a vector whose bounds are measured in octets. Each `SignatureScheme` is two octets, so the entry count `n` must satisfy `2 ≤ 2n ≤ 65534`, which gives `1 ≤ n ≤ 32767`.\n\n**Draft and checks**\n\n- First draft: reject any category 3, and reject a category-2 entry that is not last. This is too weak on the syntax bound, so I added the octet-length bound.\n- Weakening check: I confirmed that category 0 and category 1 are never rejected, and that a category-2 entry followed only by category-2 entries is accepted.\n- Strengthening check: I confirmed that a category-2 entry before a category-0 or category-1 entry is rejected, and that an empty list and a 32768-entry list are rejected.\n\n```lean\n/-- True when, after the first legacy (category 2) entry, every later entry is also legacy. -/\ndef legacyLast : List Nat → Bool\n  | [] => true\n  | x :: xs => if x == 2 then xs.all (fun y => y == 2) else legacyLast xs\n\n/-- S x = true iff the offer violates no mandatory rule of RFC 9846 for a client. -/\ndef S (x : SignatureOffer) : Bool :=\n  let l := x.schemes\n  let n := l.length\n  -- Syntax bound: 2..2^16-2 octets, two octets per entry, so 1 ≤ n ≤ 32767.\n  (decide (1 ≤ n) && decide (n ≤ 32767)) &&\n  -- Category 3 (MD5, SHA-224, DSA) MUST NOT be offered.\n  !(l.any (fun c => c == 3)) &&\n  -- Legacy SHA-1 entries (category 2) MUST be listed after all other algorithms.\n  legacyLast l\n```",
+ "input_tokens": 4862,
+ "output_tokens": 4136,
+ "cost_usd": 0.00224087,
+ "seconds": 19.45
+}

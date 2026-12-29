@@ -1,0 +1,15 @@
+{
+ "key": "242f033b7b933148d1e83e1e",
+ "purpose": "stage_c:KeyShareOffer:policy-split:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7032,
+ "text": "The mandatory client rules for an initial ClientHello are these. Each KeyShareEntry MUST correspond to a group in `supported_groups` and MUST appear in the same order, so `shares` must be a subsequence of `supported`. This also forbids any share for an unlisted group. Clients MUST NOT offer multiple entries for the same group, so `shares` must have no duplicates. An empty `client_shares` list is permitted (MAY), and omitting groups, including the most preferred ones, is allowed, so neither needs a check.\n\nServer-side rules, the HelloRetryRequest checks, key generation, and key reuse are outside this domain or are not client offer requirements, so they are not encoded. The `illegal_parameter` abort is a server option (MAY) and does not apply to the client's offer.\n\n```lean\ndef keyShareMem (a : Nat) : List Nat → Bool\n  | [] => false\n  | b :: bs => (a == b) || keyShareMem a bs\n\ndef keyShareHasDup : List Nat → Bool\n  | [] => false\n  | a :: rest => keyShareMem a rest || keyShareHasDup rest\n\ndef keyShareSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs =>\n    if a == b then keyShareSubseq as bs else keyShareSubseq (a :: as) bs\n\ndef S (x : KeyShareOffer) : Bool :=\n  keyShareSubseq x.shares x.supported && !keyShareHasDup x.shares\n```",
+ "input_tokens": 3449,
+ "output_tokens": 2935,
+ "cost_usd": 0.0021571,
+ "seconds": 16.95
+}

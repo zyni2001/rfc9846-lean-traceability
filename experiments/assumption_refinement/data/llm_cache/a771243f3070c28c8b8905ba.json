@@ -1,0 +1,15 @@
+{
+ "key": "a771243f3070c28c8b8905ba",
+ "purpose": "stage_c:KeyShareOffer:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 12034,
+ "text": "The client's obligations on the offer are these:\n\n- **Shares are a subsequence of supported groups.** Each KeyShareEntry must correspond to a supported group and appear in the same order. Gaps and omitted leading groups are allowed, so `shares` must be a subsequence of `supported`.\n- **No duplicate shares.** Clients MUST NOT offer multiple KeyShareEntry values for the same group.\n- **No duplicate supported groups.** The named_group_list MUST NOT contain duplicates.\n- **Syntax bounds.** Each NamedGroup is a uint16, so every group is below 65536. The `named_group_list<2..2^16-1>` bound is a byte length, so there are 1 to 32767 two-byte entries. Each KeyShareEntry is at least 5 bytes (2-byte group, 2-byte length, at least 1 key byte), so `client_shares` holds at most 65535 / 5 = 13107 entries.\n- **Permitted behavior.** An empty `shares` list is explicitly allowed. Sharing fewer groups than supported is allowed, as is any ordering that is a subsequence. Both lists are always present here, so the presence rule in Section 9.2 is satisfied.\n\nThe encoding below is a Boolean relation over these conditions. Helper functions are defined before `S`.\n\n```lean\ndef noDupNat : List Nat → Bool\n  | [] => true\n  | x :: xs => !(xs.contains x) && noDupNat xs\n\ndef isSubseqNat : List Nat → List Nat → Bool\n  | xs, [] => xs.isEmpty\n  | [], _ :: _ => true\n  | a :: l, b :: r => if a == b then isSubseqNat l r else isSubseqNat (a :: l) r\n\ndef S (x : KeyShareOffer) : Bool :=\n  decide (x.«supported».length ≥ 1) &&\n  decide (x.«supported».length ≤ 32767) &&\n  decide (x.«shares».length ≤ 13107) &&\n  x.«supported».all (fun g => decide (g < 65536)) &&\n  x.«shares».all (fun g => decide (g < 65536)) &&\n  noDupNat x.«supported» &&\n  noDupNat x.«shares» &&\n  isSubseqNat x.«shares» x.«supported»\n```",
+ "input_tokens": 5354,
+ "output_tokens": 6156,
+ "cost_usd": 0.00325655,
+ "seconds": 29.15
+}

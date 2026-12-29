@@ -1,0 +1,15 @@
+{
+ "key": "6b28c9b9787e35a27c5b5ee2",
+ "purpose": "stage_c:CcsReceive:assume-guarantee:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4516,
+ "text": "The provided text is from RFC 8446 (TLS 1.3, Section 5), not RFC 9846. I formalized that text.\n\n**Assumptions and owed guarantees:**\n\n1. **Valid early CCS (drop).** The record is unprotected, its payload is the single byte 0x01, and the phase is `awaitingServerHello` or `beforeServerFinished`. The RFC says the implementation \"MUST simply drop it without further processing,\" so the reaction must be `drops`.\n2. **Protected CCS (abort).** The record is protected, in any phase. The RFC says a protected change_cipher_spec record \"MUST abort the handshake with an 'unexpected_message' alert.\"\n3. **Other CCS value (abort).** The record is unprotected and its payload is not the single byte 0x01. The RFC says an implementation receiving \"any other change_cipher_spec value ... MUST abort the handshake with an 'unexpected_message' alert.\"\n4. **CCS after the server's Finished (abort).** The record is unprotected, carries 0x01, and the phase is `afterServerFinished`. The RFC says it \"MUST be treated as an unexpected record type,\" and an unexpected record type requires termination with \"unexpected_message.\"\n\nThese four situations are mutually exclusive and cover every CCS record, so the conjunction of the four implications is the full requirement. Under the RFC's wording, a MUST abort permits only the named alert. Sending any other alert, or none, violates it.\n\n```lean\n/-- Material implication on Bool. -/\ndef imp (a b : Bool) : Bool := !a || b\n\n/-- The phases in which the client has sent its first ClientHello and has not yet received the server's Finished. -/\ndef preServerFinished (p : CcsReceive.Phase) : Bool :=\n  match p with\n  | .awaitingServerHello => true\n  | .beforeServerFinished => true\n  | .afterServerFinished => false\n\ndef S (x : CcsReceive) : Bool :=\n  -- 1. Valid early CCS: must be dropped.\n  imp (!x.isProtected && x.singleByteOne && preServerFinished x.phase)\n      (x.reaction == .drops) &&\n  -- 2. Protected CCS (any phase): must abort with unexpected_message.\n  imp x.isProtected\n      (x.reaction == .abortUnexpectedMessage) &&\n  -- 3. Unprotected CCS with a value other than 0x01: must abort with unexpected_message.\n  imp (!x.isProtected && !x.singleByteOne)\n      (x.reaction == .abortUnexpectedMessage) &&\n  -- 4. Unprotected 0x01 CCS after the server's Finished: unexpected record type, must abort with unexpected_message.\n  imp (!x.isProtected && x.singleByteOne && !preServerFinished x.phase)\n      (x.reaction == .abortUnexpectedMessage)\n```",
+ "input_tokens": 2509,
+ "output_tokens": 5217,
+ "cost_usd": 0.0027576500000000004,
+ "seconds": 25.77
+}

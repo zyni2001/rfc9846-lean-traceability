@@ -1,0 +1,15 @@
+{
+ "key": "7bee8e421facb4ebc17e6644",
+ "purpose": "stage_c:HelloAfterRetry:assume-guarantee:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5192,
+ "text": "**Assumptions and guarantees**\n\n1. **Cipher suite differs from the HelloRetryRequest's.** RFC 8446 §4.2.4 says the client \"MUST check that the cipher suite supplied in the ServerHello is the same as that in the HelloRetryRequest and otherwise abort the handshake with an 'illegal_parameter' alert.\" Guarantee: the reaction is `abortIllegalParameter`.\n\n2. **Server's key_share group differs from the expected group.** RFC 8446 §4.2.8 requires the client to abort with \"illegal_parameter\" when the group is not the one it may accept. The domain encodes this in `groupMatches`, which covers both the case where the HelloRetryRequest had a key_share and the case where it did not. Guarantee: the reaction is `abortIllegalParameter`.\n\nNeither guarantee is met by `continues`, `abortOtherAlert`, or `abortNoAlert`, because the RFC names the alert explicitly.\n\nOther cases are unconstrained. When both fields match, no mandatory rule forces a particular reaction, so any reaction conforms. `retryHadKeyShare` does not change either guarantee, and the RFC's SHOULD about pre-shared keys does not appear in this domain.\n\nEach assumption yields an implication, and `S` is their conjunction.\n\n```lean\ndef suiteMismatch (x : HelloAfterRetry) : Bool := !x.suiteMatches\n\ndef groupMismatch (x : HelloAfterRetry) : Bool := !x.groupMatches\n\ndef abortsWithIllegalParameter (x : HelloAfterRetry) : Bool :=\n  x.reaction == .abortIllegalParameter\n\ndef imp (a b : Bool) : Bool := !a || b\n\ndef S (x : HelloAfterRetry) : Bool :=\n  imp (suiteMismatch x) (abortsWithIllegalParameter x) &&\n  imp (groupMismatch x) (abortsWithIllegalParameter x)\n```",
+ "input_tokens": 2858,
+ "output_tokens": 5443,
+ "cost_usd": 0.0032929,
+ "seconds": 25.37
+}

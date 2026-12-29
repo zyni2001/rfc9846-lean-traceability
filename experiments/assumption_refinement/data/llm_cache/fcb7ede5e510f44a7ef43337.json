@@ -1,0 +1,15 @@
+{
+ "key": "fcb7ede5e510f44a7ef43337",
+ "purpose": "stage_c:SignatureCheck:weaken-strengthen:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24577,
+ "text": "**How the draft was adjusted**\n\n- **Failed verification:** The client must terminate with `decrypt_error`. By the RFC's definition of that phrase, it may also close without sending any alert. It may not accept.\n- **Forbidden scheme or wrong key:** This covers SHA-1, RSASSA-PKCS1-v1_5 (not defined for signed handshake messages) and a scheme incompatible with the certificate key. The client may not accept. The message is syntactically valid but semantically invalid, so §6 requires `illegal_parameter` if any alert is sent. Applying §6 to these cases is my reading; §4.5.2 names no alert for them.\n- **Two faults at once:** If the signature also fails to verify, either `decrypt_error` or `illegal_parameter` satisfies one of the applicable rules, so both are allowed.\n- **Scheme not offered:** Accepting is not rejected on this ground alone. The offer requirement binds the server and has an exception (\"unless no valid certificate chain can be produced…\"). The text gives the client no explicit duty to reject such a scheme. This is the most debatable choice.\n- **Nothing wrong with the message:** No rule in the text forbids the client from aborting anyway, for example for local reasons, so every reaction conforms.\n\n```lean\n/-- The algorithm field is not permitted in a CertificateVerify, or does not match the\n    server's end-entity key: a syntactically valid but semantically invalid message.\n    A scheme merely not offered is not included, because the server-side rule has an\n    exception and the text states no client-side duty to reject it. -/\ndef SignatureCheck.invalidScheme (x : SignatureCheck) : Bool :=\n  !(x.scheme == .modern) || !x.fitsKey\n\ndef S (x : SignatureCheck) : Bool :=\n  let bad := x.invalidScheme\n  let fails := !x.verifies\n  match x.reaction with\n  -- Must verify the signature, and must not accept a prohibited or incompatible scheme.\n  | .accepts => !fails && !bad\n  -- Required alert for a failed signature; also harmless if there is no fault at all.\n  | .abortDecryptError => fails || !bad\n  -- Required alert for a semantically invalid message; also harmless if there is no fault.\n  | .abortIllegalParameter => bad || !fails\n  -- Another alert is allowed only when no rule prescribes a specific one.\n  | .abortOtherAlert => !fails && !bad\n  -- Closing without an alert never violates a mandatory rule.\n  | .abortNoAlert => true\n```",
+ "input_tokens": 9553,
+ "output_tokens": 3528,
+ "cost_usd": 0.073488,
+ "seconds": 27.74
+}

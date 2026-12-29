@@ -1,0 +1,15 @@
+{
+ "key": "bc126a3994f52e7eafd216ab",
+ "purpose": "stage_e_judge:KeyUpdateReceive",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 15603,
+ "text": "Both points are **prohibited**. A KeyUpdate body is exactly one `KeyUpdateRequest` byte, so a two-byte body does not match the syntax, and that calls for `decode_error`.\n\nThis involves one interpretive choice. The §4.7.3 rule on \"any other value\" could be read to apply to the first byte on its own. I read it as applying only once the message parses as a KeyUpdate. §6 supports this by reserving `illegal_parameter` for messages that are \"syntactically correct but semantically invalid\". The text states no explicit precedence between the two rules.\n\n```json\n[\n  {\"id\": 68, \"label\": \"prohibited\", \"section\": \"6\", \"quote\": \"Peers which receive a message which\\n   cannot be parsed according to the syntax (e.g., have a length\\n   extending beyond the message boundary or contain an out-of-range\\n   length) MUST terminate the connection with a \\\"decode_error\\\" alert.\", \"reason\": \"A two-byte body cannot be parsed as the one-byte KeyUpdate struct, so decode_error is mandated and the 255 first byte does not make the message syntactically correct enough for illegal_parameter.\"},\n  {\"id\": 62, \"label\": \"prohibited\", \"section\": \"6\", \"quote\": \"Peers which receive a message which\\n   cannot be parsed according to the syntax (e.g., have a length\\n   extending beyond the message boundary or contain an out-of-range\\n   length) MUST terminate the connection with a \\\"decode_error\\\" alert.\", \"reason\": \"The extra byte makes the message unparseable, so decode_error is required even though a first byte of 2 would call for illegal_parameter in a well-formed one-byte KeyUpdate.\"}\n]\n```",
+ "input_tokens": 6142,
+ "output_tokens": 1280,
+ "cost_usd": 0.037364,
+ "seconds": 11.78
+}

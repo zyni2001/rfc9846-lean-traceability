@@ -1,0 +1,15 @@
+{
+ "key": "899422e939f669af3538c2a5",
+ "purpose": "stage_c:HelloAfterRetry:weaken-strengthen:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22582,
+ "text": "In this definition, a client's behavior is non-conforming only in these cases:\n\n| Situation | Accepted reactions | Basis |\n|---|---|---|\n| Cipher suite differs from the HelloRetryRequest | `illegal_parameter`, or abort with no alert | §4.2.4 MUST. Under §6.2, \"abort with an X alert\" requires X only if an alert is sent. |\n| HelloRetryRequest had `key_share` and the group differs from `selected_group` | `illegal_parameter`, or abort with no alert | §4.3.8 MUST |\n| HelloRetryRequest had no `key_share` and the client sent no share for the server's group | any abort | See below |\n| Everything matches | any reaction | The text given has no rule that forbids aborting here. |\n\n**The third row is a judgment call.** The text requires the server to use a group for which the client sent a share, but it names no client check or alert for this case. I treat continuing as prohibited: the client has no matching private key, so this is a fatal error and §6.2 says it MUST close the connection. Since no alert is named, any alert, or none, is accepted.\n\nThe full RFC may have a general rule requiring `illegal_parameter` for messages that are syntactically valid but semantically wrong. That rule is not in the excerpt. If you want it applied, the third row should be merged with the first two.\n\n```lean\n/-- The situations in which the RFC names `illegal_parameter` for the client's abort. -/\ndef requiresIllegalParameter (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || (x.retryHadKeyShare && !x.groupMatches)\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if requiresIllegalParameter x then\n    -- \"abort with an illegal_parameter alert\": that alert, if any alert is sent\n    x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  else if !x.groupMatches then\n    -- no key_share in the retry and no client share for this group:\n    -- the handshake cannot proceed, but no particular alert is named\n    x.reaction != .continues\n  else\n    true\n```",
+ "input_tokens": 8756,
+ "output_tokens": 2706,
+ "cost_usd": 0.062079999999999996,
+ "seconds": 20.94
+}

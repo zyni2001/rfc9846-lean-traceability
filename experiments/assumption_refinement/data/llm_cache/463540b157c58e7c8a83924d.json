@@ -1,0 +1,15 @@
+{
+ "key": "463540b157c58e7c8a83924d",
+ "purpose": "stage_c:SecondClientHello:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20132,
+ "text": "The second ClientHello must repeat the first except for the changes the RFC lists. Its mandatory rules, applied to the fields in the domain:\n\n- **random, legacy_session_id, cipher_suites:** Section 4.2.2 requires the same ClientHello \"without modification,\" and none of the listed exceptions covers these fields. They must be unchanged.\n- **key_share:** If the HelloRetryRequest had a key_share, the client MUST replace the list with one KeyShareEntry for the selected group. An unchanged list or any other change violates that. If the HelloRetryRequest had no key_share, the client may not modify key_share, so it must stay unchanged. Sending an empty list is not permitted here, because the replacement rule requires a single entry.\n- **cookie:** If the HelloRetryRequest had a cookie, the client MUST copy its contents, so the value must be `copied`. If it had none, no cookie may be added or altered, so the value must be `absent`.\n- **paddingChanged:** Adding, removing, or resizing padding is optional, so any value conforms.\n- **Other items:** The early_data, pre_shared_key, and future-extension exceptions do not apply, since no other extension is involved. The domain has no abort state, so abort behavior does not affect `S`.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  let randomOk : Bool := x.sameRandom\n  let sessionOk : Bool := x.sameSessionId\n  let suitesOk : Bool := x.sameSuites\n  let keyShareOk : Bool :=\n    if x.retryHasKeyShare then\n      x.keyShare == .singleForSelected\n    else\n      x.keyShare == .unchanged\n  let cookieOk : Bool :=\n    if x.retryHasCookie then\n      x.cookie == .copied\n    else\n      x.cookie == .absent\n  randomOk && sessionOk && suitesOk && keyShareOk && cookieOk\n```",
+ "input_tokens": 7983,
+ "output_tokens": 3703,
+ "cost_usd": 0.0034479000000000003,
+ "seconds": 19.06
+}

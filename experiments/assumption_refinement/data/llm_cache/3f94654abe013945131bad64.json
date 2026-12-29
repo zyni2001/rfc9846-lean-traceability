@@ -1,0 +1,15 @@
+{
+ "key": "3f94654abe013945131bad64",
+ "purpose": "stage_c:SignatureCheck:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24594,
+ "text": "Lean 4 formalization of RFC 9846's client requirements for a server CertificateVerify, with the permitted reactions enumerated per situation first.\n\n**Situations and permitted reactions**\n\n1. **Verification succeeds.** The RFC requires the receiver to verify the signature, but it describes no error condition here, so no alert or abort is called for. The permitted reaction is `accepts`.\n\n2. **Verification fails.** This covers any of the following:\n   - The signature does not verify under the key and scheme.\n   - The scheme is not compatible with the end-entity key. The RFC requires the algorithm to be compatible with the key.\n   - The scheme is `pkcs1Sha2` or `sha1Legacy`. Section 4.3.3 says the RSASSA-PKCS1-v1_5 and Legacy (SHA-1) code points \"are not defined for use in signed TLS handshake messages\", and Section 4.5.2 says SHA-1 \"MUST NOT be used in any signatures of CertificateVerify messages\". A signature under these schemes therefore cannot be a valid handshake signature, so it counts as a failed verification even if the bytes check out.\n\n   Section 4.5.2 requires the receiver to \"terminate the handshake with a `decrypt_error` alert\". Section 6.2 defines that phrase: the implementation \"MUST send alert X if it sends any alert\". Sending no alert is therefore permitted, and sending `decrypt_error` is permitted. Sending any other alert, such as `illegal_parameter`, is not. `accepts` is forbidden.\n\n3. **The `offered` field** does not change the verdict. Section 4.3.3 requires the server to use an offered scheme unless no valid chain can be produced otherwise. The client cannot tell these cases apart, so the RFC places no mandatory rejection on it. A non-offered scheme that verifies is accepted; one that fails falls under situation 2.\n\n```lean\n/-- Verification succeeds only for a scheme defined for handshake signatures\n    (not RSASSA-PKCS1-v1_5 or SHA-1), compatible with the end-entity key, and\n    verifying over the specified content. -/\ndef verificationSucceeds (x : SignatureCheck) : Bool :=\n  x.scheme == .modern && x.fitsKey && x.verifies\n\n/-- Reactions permitted after a failed verification: `decrypt_error`, or no alert\n    at all (Section 6.2: \"MUST send alert X if it sends any alert\"). -/\ndef failureReactionOk (r : SignatureCheck.Reaction) : Bool :=\n  r == .abortDecryptError || r == .abortNoAlert\n\ndef S (x : SignatureCheck) : Bool :=\n  if verificationSucceeds x then\n    x.reaction == .accepts\n  else\n    failureReactionOk x.reaction\n```",
+ "input_tokens": 9608,
+ "output_tokens": 7100,
+ "cost_usd": 0.0037709000000000006,
+ "seconds": 34.53
+}

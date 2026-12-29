@@ -1,0 +1,15 @@
+{
+ "key": "f7c20a72740cacc7e47e5ea8",
+ "purpose": "stage_c:HelloAfterRetry:policy-split:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5185,
+ "text": "The domain's RFC text quotes TLS 1.3 (RFC 8446) rather than RFC 9846, so I formalized the supplied text. Two RFC rules govern this situation:\n\n- **Cipher suite:** the ServerHello's cipher suite must equal the HelloRetryRequest's. Otherwise the client MUST abort with an `illegal_parameter` alert.\n- **Group:** the selected group must match. If the HelloRetryRequest carried a `key_share`, it must equal that group. If it did not, the group must be one the client sent a share for. Either failure requires an `illegal_parameter` abort, so `groupMatches` covers both branches.\n\nOn a mismatch, the only conforming reaction is `abortIllegalParameter`. The RFC names that specific alert, so `abortOtherAlert` and `abortNoAlert` violate it, and so does `continues`. When both checks pass, the RFC imposes no mandatory reaction, so every reaction conforms. The `retryHadKeyShare` field only determines which condition `groupMatches` encodes, so the check does not read it directly.\n\n```lean\n-- Helper: the two mandatory checks on the ServerHello after a HelloRetryRequest.\n-- Both failures (cipher suite changed, or selected group not matching the\n-- HelloRetryRequest's key_share group / the client's offered shares) require\n-- an abort with an illegal_parameter alert.\ndef mandatoryChecksPass (x : HelloAfterRetry) : Bool :=\n  x.suiteMatches && x.groupMatches\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if mandatoryChecksPass x then\n    true\n  else\n    x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 2859,
+ "output_tokens": 6564,
+ "cost_usd": 0.0034350300000000004,
+ "seconds": 32.07
+}

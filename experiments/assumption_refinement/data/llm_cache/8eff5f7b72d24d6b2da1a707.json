@@ -1,0 +1,15 @@
+{
+ "key": "8eff5f7b72d24d6b2da1a707",
+ "purpose": "stage_c:KeyUpdateSend:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6982,
+ "text": "The RFC's mandatory rules on what the client sends at a given point give two constraints. Everything else is permitted.\n\n**Permitted behavior by situation**\n\n- **Own request pending** (`ownRequestPending = true`): the client MUST NOT send `update_requested`, since it must not send another requested KeyUpdate until the peer sends its own KeyUpdate. It may send nothing or `update_not_requested`.\n- **Owes a response** (`owesResponse = true`) and **application data follows directly** (`thenApplicationData = true`): the client MUST first send a KeyUpdate with `update_not_requested`. Sending nothing, or sending `update_requested`, violates the rule.\n- **Owes a response** and no application data follows directly: the obligation is only to respond before the next Application Data record, so sending nothing now conforms. Sending `update_not_requested` conforms, and sending `update_requested` conforms unless an own request is pending.\n- **Neither constraint applies**: any of the three sends conforms, including an unsolicited `update_requested` when no request is pending, and a KeyUpdate directly followed by application data.\n- **Aborting**: an endpoint that terminates the connection sends no Application Data, so the response obligation cannot be violated by abort. The domain has no alert-sending case, so an abort maps to `.nothing` and is not a KeyUpdate violation.\n- **Out of scope**: the 2^48−1 epoch limit and the early-data limits are not modeled by this domain. The \"encrypt with old keys\" and \"use new keys after sending\" rules concern record protection, not the send decision, so they add no constraint here.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- RFC 4.7.3: until the peer's KeyUpdate arrives, do not send another update_requested.\n  let noSecondRequest :=\n    !(x.ownRequestPending && x.sends == KeyUpdateSend.Sends.keyUpdateRequested)\n  -- RFC 4.7.3: a received update_requested must be answered by update_not_requested\n  -- before the next Application Data record.\n  let owedResponseOk :=\n    !(x.owesResponse && x.thenApplicationData &&\n      x.sends != KeyUpdateSend.Sends.keyUpdateNotRequested)\n  noSecondRequest && owedResponseOk\n```",
+ "input_tokens": 3418,
+ "output_tokens": 5560,
+ "cost_usd": 0.00293938,
+ "seconds": 29.21
+}

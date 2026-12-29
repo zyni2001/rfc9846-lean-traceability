@@ -1,0 +1,15 @@
+{
+ "key": "d0cb190fe10ea271eb015fe4",
+ "purpose": "stage_c:SignatureCheck:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24479,
+ "text": "The client-side rules that apply are these:\n\n- **Verification (§4.4.3):** the receiver MUST verify the signature. A signature that does not verify, or that is not valid for a CertificateVerify, must make the receiver terminate the handshake with `decrypt_error`.\n- **Algorithm class (§4.3.3):** RSASSA-PKCS1-v1_5 and legacy SHA-1 schemes are \"not defined for use in signed TLS handshake messages\" and \"are not valid for CertificateVerify signatures.\" So only `modern` schemes count as valid here.\n- **Key compatibility (§4.3.3):** a scheme that does not fit the end-entity key cannot produce a valid signature, so `fitsKey = false` is a failed verification.\n- **Abort wording (§6.2):** \"terminate the connection with an X alert\" means the implementation MUST send X *if it sends any alert*. Sending no alert is therefore conforming, so `abortNoAlert` is allowed alongside `abortDecryptError`.\n- **`offered`:** the \"MUST be one offered\" rule binds the server, not the client. The RFC gives the client no rule to reject an unoffered scheme, so `offered` does not affect `S`.\n- **Valid signature:** when the signature is valid, the RFC defines no error for it, so the only conforming reaction is to continue with `accepts`.\n\n```lean\n/-- A CertificateVerify is valid for this client exactly when its scheme is a\n    TLS 1.3 handshake scheme, it fits the end-entity key, and it verifies. -/\ndef validCertificateVerify (x : SignatureCheck) : Bool :=\n  x.scheme == .modern && x.fitsKey && x.verifies\n\n/-- RFC 9846 client requirements for a received, syntactically valid CertificateVerify.\n    A valid signature must be accepted. An invalid one must end the handshake with\n    decrypt_error, or with no alert at all (§6.2 allows sending no alert). -/\ndef S (x : SignatureCheck) : Bool :=\n  if validCertificateVerify x then\n    x.reaction == .accepts\n  else\n    x.reaction == .abortDecryptError || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 9571,
+ "output_tokens": 6145,
+ "cost_usd": 0.0032917000000000003,
+ "seconds": 29.65
+}

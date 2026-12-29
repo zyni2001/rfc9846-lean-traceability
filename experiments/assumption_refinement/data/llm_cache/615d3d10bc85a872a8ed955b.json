@@ -1,0 +1,15 @@
+{
+ "key": "615d3d10bc85a872a8ed955b",
+ "purpose": "stage_c:SecondClientHello:exceptions:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20108,
+ "text": "## Rules and their exceptions\n\n- **R1, unchanged core (4.2.2):** The client MUST send the same ClientHello without modification, except for the listed changes. None of the listed changes touches `legacy_session_id`, `random`, or `cipher_suites`, so all three must be unchanged.\n- **R2, key_share (4.2.2, 4.3.8):** If the HelloRetryRequest (HRR) contained `key_share`, the client MUST replace the shares with exactly one entry for the selected group. Otherwise, `key_share` MUST be unchanged. \"Unchanged\" is a violation when the HRR carried `key_share`, because the client MUST replace it.\n- **R3, cookie (4.2.2, 4.3.2):** If the HRR contained `cookie`, the client MUST copy its contents into the new ClientHello. If it did not, the cookie must be absent, since the first ClientHello carried none and clients MUST NOT use cookies initially. \"Copied\" with no HRR cookie has nothing to copy, so I treat it as a violation.\n- **R4, optional changes (4.2.2):** `early_data` removal and PSK updates are not in the domain (the first ClientHello had neither). Padding may be added, removed, or resized, so `paddingChanged` is unconstrained. No extension from the future applies.\n- **R5, no-change HRR (4.2.4):** A client MUST abort with `illegal_parameter` if the HRR would not result in any change to the ClientHello. Padding changes are the client's own choice and do not count as HRR-caused. So if the HRR carried neither `key_share` nor `cookie`, sending a second ClientHello violates the RFC. Aborting means sending the fatal alert, not a new ClientHello.\n\nInterpreting R2 and R3 together: when the HRR carries `key_share` or `cookie`, the required behavior is fixed in each case, so R5 never applies to those cases.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  -- R1: random, legacy_session_id, cipher_suites must be unchanged\n  let coreUnchanged := x.sameRandom && x.sameSessionId && x.sameSuites\n  -- R2: key_share replaced by a single selected-group entry iff HRR had key_share; otherwise unchanged\n  let keyShareOk :=\n    if x.retryHasKeyShare then x.keyShare == .singleForSelected\n    else x.keyShare == .unchanged\n  -- R3: cookie copied iff HRR had cookie; otherwise absent\n  let cookieOk :=\n    if x.retryHasCookie then x.cookie == .copied\n    else x.cookie == .absent\n  -- R4: paddingChanged is optional (MAY), so it is unconstrained\n  -- R5: HRR must cause a change; otherwise the client MUST abort instead of sending\n  let hrrCausesChange := x.retryHasKeyShare || x.retryHasCookie\n  coreUnchanged && keyShareOk && cookieOk && hrrCausesChange\n```",
+ "input_tokens": 7979,
+ "output_tokens": 6396,
+ "cost_usd": 0.00340299,
+ "seconds": 31.67
+}

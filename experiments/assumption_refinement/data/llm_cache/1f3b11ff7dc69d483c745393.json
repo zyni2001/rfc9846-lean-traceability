@@ -1,0 +1,15 @@
+{
+ "key": "1f3b11ff7dc69d483c745393",
+ "purpose": "stage_c:KeyShareOffer:weaken-strengthen:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 12017,
+ "text": "`S` below encodes these requirements on the client's initial ClientHello:\n\n| Rule | Source | Encoding |\n|---|---|---|\n| `named_group_list<2..2^16-1>` needs at least one group | §4.3.7 syntax | `supported` is non-empty |\n| No duplicate entries in `named_group_list` (the recipient's \"MAY abort\" does not relax the sender's MUST NOT) | §4.3.7 | `noDup x.supported` |\n| Every share's group is listed in `supported_groups`, in the same order; gaps and omitted preferred groups are allowed | §4.3.8 | `subseq x.shares x.supported` |\n| At most one share per group | §4.3.8 | follows from the two rows above |\n| An empty `client_shares` is permitted | §4.3.8, §9.2 | no non-emptiness condition on `shares` |\n| The lists must fit in the ClientHello's length-prefixed vectors | syntax bounds | `fits` |\n\n**Size bound.** This uses the RFC's `extensions<8..2^16-1>` vector from the ClientHello definition, which is not in your excerpt. The smallest possible encoding is:\n\n- `supported_versions`: 7 bytes\n- `signature_algorithms`: 8 bytes, which is smaller than the PSK alternative\n- `supported_groups`: 6 + 2·|supported| bytes\n- `key_share`: 6 + 5·|shares| bytes, since each `key_exchange` is at least 1 byte\n\nSo the condition is `27 + 2·|supported| + 5·|shares| ≤ 65535`. This also implies the separate bounds on each list.\n\n**Group numbers.** You describe groups as abstract numbers, so I treat them only as identities and do not limit them to 16 bits.\n\nI have not compiled this code.\n\n```lean\n/-- `subseq a b`: `a` is a (not necessarily contiguous) subsequence of `b`. -/\ndef subseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs =>\n    if a == b then subseq as bs else subseq (a :: as) bs\n\n/-- No element occurs twice. -/\ndef noDup : List Nat → Bool\n  | [] => true\n  | a :: as => !(as.contains a) && noDup as\n\n/-- The smallest ClientHello carrying these lists fits the `extensions` vector. -/\ndef fits (x : KeyShareOffer) : Bool :=\n  decide (27 + 2 * x.supported.length + 5 * x.shares.length ≤ 65535)\n\ndef S (x : KeyShareOffer) : Bool :=\n  !x.supported.isEmpty\n    && noDup x.supported\n    && subseq x.shares x.supported\n    && fits x\n```",
+ "input_tokens": 5294,
+ "output_tokens": 2716,
+ "cost_usd": 0.048332,
+ "seconds": 24.16
+}

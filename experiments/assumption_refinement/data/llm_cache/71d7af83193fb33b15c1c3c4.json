@@ -1,0 +1,15 @@
+{
+ "key": "71d7af83193fb33b15c1c3c4",
+ "purpose": "stage_c:ProtectedRecord:policy-split:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5206,
+ "text": "The RFC requires two things of a client on a successfully deprotected record, both in Section 5.4:\n\n1. **Zero-length Handshake or Alert content.** The RFC says these records \"MUST terminate the connection with an `unexpected_message` alert.\" Zero-length Application Data is permitted, and the RFC places no 5.4 requirement on other content types. Under the RFC's meaning of \"terminate with X,\" the client must send exactly that alert, so `abortOtherAlert` and `abortNoAlert` violate the rule.\n2. **Size bound.** \"The full encoded TLSInnerPlaintext MUST NOT exceed 2^14 + 1 octets.\" The encoded plaintext is content, then one content-type octet, then padding, so its length is `contentLength + 1 + paddingLength`. Section 5.2 names `record_overflow` as the alert for oversized records, so an oversized plaintext requires `abortRecordOverflow`. The ciphertext limit is already excluded by the domain, and the reduced-limit case is excluded by the domain's \"no limit reduced\" condition.\n\nNot encoded:\n- The all-zero-padding rule is a sender obligation, and the scanning procedure always yields a type for a parsed record.\n- The \"no non-zero octet found\" case (the `unexpected_message` rule for scanning) has no representation in this domain: a record with no content-type octet has no `type` value. I did not map it onto `.undefined`, because `.undefined` can also be a nonzero unrecognized type, and Section 5.4 does not govern how those are handled.\n- Choices about which alert to send beyond what the RFC names, and all padding policy, are left open.\n\n```lean\n/-- TLSInnerPlaintext length: content, then the content-type octet, then padding. -/\ndef innerLength (x : ProtectedRecord) : Nat :=\n  x.contentLength + 1 + x.paddingLength\n\n/-- Section 5.4: zero-length Handshake or Alert content must terminate with unexpected_message. -/\ndef requiresUnexpectedMessage (x : ProtectedRecord) : Bool :=\n  (x.type == .handshake || x.type == .alert) && x.contentLength == 0\n\n/-- Section 5.4: the full TLSInnerPlaintext MUST NOT exceed 2^14 + 1 octets; an oversized record is record_overflow (Section 5.2). -/\ndef exceedsInnerLimit (x : ProtectedRecord) : Bool :=\n  decide (innerLength x > 2 ^ 14 + 1)\n\ndef S (x : ProtectedRecord) : Bool :=\n  (!requiresUnexpectedMessage x || x.reaction == .abortUnexpectedMessage) &&\n  (!exceedsInnerLimit x || x.reaction == .abortRecordOverflow)\n```",
+ "input_tokens": 2783,
+ "output_tokens": 12833,
+ "cost_usd": 0.0065682,
+ "seconds": 61.18
+}

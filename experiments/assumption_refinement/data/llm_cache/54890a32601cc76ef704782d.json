@@ -1,0 +1,15 @@
+{
+ "key": "54890a32601cc76ef704782d",
+ "purpose": "stage_c:ProtectedRecord:weaken-strengthen:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5218,
+ "text": "I modeled the two mandatory rules in §5.4 that the given fields can express. Both are receiver obligations, and each names the alert the client must send.\n\n1. **Zero-length Handshake or Alert content.** The client MUST terminate with `unexpected_message`, so the only conforming reaction is `abortUnexpectedMessage`. Zero-length Application Data is permitted, so it is not constrained.\n2. **Size limit.** The full TLSInnerPlaintext (`contentLength + 1 + paddingLength`) MUST NOT exceed 2^14 + 1 = 16385 octets. No extension reduced the limit, so the bound is fixed. Exceeding it is a record-layer error that the RFC answers with `record_overflow`, so the required reaction is `abortRecordOverflow`.\n\nMethod: my first draft accepted any abort for both cases, which let `abortOtherAlert` and `abortNoAlert` pass when the RFC names a specific alert. I tightened it so each rule requires its named alert. I also checked the converse: the draft did not reject the permitted empty Application Data record, nor normal records with any reaction the RFC does not constrain, so I left those as conforming.\n\nTwo limits of the domain:\n- Padding must be all zeros, and the scan for the content type can fail when the cleartext is all zeros. Neither can be seen from `ProtectedRecord`, so I did not encode them.\n- If a record is both oversized and has zero-length Handshake/Alert content, no single alert satisfies both rules. I treat the record-layer size check as taking precedence, since it is checked first. This ordering is my assumption.\n\n```lean\n/-- 2^14 + 1: the maximum length of TLSInnerPlaintext (RFC 9846 §5.4). -/\ndef innerPlaintextLimit : Nat := 16385\n\n/-- Length of TLSInnerPlaintext = content + one content-type octet + padding. -/\ndef innerPlaintextLength (x : ProtectedRecord) : Nat :=\n  x.«contentLength» + 1 + x.«paddingLength»\n\n/-- Zero-length Handshake or Alert content (forbidden by §5.4). -/\ndef isEmptyControlContent (x : ProtectedRecord) : Bool :=\n  (x.«type» == ProtectedRecord.Type_.handshake || x.«type» == ProtectedRecord.Type_.alert)\n    && x.«contentLength» == 0\n\ndef S (x : ProtectedRecord) : Bool :=\n  if innerPlaintextLength x > innerPlaintextLimit then\n    x.«reaction» == ProtectedRecord.Reaction.abortRecordOverflow\n  else if isEmptyControlContent x then\n    x.«reaction» == ProtectedRecord.Reaction.abortUnexpectedMessage\n  else\n    true\n```",
+ "input_tokens": 2799,
+ "output_tokens": 9197,
+ "cost_usd": 0.004751689999999999,
+ "seconds": 45.89
+}

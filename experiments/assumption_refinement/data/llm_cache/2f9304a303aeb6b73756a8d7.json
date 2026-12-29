@@ -1,0 +1,15 @@
+{
+ "key": "2f9304a303aeb6b73756a8d7",
+ "purpose": "coverage:SignatureOffer",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You map protocol requirements to finite behavioral models. You are strict.",
+ "prompt_chars": 14860,
+ "text": "```json\n{\"covered\": [\"R-4.3.3-12\", \"R-4.3.3-32\", \"R-4.3.3-38\", \"R-4.3.3-39\"]}\n```",
+ "input_tokens": 7378,
+ "output_tokens": 735,
+ "cost_usd": 0.036858,
+ "seconds": 8.73
+}

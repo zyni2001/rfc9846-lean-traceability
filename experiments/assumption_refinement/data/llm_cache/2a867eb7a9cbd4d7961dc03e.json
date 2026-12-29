@@ -1,0 +1,15 @@
+{
+ "key": "2a867eb7a9cbd4d7961dc03e",
+ "purpose": "stage_c:HelloExtensions:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23131,
+ "text": "The mandatory ClientHello rules in RFC 9846 that bind a client are:\n\n1. **supported_versions** is REQUIRED in every ClientHello (Section 9.2), so `supportedVersions` must be true.\n2. A ClientHello without pre_shared_key MUST contain **signature_algorithms** and **supported_groups** (Section 9.2).\n3. **supported_groups** and **key_share** must appear together: each requires the other (Section 9.2). An empty key_share list is permitted, so only presence matters.\n4. A client that offers **pre_shared_key** MUST also send **psk_key_exchange_modes** (Section 4.3.9). The converse is not required, since the RFC does not forbid psk_key_exchange_modes without a PSK offer.\n5. pre_shared_key MUST be the **last** extension (Section 4.3), so `pskNotLast` must be false.\n6. No two extensions in a block may share a type (Section 4.3), so `duplicateType` must be false.\n\nThe server-side abort rules (missing_extension, illegal_parameter, decode_error) govern the server or receivers, not a client's ClientHello, so they add no client constraints. Behavior the RFC leaves open, such as extension ordering apart from pre_shared_key and an empty key_share list, is treated as conforming. SHOULD-level items such as storing the SNI are not encoded.\n\n```lean\ndef imp (a b : Bool) : Bool := !a || b\n\ndef S (x : HelloExtensions) : Bool :=\n  x.supportedVersions\n  && imp x.preSharedKey x.pskModes\n  && imp (!x.preSharedKey) (x.signatureAlgorithms && x.supportedGroups)\n  && (x.supportedGroups == x.keyShare)\n  && !x.pskNotLast\n  && !x.duplicateType\n```",
+ "input_tokens": 8886,
+ "output_tokens": 6016,
+ "cost_usd": 0.00322035,
+ "seconds": 28.53
+}

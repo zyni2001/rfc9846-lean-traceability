@@ -1,0 +1,15 @@
+{
+ "key": "0025cb6a6c1b2095707b151b",
+ "purpose": "stage_c:RetryRequest:assume-guarantee:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 25283,
+ "text": "**Assumptions and guarantees**\n\nThe client is one that offered only TLS 1.3. Each assumption is a triggering situation, and each guarantee is the mandatory behavior it owes. Where the excerpt says \"abort the handshake with an X alert,\" the RFC's own definition (Section 6.2) says the client MUST send X only if it sends any alert. So sending no alert also conforms, and the encoding uses `abortsWith r X := r == .abortNoAlert || r == X`.\n\n1. **supported_versions absent.** The client cannot determine the version, so it MUST NOT send a second ClientHello.\n2. **Selected version is neither absent nor 0x0304 (`other`).** This is an assumption beyond the excerpt. A TLS 1.3 retry is defined only when 0x0304 is selected, so the client MUST NOT send a second ClientHello.\n3. **Second HelloRetryRequest (`secondRetry`).** The client MUST abort with `unexpected_message`.\n4. **No change to the ClientHello (no key_share and no cookie).** The client MUST abort with `illegal_parameter`.\n5. **key_share selected_group was already shared or not in supported_groups.** The client MUST abort with `illegal_parameter`.\n6. **legacy_session_id_echo mismatch.** The client MUST abort with `illegal_parameter`.\n7. **Cipher suite not offered.** The client MUST abort with `illegal_parameter`.\n8. **Otherwise valid retry** (TLS 1.3 selected, first HRR, echo and suite match, and either a new share or a cookie is present). The client MUST send a second updated ClientHello.\n\nPairs 3–7 are conjoined, so a situation that triggers two abort rules is satisfied only by `abortNoAlert`, or by an alert both rules name.\n\n```lean\ndef abortsWith (r a : RetryRequest.Reaction) : Bool :=\n  r == .abortNoAlert || r == a\n\ndef validRetry (x : RetryRequest) : Bool :=\n  x.«version» == .tls13 && !x.secondRetry && x.echoMatches && x.suiteOffered &&\n    (x.keyShare == .offeredWithoutShare || (x.keyShare == .absent && x.hasCookie))\n\ndef S (x : RetryRequest) : Bool :=\n  (!(x.«version» == .absent) || !(x.reaction == .sendsSecondHello)) &&\n  (!(x.«version» == .other) || !(x.reaction == .sendsSecondHello)) &&\n  (!x.secondRetry || abortsWith x.reaction .abortUnexpectedMessage) &&\n  (!(x.keyShare == .absent && !x.hasCookie) || abortsWith x.reaction .abortIllegalParameter) &&\n  (!(x.keyShare == .alreadyShared || x.keyShare == .notOffered) || abortsWith x.reaction .abortIllegalParameter) &&\n  (x.echoMatches || abortsWith x.reaction .abortIllegalParameter) &&\n  (x.suiteOffered || abortsWith x.reaction .abortIllegalParameter) &&\n  (!(validRetry x) || x.reaction == .sendsSecondHello)\n```",
+ "input_tokens": 9745,
+ "output_tokens": 13269,
+ "cost_usd": 0.0068563899999999995,
+ "seconds": 60.99
+}

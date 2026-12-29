@@ -1,0 +1,15 @@
+{
+ "key": "445f8e7133ec39f2a9d85f12",
+ "purpose": "stage_c:CompatibilityMode:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 9657,
+ "text": "The mandatory clauses in the supplied text concern `legacy_session_id`. The RFC says that in compatibility mode the field MUST be non-empty, and a client that is not offering a pre-TLS 1.3 session MUST generate a new 32-byte value. Outside compatibility mode it MUST be zero-length. The \"SHOULD\" for sending a cached session ID is not mandatory, so sending a fresh value when a cached one exists conforms.\n\nThe `sendsCcs` field is left unconstrained. The supplied Section 4.2.2 text does not mention change_cipher_spec, and the compatibility-mode description that does (Appendix D.4) is not in the supplied text. Under the instruction that unaddressed behavior conforms, `S` does not depend on it.\n\n```lean\ndef S (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    -- Compatibility mode: legacy_session_id MUST be non-empty.\n    if x.sessionId == .empty then false\n    -- A client offering a cached pre-TLS 1.3 session may send any non-empty value.\n    else if x.hasCachedOldSession then true\n    -- Otherwise the client MUST generate a new 32-byte value.\n    else x.sessionId == .fresh32\n  else\n    -- Outside compatibility mode, legacy_session_id MUST be zero-length.\n    x.sessionId == .empty\n```",
+ "input_tokens": 4344,
+ "output_tokens": 5616,
+ "cost_usd": 0.00297683,
+ "seconds": 27.14
+}

@@ -1,0 +1,15 @@
+{
+ "key": "d1e1040dc5c489a1b1d1f6f2",
+ "purpose": "stage_c:ClientCertificate:weaken-strengthen:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16269,
+ "text": "The definition combines four rules:\n\n1. **Certificate presence (§4.5.1).** The client sends a Certificate message if and only if the server sent a CertificateRequest.\n2. **No suitable certificate (§4.5.1).** If a certificate was requested and no suitable one is available, the message must have an empty `certificate_list`.\n3. **CertificateVerify (§4.5.2).** It is required when the list is non-empty. It is also rejected otherwise:\n   - With no Certificate message, it cannot appear \"immediately after the Certificate message\".\n   - With an empty list, there is no end-entity key for the signature algorithm to be compatible with, and no corresponding private key to sign with.\n4. **Finished (§4.5.1).** It must always be sent. The domain only covers handshakes that run to completion, so aborting does not excuse omitting it.\n\nOne permitted case is deliberately accepted: a client that has a suitable certificate may still send an empty list. §4.5.1.2 lets the client \"continue the handshake anonymously\", and no rule requires it to use an available certificate. That sentence appears in the context of fallback chains, so this reading also relies on the absence of any contrary MUST.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- Certificate message sent iff the server requested it\n  ((x.certificate != .omitted) == x.requested) &&\n  -- requested but nothing suitable: certificate_list must be empty\n  (!(x.requested && !x.suitable) || x.certificate == .emptyList) &&\n  -- CertificateVerify exactly when a non-empty Certificate is sent\n  (x.sendsCertificateVerify == (x.certificate == .nonEmptyList)) &&\n  -- Finished is always sent\n  x.sendsFinished\n```",
+ "input_tokens": 6318,
+ "output_tokens": 1751,
+ "cost_usd": 0.042778,
+ "seconds": 15.28
+}

@@ -1,0 +1,15 @@
+{
+ "key": "1240cd77b1080137d74dfdfb",
+ "purpose": "stage_c:ServerHelloChecks:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8453,
+ "text": "The predicate combines five mandatory checks as implications. Each check fires only when its condition holds, and then the client's reaction must be the alert the RFC names.\n\n- **legacy_version (§4.2.3):** For a TLS 1.3 ServerHello (`supported_versions` selects 0x0304), a legacy_version other than 0x0303 requires `protocol_version`. The rule does not apply when the extension is absent or selects another version, because the excerpt gives no client rule for those cases.\n- **legacy_session_id_echo (§4.2.3):** A mismatch requires `illegal_parameter`.\n- **cipher_suite (§4.2.3):** An unoffered suite requires `illegal_parameter`.\n- **legacy_compression_method (§4.2.3):** For a TLS 1.3 ServerHello, a nonzero value requires `illegal_parameter`.\n- **server_share group (§4.2.8, outside the excerpt):** A group the client did not send requires `illegal_parameter`.\n\nReactions are compared exactly. An abort with no alert or with a different alert does not satisfy a rule that names an alert. Continuing is a violation whenever any rule fires. When no rule fires, any reaction conforms.\n\n```lean\n/-- Logical implication on Bool. -/\ndef boolImp (a b : Bool) : Bool := !a || b\n\ndef S (x : ServerHelloChecks) : Bool :=\n  -- §4.2.3 legacy_version: a TLS 1.3 ServerHello MUST carry 0x0303; otherwise abort with protocol_version\n  boolImp (x.version == .tls13 && x.legacyVersion != .v0303)\n          (x.reaction == .abortProtocolVersion) &&\n  -- §4.2.3 legacy_session_id_echo mismatch: abort with illegal_parameter\n  boolImp (!x.echoMatches) (x.reaction == .abortIllegalParameter) &&\n  -- §4.2.3 cipher_suite not offered: abort with illegal_parameter\n  boolImp (!x.suiteOffered) (x.reaction == .abortIllegalParameter) &&\n  -- §4.2.3 legacy_compression_method nonzero in a TLS 1.3 ServerHello: abort with illegal_parameter\n  boolImp (x.version == .tls13 && !x.compressionZero) (x.reaction == .abortIllegalParameter) &&\n  -- §4.2.8 server_share group not sent by the client: abort with illegal_parameter\n  boolImp (!x.groupShared) (x.reaction == .abortIllegalParameter)\n```",
+ "input_tokens": 4123,
+ "output_tokens": 10724,
+ "cost_usd": 0.005528239999999999,
+ "seconds": 47.84
+}

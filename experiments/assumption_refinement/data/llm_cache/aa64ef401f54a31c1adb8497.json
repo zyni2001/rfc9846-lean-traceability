@@ -1,0 +1,15 @@
+{
+ "key": "aa64ef401f54a31c1adb8497",
+ "purpose": "stage_c:ClientCertificate:policy-split:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16257,
+ "text": "The encoding separates the RFC's mandatory rules from the choices it leaves to the client.\n\n**Required by the RFC**\n- **Certificate presence (§4.5.1):** the client sends a Certificate message if and only if the server sent a CertificateRequest.\n- **No suitable certificate (§4.5.1):** if a certificate was requested and none is suitable, the `certificate_list` must be empty.\n- **CertificateVerify with a non-empty list (§4.5.2):** the client must send it.\n- **CertificateVerify otherwise (§4.5.2):** the client must not send it. This is an inference, because the excerpt has no literal \"MUST NOT\" here:\n  - With no Certificate message, a CertificateVerify cannot appear \"immediately after the Certificate message\".\n  - With an empty list, there is no end-entity key for the signature algorithm to be compatible with, as the RFC requires.\n- **Finished (§4.5.1):** it is always sent, including when the Certificate message is empty.\n\n**Left open**\n- A client with a suitable certificate may send it, or may send an empty list and continue anonymously. The RFC does not force it to authenticate.\n- What makes a certificate \"suitable\", including whether to use a fallback chain, is taken as given by `x.suitable`.\n\n```lean\n/-- §4.5.1: a Certificate message is sent if and only if it was requested;\n    with no suitable certificate, the requested message has an empty list.\n    With a suitable one, declining (empty list) remains permitted. -/\ndef certificateOk (x : ClientCertificate) : Bool :=\n  if x.requested then\n    if x.suitable then\n      x.certificate != .omitted\n    else\n      x.certificate == .emptyList\n  else\n    x.certificate == .omitted\n\n/-- §4.5.2: CertificateVerify is sent exactly when the client authenticates\n    with a certificate, i.e. its Certificate message is non-empty. -/\ndef certificateVerifyOk (x : ClientCertificate) : Bool :=\n  x.sendsCertificateVerify == (x.certificate == .nonEmptyList)\n\n/-- §4.5.1: Finished is sent regardless of the Certificate message's contents. -/\ndef finishedOk (x : ClientCertificate) : Bool :=\n  x.sendsFinished\n\ndef S (x : ClientCertificate) : Bool :=\n  certificateOk x && certificateVerifyOk x && finishedOk x\n```",
+ "input_tokens": 6308,
+ "output_tokens": 1941,
+ "cost_usd": 0.044638,
+ "seconds": 14.76
+}

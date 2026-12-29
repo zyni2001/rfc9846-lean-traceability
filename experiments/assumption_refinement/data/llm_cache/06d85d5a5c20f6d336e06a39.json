@@ -1,0 +1,15 @@
+{
+ "key": "06d85d5a5c20f6d336e06a39",
+ "purpose": "stage_c:HelloAfterRetry:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22484,
+ "text": "The mandatory client rules that apply here are:\n\n1. **Cipher suite (ServerHello check):** if `suiteMatches` is false, the client MUST abort with `illegal_parameter`. Section 6.2 says \"abort ... with an X alert\" means the client MUST send X *if it sends any alert*, so aborting without an alert is also conforming.\n2. **Key share group (ServerHello check):** if the HelloRetryRequest contained `key_share` and `groupMatches` is false, the client MUST abort with `illegal_parameter`, under the same alert rule. This assumes asymmetric key establishment, which the `groupMatches` field presupposes, since `psk_ke` forbids a ServerHello key share.\n\nWhen neither condition holds, the RFC imposes no client-directed mandate, so every reaction conforms. When the HelloRetryRequest had no `key_share`, the RFC places the same-group obligation on the server, not on the client, so I leave that case unconstrained.\n\n```lean\ndef mustAbortWithIllegalParameter (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || (x.retryHadKeyShare && !x.groupMatches)\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if mustAbortWithIllegalParameter x then\n    x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter ||\n    x.reaction == HelloAfterRetry.Reaction.abortNoAlert\n  else\n    true\n```",
+ "input_tokens": 8788,
+ "output_tokens": 6165,
+ "cost_usd": 0.0032967200000000004,
+ "seconds": 29.73
+}

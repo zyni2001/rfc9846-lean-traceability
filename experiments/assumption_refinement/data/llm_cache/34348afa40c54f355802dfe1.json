@@ -1,0 +1,15 @@
+{
+ "key": "34348afa40c54f355802dfe1",
+ "purpose": "stage_c:CompatibilityMode:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13421,
+ "text": "The relation has two independent parts: the `legacy_session_id` rules and the dummy `change_cipher_spec` rule.\n\n**Session ID (§4.2.2, `legacy_session_id`):**\n- In compatibility mode the field \"MUST be non-empty.\" So `.empty` violates.\n- A client without a cached pre-TLS 1.3 session \"MUST generate a new 32-byte value.\" So `.fresh32` is required there. `.otherNonEmpty` is a different value and violates this rule.\n- A client with a cached session \"SHOULD\" send it, so sending `.cachedValue` conforms. The rule is a SHOULD, so sending anything else is only a SHOULD departure. Since `.cachedValue` is only available when a cached session exists, it is allowed only when `hasCachedOldSession` is true.\n- Outside compatibility mode, \"Otherwise, it MUST be set as a zero-length list.\" So `.empty` conforms. `.cachedValue` is the SHOULD behavior and conforms when a cache exists. `.fresh32` and `.otherNonEmpty` violate.\n- I read the \"Otherwise\" clause as applying to non-compatibility-mode clients. It also governs a client with a cache that sends a value other than the cached one. Under that reading, sending a fresh or other nonempty value outside compatibility mode is a violation even when a cache exists.\n\n**Dummy `change_cipher_spec` (Appendix E.4 and §5):**\n- E.4 says that in compatibility mode, \"the client sends a dummy change_cipher_spec record\" when it is not offering early data. The domain's `sendsCcs` describes exactly that case. So in compatibility mode `sendsCcs` must be true.\n- Outside compatibility mode, a CCS record is not forbidden. Either side may send one at any time, and it must be ignored by the peer. So `sendsCcs` is unconstrained there.\n\n```lean\n/-- Session ID field is acceptable for the given situation. -/\ndef sessionIdOk (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    -- MUST be non-empty; without a cached session it MUST be a new 32-byte value.\n    match x.sessionId with\n    | .empty => false\n    | .cachedValue => x.hasCachedOldSession\n    | .fresh32 => true\n    | .otherNonEmpty => x.hasCachedOldSession\n  else\n    -- Otherwise MUST be zero-length; the cached value is the SHOULD case.\n    match x.sessionId with\n    | .empty => true\n    | .cachedValue => x.hasCachedOldSession\n    | .fresh32 => false\n    | .otherNonEmpty => false\n\n/-- In compatibility mode the client sends the dummy change_cipher_spec. -/\ndef ccsOk (x : CompatibilityMode) : Bool :=\n  !x.compatMode || x.sendsCcs\n\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdOk x && ccsOk x\n```",
+ "input_tokens": 5555,
+ "output_tokens": 5901,
+ "cost_usd": 0.0031308700000000004,
+ "seconds": 28.59
+}

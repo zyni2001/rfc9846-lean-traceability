@@ -1,0 +1,15 @@
+{
+ "key": "017e08ed2578a9ffdc8327d9",
+ "purpose": "stage_c:ServerHelloChecks:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8568,
+ "text": "The relation is built from these mandatory rules, each applied to the situation the domain describes (TLS 1.3-only client, no PSK, key_share present, no downgrade marker):\n\n- **Version selection.** A ServerHello selecting a version the client did not offer (`other`) requires an `illegal_parameter` abort. A ServerHello with no `supported_versions` (`absent`) is not a TLS 1.3 negotiation, and this client offered nothing older, so it requires a `protocol_version` abort.\n- **legacy_version.** For a TLS 1.3 ServerHello (`tls13`), a value other than 0x0303 requires a `protocol_version` abort.\n- **legacy_session_id_echo, cipher_suite, key_share group.** A mismatched echo, an unoffered cipher suite, or a server group the client did not send a share for each require an `illegal_parameter` abort.\n- **legacy_compression_method.** For a TLS 1.3 ServerHello, a nonzero value requires an `illegal_parameter` abort.\n\nWhen no rule is violated, every reaction is permitted, including continuing and aborting without an alert. When a rule is violated, the client must abort with one of the alerts that the violated rules demand. A required alert is satisfied only by sending that named alert, so `abortNoAlert` and a different alert both violate the rule.\n\nTwo readings are interpretive rather than verbatim: the `absent` and `other` version cases, and the choice of `illegal_parameter` for an unoffered selected version.\n\n```lean\n/-- Some violated rule requires an illegal_parameter abort. -/\ndef demandsIllegalParameter (x : ServerHelloChecks) : Bool :=\n  !x.echoMatches\n  || !x.suiteOffered\n  || !x.groupShared\n  || (x.version == ServerHelloChecks.Version.other)\n  || (x.version == ServerHelloChecks.Version.tls13 && !x.compressionZero)\n\n/-- Some violated rule requires a protocol_version abort. -/\ndef demandsProtocolVersion (x : ServerHelloChecks) : Bool :=\n  (x.version == ServerHelloChecks.Version.absent)\n  || (x.version == ServerHelloChecks.Version.tls13\n      && x.legacyVersion != ServerHelloChecks.LegacyVersion.v0303)\n\n/-- S holds exactly when the client violates no mandatory rule. With no demand, any reaction is permitted. With a demand, the client must abort with one of the demanded alerts. -/\ndef S (x : ServerHelloChecks) : Bool :=\n  (!demandsIllegalParameter x && !demandsProtocolVersion x)\n  || (demandsIllegalParameter x\n      && x.reaction == ServerHelloChecks.Reaction.abortIllegalParameter)\n  || (demandsProtocolVersion x\n      && x.reaction == ServerHelloChecks.Reaction.abortProtocolVersion)\n```",
+ "input_tokens": 4154,
+ "output_tokens": 11758,
+ "cost_usd": 0.006045739999999999,
+ "seconds": 55.86
+}

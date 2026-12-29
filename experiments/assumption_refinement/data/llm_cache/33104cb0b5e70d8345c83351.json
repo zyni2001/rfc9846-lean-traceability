@@ -1,0 +1,15 @@
+{
+ "key": "33104cb0b5e70d8345c83351",
+ "purpose": "stage_c:SignatureCheck:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6529,
+ "text": "The client's mandatory duties in this clause are to verify the CertificateVerify signature and, when verification fails, to terminate with `decrypt_error`. A signature is valid only if it verifies under the end-entity key and the scheme is compatible with that key. SHA-1 schemes are never valid for CertificateVerify, so a SHA-1 signature counts as invalid. For an invalid signature, the only conforming reaction is `abortDecryptError`. Any other reaction, including accepting, a different alert, or closing with no alert, violates the rule. A valid signature imposes no mandatory reaction, so any reaction conforms there.\n\nThe `offered` field is not a client obligation in this clause. The \"MUST be one offered\" rule binds the server, and its exception depends on information the domain does not record. The helper `invalidSig` is kept separate so the rule stays readable.\n\n```lean\ndef invalidSig (x : SignatureCheck) : Bool :=\n  !(x.verifies && x.fitsKey && !(x.scheme == .sha1Legacy))\n\ndef S (x : SignatureCheck) : Bool :=\n  if invalidSig x then x.reaction == .abortDecryptError else true\n```",
+ "input_tokens": 3272,
+ "output_tokens": 3988,
+ "cost_usd": 0.0026482000000000003,
+ "seconds": 20.18
+}

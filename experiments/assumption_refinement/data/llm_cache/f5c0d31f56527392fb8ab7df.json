@@ -1,0 +1,15 @@
+{
+ "key": "f5c0d31f56527392fb8ab7df",
+ "purpose": "match:tls.CertificatePolicy",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You audit a Lean 4 formalization of a TLS 1.3 client against RFC 9846. You are precise and cite exact text.",
+ "prompt_chars": 7421,
+ "text": "```json\n[\n  {\"note\": 3, \"proposal\": 7, \"reason\": \"Both: keyEncipherment or keyAgreement is accepted without digitalSignature.\"},\n  {\"note\": 4, \"proposal\": 9, \"reason\": \"Same RSA threshold: rounding strength to 8 bits is what lets 1963-bit moduli pass as 112-bit. This link is inferred, since the proposal does not mention rounding.\"},\n  {\"note\": 5, \"proposal\": null, \"reason\": \"No proposal covers the point at infinity having zero strength.\"},\n  {\"note\": 6, \"proposal\": null, \"reason\": \"No proposal covers rejecting other legacy hashes or the 112-bit hash floor for RSASSA-PSS. Proposal 8 concerns ECDSA OIDs.\"},\n  {\"note\": 7, \"proposal\": null, \"reason\": \"No proposal covers unusable PSS parameters or the 32-bit salt length read.\"},\n  {\"note\": 8, \"proposal\": 8, \"reason\": \"Both judge ecdsa-with-Recommended/Specified by subject key strength. The proposal omits the note's rejection of unknown algorithms.\"},\n  {\"note\": 9, \"proposal\": null, \"reason\": \"No proposal covers accepting any known certificate signature regardless of advertisement, or any trust-anchor signature. Proposals 10, 13 and 17 concern other behavior.\"}\n]\n```",
+ "input_tokens": 3872,
+ "output_tokens": 1040,
+ "cost_usd": 0.025884,
+ "seconds": 11.14
+}

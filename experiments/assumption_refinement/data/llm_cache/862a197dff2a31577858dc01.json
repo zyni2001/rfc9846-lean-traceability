@@ -1,0 +1,15 @@
+{
+ "key": "862a197dff2a31577858dc01",
+ "purpose": "stage_c:CompatibilityMode:assume-guarantee:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 9750,
+ "text": "**Assumptions and guarantees** (from the supplied §4.2.2 text, the `legacy_session_id` rules):\n\n1. **Compatibility mode is chosen** (`compatMode = true`). The client MUST send a non-empty `legacy_session_id`, so `sessionId ≠ empty`.\n2. **Compatibility mode is not chosen** (`compatMode = false`). The field \"MUST be set as a zero-length list,\" so `sessionId = empty`.\n\nThe other two fields add no mandatory constraint:\n\n- **`hasCachedOldSession`**: the client \"SHOULD\" echo a cached pre-1.3 session ID. Departing from that SHOULD conforms, so the situation does not constrain the behavior.\n- **`sendsCcs`**: the supplied text says nothing about the dummy change_cipher_spec. The domain's \"does not offer early data\" condition is also not represented in the structure, so no rule can be attached to this field.\n\nEach pair becomes an implication, and `S` is their conjunction. I wrote `S` with Bool connectives over the two implications.\n\n```lean\ndef S (x : CompatibilityMode) : Bool :=\n  -- compatMode = true → sessionId ≠ empty\n  (!x.compatMode || !(x.sessionId == CompatibilityMode.SessionId.empty)) &&\n  -- compatMode = false → sessionId = empty\n  (x.compatMode || x.sessionId == CompatibilityMode.SessionId.empty)\n```",
+ "input_tokens": 4368,
+ "output_tokens": 4581,
+ "cost_usd": 0.00245919,
+ "seconds": 24.44
+}

@@ -1,0 +1,15 @@
+{
+ "key": "a8476cd28f11073111fb9196",
+ "purpose": "stage_c:RetryRequest:policy-split:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6331,
+ "text": "The RFC excerpt gives these mandatory client rules:\n\n- **Legacy fields:** a mismatched `legacy_session_id_echo` must abort with `illegal_parameter`. A cipher suite that was not offered must abort, and the RFC names no alert, so any abort conforms.\n- **Version:** the HRR must carry `supported_versions`, and a selected version the client did not offer must abort. I encoded an absent `supported_versions` as `missing_extension`, which comes from RFC 9846's `supported_versions` handling and is not in the excerpt. The excerpt names no alert for an unoffered version, so any abort conforms there.\n- **Second HRR:** must abort with `unexpected_message`.\n- **No change to the ClientHello:** must abort with `illegal_parameter`. This covers an already-shared key share, and an absent key share with no cookie.\n- **Key share:** a selected group that was not offered, or that already had a share, must abort with `illegal_parameter`. A selected group that was offered but had no share, or a cookie alone, must lead to a second ClientHello.\n- **Ordering:** I check in the RFC's order: legacy fields, then version, then the second-HRR rule, then the ClientHello-change rules. The first failing check fixes the required reaction.\n- **Left open:** the choice of alert whenever the RFC names none, and whether to send an alert at all (abort with no alert is allowed because sending alerts is a SHOULD).\n\n```lean\ndef S (x : RetryRequest) : Bool :=\n  if !x.echoMatches then\n    x.reaction == .abortIllegalParameter\n  else if !x.suiteOffered then\n    x.reaction != .sendsSecondHello\n  else if x.version == .absent then\n    x.reaction == .abortMissingExtension\n  else if x.version == .other then\n    x.reaction != .sendsSecondHello\n  else if x.secondRetry then\n    x.reaction == .abortUnexpectedMessage\n  else if x.keyShare == .notOffered || x.keyShare == .alreadyShared then\n    x.reaction == .abortIllegalParameter\n  else if x.keyShare == .absent && !x.hasCookie then\n    x.reaction == .abortIllegalParameter\n  else\n    x.reaction == .sendsSecondHello\n```",
+ "input_tokens": 3285,
+ "output_tokens": 11658,
+ "cost_usd": 0.00598686,
+ "seconds": 53.9
+}

@@ -1,0 +1,15 @@
+{
+ "key": "38f92dce23c52bafba0f8c6c",
+ "purpose": "stage_c:CcsReceive:assume-guarantee:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4516,
+ "text": "**Assumptions and guarantees**\n\n1. **A well-formed CCS before the server's Finished.** The record is unprotected, its payload is the single byte 0x01, and the phase is `awaitingServerHello` or `beforeServerFinished`. The RFC says the implementation \"MUST simply drop it without further processing.\" The guarantee is `drops`.\n\n2. **A well-formed CCS after the server's Finished.** The record is unprotected with payload 0x01, and the phase is `afterServerFinished`. The RFC says such a record \"MUST be treated as an unexpected record type.\" An unexpected record type requires the connection to be terminated with an \"unexpected_message\" alert. The guarantee is `abortUnexpectedMessage`.\n\n3. **Any other CCS.** The payload is not the single byte 0x01, or the record is protected. The RFC says the implementation \"MUST abort the handshake with an 'unexpected_message' alert.\" This applies in every phase. The guarantee is `abortUnexpectedMessage`.\n\nEach assumption is encoded as an implication (`!p || q`), and `S` is the conjunction of the three. The `phase`, `isProtected`, and `singleByteOne` fields are unconstrained for any other combination, so those inputs do not restrict `S`. Behavior the RFC leaves open is not penalized, and the SHOULD-level alert guidance is not encoded.\n\n```lean\ndef ccsGood (x : CcsReceive) : Bool := !x.isProtected && x.singleByteOne\n\ndef S (x : CcsReceive) : Bool :=\n  -- A1: unprotected 0x01 before the server's Finished -> MUST drop\n  (!(ccsGood x && x.phase != CcsReceive.Phase.afterServerFinished)\n      || x.reaction == CcsReceive.Reaction.drops) &&\n  -- A2: unprotected 0x01 after the server's Finished -> unexpected record type -> MUST abort with unexpected_message\n  (!(ccsGood x && x.phase == CcsReceive.Phase.afterServerFinished)\n      || x.reaction == CcsReceive.Reaction.abortUnexpectedMessage) &&\n  -- A3: any other CCS (other value or protected) -> MUST abort with unexpected_message\n  (ccsGood x || x.reaction == CcsReceive.Reaction.abortUnexpectedMessage)\n```",
+ "input_tokens": 2510,
+ "output_tokens": 3834,
+ "cost_usd": 0.00206635,
+ "seconds": 19.32
+}

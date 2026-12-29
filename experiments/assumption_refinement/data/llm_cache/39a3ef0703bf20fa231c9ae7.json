@@ -1,0 +1,15 @@
+{
+ "key": "39a3ef0703bf20fa231c9ae7",
+ "purpose": "stage_c:SecondClientHello:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20132,
+ "text": "**Permitted behaviors for the second ClientHello (RFC 9846 §4.2.2, §4.2.4, §4.3.2, §4.3.8):**\n\n- **Random, legacy_session_id, cipher_suites:** These must be unchanged. Section 4.2.2 allows no modification to them, and no other rule permits one.\n- **key_share:** If the HelloRetryRequest (HRR) contained a key_share, the client must replace the list with exactly one entry for the indicated group. Leaving it unchanged, or changing it another way, is not permitted. If the HRR had no key_share, the list must stay unchanged.\n- **cookie:** If the HRR contained a cookie, the client must copy its contents, so absent or altered is not permitted. If the HRR had no cookie, the client must not add one, so the cookie must be absent.\n- **padding:** Adding, removing, or resizing it is explicitly optional, so any value conforms.\n- **Abort rule:** Section 4.2.4 says a client MUST abort with `illegal_parameter` if the HRR would not result in any change to the ClientHello. When the HRR carries neither a key_share nor a cookie, sending a second ClientHello violates that rule.\n- **Not modeled:** Early data, PSK, and the HRR checks on selected_group and cipher suite have no representation in this domain.\n\n```lean\ndef secondCH_keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == SecondClientHello.KeyShare.singleForSelected\n  else\n    x.keyShare == SecondClientHello.KeyShare.unchanged\n\ndef secondCH_cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == SecondClientHello.Cookie.copied\n  else\n    x.cookie == SecondClientHello.Cookie.absent\n\ndef secondCH_hrrChangesCH (x : SecondClientHello) : Bool :=\n  x.retryHasKeyShare || x.retryHasCookie\n\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n    secondCH_hrrChangesCH x && secondCH_keyShareOk x && secondCH_cookieOk x\n```",
+ "input_tokens": 7983,
+ "output_tokens": 7310,
+ "cost_usd": 0.00385984,
+ "seconds": 33.57
+}

@@ -1,0 +1,15 @@
+{
+ "key": "ae94a31dc50251865f3e0c59",
+ "purpose": "stage_c:HelloAfterRetry:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5190,
+ "text": "**Rules, with exceptions and scope (RFC 9846 / RFC 8446 §4.1.4 and §4.2.4 as quoted, plus the key_share rule that the domain's `groupMatches` field encodes):**\n\n1. **Cipher suite (§4.2.4, MUST).** On receiving the ServerHello, the client MUST check that its cipher_suite equals the HelloRetryRequest's, and otherwise MUST abort with an `illegal_parameter` alert. No exception is stated. Scope: applies whenever the ServerHello follows the HRR. Encoded as `suiteMatches`.\n\n2. **Key share group (§4.2.8, MUST, via the domain's `groupMatches`).** If the HRR had a key_share, the server_share group MUST equal the HRR's selected_group. If the HRR had no key_share, the group MUST be one the client sent a share for. A mismatch requires an `illegal_parameter` abort. Encoded as `groupMatches`.\n\n3. **Alert content (§4.2.4 and §6, MUST).** When a rule above requires an abort, the abort MUST use the alert the rule names, which is `illegal_parameter`. Sending no alert, or a different alert, violates the rule. The abort is therefore exactly `abortIllegalParameter`.\n\n4. **Non-mandatory items (conform).** The SHOULD about not offering PSKs with other hashes concerns the ClientHello, not the ServerHello reaction, so it is not encoded. The version-retention rule concerns `supported_versions`, which the domain does not model.\n\n5. **No mandatory rule in the matched case.** When both `suiteMatches` and `groupMatches` hold, no quoted rule requires a particular reaction, so every reaction conforms. This is the literal reading of \"violates no mandatory rule\". If you intend that a valid ServerHello must lead to `continues`, the matched branch would need `x.reaction == .continues` instead of `true`.\n\n**Encoding:** `S x` is false exactly when a mismatch occurs and the reaction is not `abortIllegalParameter`.\n\n```lean\ndef mustAbortIllegal (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || !x.groupMatches\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if mustAbortIllegal x then\n    x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter\n  else\n    true\n```",
+ "input_tokens": 2859,
+ "output_tokens": 6139,
+ "cost_usd": 0.0032225300000000004,
+ "seconds": 28.18
+}

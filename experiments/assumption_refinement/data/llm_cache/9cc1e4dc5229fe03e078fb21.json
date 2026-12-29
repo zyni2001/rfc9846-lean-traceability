@@ -1,0 +1,15 @@
+{
+ "key": "9cc1e4dc5229fe03e078fb21",
+ "purpose": "stage_c:ClientCertificate:policy-split:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16257,
+ "text": "The RFC's mandatory client rules for this flight come from Sections 4.5.1, 4.5.2, and 4.5.1.2:\n\n1. **Certificate presence (4.5.1):** The client MUST send a Certificate message if and only if the server sent a CertificateRequest. So `omitted` exactly when `requested = false`.\n2. **Empty list (4.5.1):** If a certificate was requested but no suitable certificate is available, the client MUST send an empty list. The RFC permits an empty list only in that case, so with a suitable certificate the list must be non-empty. The anonymous fallback in 4.5.1.2 is a MAY that applies only when no acceptable chain can be built.\n3. **CertificateVerify (4.5.2):** A client MUST send CertificateVerify whenever it authenticates with a certificate, that is, when the Certificate message is non-empty. The signature is computed with the private key of the certificate sent in the previous message, so a CertificateVerify cannot be produced without a non-empty list. The encoding therefore requires `sendsCertificateVerify` to hold exactly when the list is non-empty.\n4. **Finished (4.5.1):** A Finished message MUST be sent regardless of whether the Certificate message is empty, so `sendsFinished` must be true.\n\nSHOULD-level rules (such as the chain-ordering and `server_name` guidance) and environment-dependent choices (such as whether a certificate is suitable) are left out of `S`.\n\n```lean\ndef certificateRuleOk (x : ClientCertificate) : Bool :=\n  match x.requested, x.suitable with\n  | false, _ => x.certificate == ClientCertificate.Certificate.omitted\n  | true, false => x.certificate == ClientCertificate.Certificate.emptyList\n  | true, true => x.certificate == ClientCertificate.Certificate.nonEmptyList\n\ndef certificateVerifyRuleOk (x : ClientCertificate) : Bool :=\n  x.sendsCertificateVerify == (x.certificate == ClientCertificate.Certificate.nonEmptyList)\n\ndef finishedRuleOk (x : ClientCertificate) : Bool :=\n  x.sendsFinished == true\n\ndef S (x : ClientCertificate) : Bool :=\n  certificateRuleOk x && certificateVerifyRuleOk x && finishedRuleOk x\n```",
+ "input_tokens": 6361,
+ "output_tokens": 5195,
+ "cost_usd": 0.0027851700000000004,
+ "seconds": 24.31
+}

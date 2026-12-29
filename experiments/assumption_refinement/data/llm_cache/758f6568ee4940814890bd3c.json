@@ -1,0 +1,15 @@
+{
+ "key": "758f6568ee4940814890bd3c",
+ "purpose": "stage_c:HelloExtensions:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4334,
+ "text": "The 9.2 requirements and the extension rules they cite give these client obligations, each mapped to one field:\n\n- **`supported_versions` is REQUIRED for all ClientHello messages**, so `supportedVersions` must hold.\n- **Without `pre_shared_key`, the ClientHello MUST contain `signature_algorithms` and `supported_groups`.**\n- **`supported_groups` and `key_share` MUST appear together** (\"if containing ... vice versa\"), so they must agree. An empty `key_share` list is allowed, and the field only records presence.\n- **Section 4.2.9:** a client that offers `pre_shared_key` MUST also send `psk_key_exchange_modes`.\n- **Section 4.2.11:** `pre_shared_key` MUST be the last extension, so `pskNotLast` is a violation.\n- **Section 4.2:** no two extensions of the same type may appear in one block, so `duplicateType` is a violation.\n\nThe `missing_extension` abort is a server obligation, so it does not constrain the client. The `server_name` rule concerns support and server behavior, and the domain has no field for it, so it is not modeled.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  x.supportedVersions &&\n  (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n  (x.supportedGroups == x.keyShare) &&\n  (!x.preSharedKey || x.pskModes) &&\n  !x.pskNotLast &&\n  !x.duplicateType\n```",
+ "input_tokens": 2624,
+ "output_tokens": 4440,
+ "cost_usd": 0.0027446000000000003,
+ "seconds": 22.45
+}

@@ -1,0 +1,15 @@
+{
+ "key": "7929713aa76bd3ec4f280578",
+ "purpose": "stage_c:KeyShareOffer:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6946,
+ "text": "The RFC's mandatory client rules for this domain are:\n\n1. **Order and subset (4.3.8):** each KeyShareEntry MUST correspond to a group in `supported_groups` and MUST appear in the same order. Gaps and omitted leading groups are allowed, so `shares` must be a subsequence of `supported`.\n2. **No duplicates (4.3.8):** clients MUST NOT offer multiple KeyShareEntry values for the same group.\n3. **No foreign groups (4.3.8):** clients MUST NOT offer shares for groups not in `supported_groups`. This is already implied by rule 1.\n4. **Empty shares (4.3.8):** an empty `client_shares` list is permitted, so no rule rejects it.\n5. **Syntax bounds:** `named_group_list<2..2^16-1>` gives 1 to 32767 two-byte groups. Each KeyShareEntry takes at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of key_exchange), so `client_shares<0..2^16-1>` allows at most 13107 entries.\n\nThe abort rule does not affect this definition, because the RFC's `illegal_parameter` abort applies to the server's checks and the HelloRetryRequest handling, not to the client's ClientHello.\n\n```lean\ndef isSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | x :: xs, y :: ys => if x == y then isSubseq xs ys else isSubseq (x :: xs) ys\n\ndef hasDup : List Nat → Bool\n  | [] => false\n  | x :: xs => xs.contains x || hasDup xs\n\ndef S (x : KeyShareOffer) : Bool :=\n  isSubseq x.shares x.supported\n  && !hasDup x.shares\n  && decide (1 ≤ x.supported.length ∧ x.supported.length ≤ 32767)\n  && decide (x.shares.length ≤ 13107)\n```",
+ "input_tokens": 3414,
+ "output_tokens": 5196,
+ "cost_usd": 0.00275639,
+ "seconds": 25.24
+}

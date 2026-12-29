@@ -1,0 +1,15 @@
+{
+ "key": "2cbeab306a1fafa7794cfd04",
+ "purpose": "match:tls.Messages.HelloChecks",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You audit a Lean 4 formalization of a TLS 1.3 client against RFC 9846. You are precise and cite exact text.",
+ "prompt_chars": 8416,
+ "text": "```json\n[\n  {\"note\": 43, \"proposal\": 105, \"reason\": \"Both: HRR Random with legacy_version other than 0x0303 is treated as a ServerHello.\"},\n  {\"note\": 44, \"proposal\": 103, \"reason\": \"Both: unrecognized extensions are accepted in EncryptedExtensions and Certificate. The note also covers duplicate types.\"},\n  {\"note\": 45, \"proposal\": 112, \"reason\": \"Both: a missing key_share gets an alert other than missing_extension. 107 is about rejecting PSK-only, a different restriction.\"},\n  {\"note\": 46, \"proposal\": null, \"reason\": \"Unspecified ServerHello check order; no proposal describes it. 111 and 113 concern HRR ordering in checkRetryFields.\"},\n  {\"note\": 47, \"proposal\": 104, \"reason\": \"Both: with supported_versions present, any legacy_version is accepted.\"},\n  {\"note\": 48, \"proposal\": 106, \"reason\": \"Both: the alert record version follows legacy_version, with 0x0304 mapped to 0x0303.\"},\n  {\"note\": 49, \"proposal\": 102, \"reason\": \"Both: without supported_versions, legacy_version 0x0304 passes. 110 also matches the note's downgrade-sentinel part.\"},\n  {\"note\": 50, \"proposal\": null, \"reason\": \"About HRR extension checks preceding the field checks. 108 concerns which extensions are permitted, not their order.\"}\n]\n```",
+ "input_tokens": 4099,
+ "output_tokens": 1145,
+ "cost_usd": 0.027842,
+ "seconds": 11.67
+}

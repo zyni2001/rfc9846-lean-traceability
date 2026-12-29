@@ -1,0 +1,15 @@
+{
+ "key": "8796827b2197851c397ecdc5",
+ "purpose": "stage_c:KeyUpdateSend:policy-split:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6953,
+ "text": "The domain reduces to two mandatory rules from Section 4.7.3:\n\n1. **Respond before Application Data.** If the client owes a response and sends an Application Data record directly afterwards, the KeyUpdate sent at this point must be `update_not_requested`. Sending `nothing` or `update_requested` here would let Application Data go out before the required response.\n2. **No repeated request.** While the client's own `update_requested` is unanswered, it must not send another `update_requested`. It may still send `update_not_requested`, including when both sides' requests have crossed.\n\nEverything else is left open:\n\n- **Timing of the response:** if no Application Data follows, the client may delay the response. It may even send its own `update_requested` first, provided no request of its own is pending. The required `update_not_requested` still has to come before the next Application Data.\n- **Voluntary KeyUpdates:** the client may rekey whenever it chooses, with or without requesting an update from the peer.\n- **Limits:** the usage limits of Section 5.5 are stated to be far away. I also assume the 2^48-1 epoch limit is not in play, so neither restricts this domain.\n\n```lean\n/-- RFC 9846 §4.7.3: after receiving update_requested, a KeyUpdate with\n    update_not_requested MUST be sent before the next Application Data record. -/\ndef respondsBeforeData (x : KeyUpdateSend) : Bool :=\n  !(x.owesResponse && x.thenApplicationData) ||\n    x.sends == .keyUpdateNotRequested\n\n/-- RFC 9846 §4.7.3: until a subsequent KeyUpdate arrives from the peer, the sender\n    MUST NOT send another KeyUpdate with update_requested. -/\ndef noRepeatedRequest (x : KeyUpdateSend) : Bool :=\n  !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n\ndef S (x : KeyUpdateSend) : Bool :=\n  respondsBeforeData x && noRepeatedRequest x\n```",
+ "input_tokens": 3357,
+ "output_tokens": 1260,
+ "cost_usd": 0.026024,
+ "seconds": 12.09
+}

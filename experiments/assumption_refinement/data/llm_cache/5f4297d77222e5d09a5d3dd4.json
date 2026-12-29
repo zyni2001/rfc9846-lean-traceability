@@ -1,0 +1,15 @@
+{
+ "key": "5f4297d77222e5d09a5d3dd4",
+ "purpose": "stage_c:KeyUpdateSend:policy-split:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5722,
+ "text": "The RFC's mandatory sending rules that this domain can express are these:\n\n1. **Owed response before application data** (§4.7.3): \"the receiver MUST send a KeyUpdate of its own with request_update set to update_not_requested prior to sending its next Application Data record.\" So if `owesResponse` holds and the client sends application data directly afterwards, the KeyUpdate sent at this point must be `keyUpdateNotRequested`.\n2. **No second request while one is pending** (§4.7.3): \"Until receiving a subsequent KeyUpdate from the peer, the sender MUST NOT send another KeyUpdate with request_update set to update_requested.\" So if `ownRequestPending` holds, the client must not send `keyUpdateRequested`.\n\nThings the RFC leaves open or that the domain does not model, so they are not encoded:\n\n- **Aborting:** An endpoint that aborts sends an alert record, not a KeyUpdate and not an Application Data record (RFC 8446 §5.1 and §6). Aborting therefore never sets `thenApplicationData`, and it is never a violation of rule 1. The `sends = nothing` and `thenApplicationData = false` case conforms.\n- **Unsolicited KeyUpdates:** Sending `keyUpdateNotRequested` with nothing owed is permitted and conforms.\n- **Epoch limit (2^48−1) and the \"ignore update_requested\" rule:** The domain says key usage limits are far away, so these are omitted.\n- **Key switching, encryption with old keys, and old-key-before-new-key receipt:** The domain has no key-generation state, so these cannot be represented.\n- **Finished precondition:** The domain already assumes an established connection.\n\n```lean\n/-- RFC 8446 §4.7.3: a KeyUpdate owed as a response (update_not_requested)\n    must be sent before the next Application Data record. -/\ndef responseSentBeforeData (x : KeyUpdateSend) : Bool :=\n  !(x.owesResponse && x.thenApplicationData) || x.sends == .keyUpdateNotRequested\n\n/-- RFC 8446 §4.7.3: while an own update_requested is unanswered, the client\n    MUST NOT send another update_requested. -/\ndef noRequestWhilePending (x : KeyUpdateSend) : Bool :=\n  !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n\n/-- `S x = true` exactly when the client's behavior violates no mandatory\n    sending rule of RFC 8446 §4.7.3. -/\ndef S (x : KeyUpdateSend) : Bool :=\n  responseSentBeforeData x && noRequestWhilePending x\n```",
+ "input_tokens": 2978,
+ "output_tokens": 5826,
+ "cost_usd": 0.00306836,
+ "seconds": 28.15
+}

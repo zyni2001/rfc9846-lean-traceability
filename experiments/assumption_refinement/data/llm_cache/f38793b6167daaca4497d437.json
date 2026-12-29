@@ -1,0 +1,15 @@
+{
+ "key": "f38793b6167daaca4497d437",
+ "purpose": "stage_c:KeyUpdateSend:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5636,
+ "text": "The mandatory rules that constrain a client's sending in this domain are:\n\n1. **Owed response (§4.7.3):** After receiving a KeyUpdate with `update_requested`, the client MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. So if `owesResponse` and `thenApplicationData` both hold, `sends` must be `keyUpdateNotRequested`.\n2. **No repeated request (§4.7.3):** Until the peer's KeyUpdate arrives, the client MUST NOT send another `update_requested`. So `ownRequestPending` together with `sends = keyUpdateRequested` violates the RFC.\n\nThe remaining rules don't apply here. The key-limit rule is excluded by the domain note, and the rule about encrypting with old keys and sending later traffic under new keys cannot be expressed with these fields. The abort clause adds no constraint because the domain has no abort state. A `SHOULD` such as ignoring `update_requested` at the limits is not a mandatory rule, and a KeyUpdate with `update_requested` while owing a response is not itself forbidden unless application data follows.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- MUST send update_not_requested before the next Application Data record\n  -- while a response is owed.\n  let owedResponseFirst : Bool :=\n    !(x.owesResponse && x.thenApplicationData && !(x.sends == .keyUpdateNotRequested))\n  -- MUST NOT send update_requested while its own request is pending.\n  let noRepeatedRequest : Bool :=\n    !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n  owedResponseFirst && noRepeatedRequest\n```",
+ "input_tokens": 2949,
+ "output_tokens": 4044,
+ "cost_usd": 0.0021763100000000003,
+ "seconds": 21.34
+}

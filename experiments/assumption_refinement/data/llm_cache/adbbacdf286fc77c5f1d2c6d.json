@@ -1,0 +1,15 @@
+{
+ "key": "adbbacdf286fc77c5f1d2c6d",
+ "purpose": "stage_c:HelloAfterRetry:exceptions:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22575,
+ "text": "**Rules that bear on this situation**\n\n1. **Cipher suite (4.2.3, 4.2.4):** The ServerHello cipher_suite MUST equal the HelloRetryRequest cipher_suite. Otherwise the client MUST abort with `illegal_parameter`. Scope: `suiteMatches = false`.\n\n2. **Group, when the HRR had a key_share (4.3.8):** The client MUST verify that server_share's group equals the HRR `selected_group`. On mismatch it MUST abort with `illegal_parameter`. Scope: `retryHadKeyShare = true`. The domain is \"otherwise valid\" with asymmetric key establishment, so I apply this rule as written.\n\n3. **Group, when the HRR had no key_share (4.3.8):** The server_share is \"in the same group as one of the client's shares,\" and the server MUST NOT send a group the client did not offer. Treating a violation as an inconsistent field (`illegal_parameter`, 6.2) gives an abort requirement. This is my reading of the field description. The `groupMatches` field is defined to cover this case, which supports it. Scope: `retryHadKeyShare = false`.\n\n4. **Alert wording (6.2):** \"Abort the handshake with an X alert\" means the implementation MUST send X *if it sends any alert*. Sending no alert therefore conforms. Sending a different alert violates the rule. \"Continue\" violates any abort requirement. Scope: any failed check above.\n\n5. **No mandatory reaction when all checks pass:** If the suite and group both match, the RFC imposes no MUST on the reaction. Any reaction conforms. The SHOULD about PSK hashes and the HRR-validity rules are outside this domain and do not affect the result.\n\nSo a failure is `!suiteMatches || !groupMatches`. In a failure, the conforming reactions are `abortIllegalParameter` and `abortNoAlert`. `continues` and `abortOtherAlert` violate the RFC.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  match x.suiteMatches && x.groupMatches, x.reaction with\n  | true, _ => true\n  | false, .continues => false\n  | false, .abortOtherAlert => false\n  | false, _ => true\n```",
+ "input_tokens": 8810,
+ "output_tokens": 6318,
+ "cost_usd": 0.00337287,
+ "seconds": 31.66
+}

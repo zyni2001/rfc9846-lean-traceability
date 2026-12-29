@@ -1,0 +1,15 @@
+{
+ "key": "768bcae6db7e0436b33f830a",
+ "purpose": "stage_c:ProtectedRecord:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 21128,
+ "text": "The mandatory rules that bear on a client's reaction to a successfully deprotected record are:\n\n1. **Zero-length Handshake or Alert content (§5.1 and §5.4).** The receiver MUST terminate the connection with `unexpected_message`. §6.2 says \"terminate the connection with an X alert\" means the implementation MUST send X *if it sends any alert*, so sending no alert also conforms.\n2. **Record size (§5.4, §6.2).** The full TLSInnerPlaintext (content + 1 type octet + padding) MUST NOT exceed 2^14 + 1 octets. Equivalently, `contentLength + paddingLength ≤ 2^14`. A violation requires `record_overflow`, or no alert at all.\n3. **No other mandatory rule** applies to the reaction. Padding-zero and no-fragment rules bind the sender. Unknown content types are left to future specifications. Unnecessary aborts on otherwise valid records break no MUST, so they conform.\n\nIf both violations hold, the only compliant reaction that sends no wrong alert is `abortNoAlert`, since no single alert satisfies both rules.\n\n```lean\n/-- §5.4/§5.1/§6.2: a Handshake or Alert record with zero-length content\n    MUST cause termination with \"unexpected_message\". -/\ndef zeroLengthViolation (x : ProtectedRecord) : Bool :=\n  (x.«type» == .handshake || x.«type» == .alert) && x.contentLength == 0\n\n/-- §5.4: the full TLSInnerPlaintext (content + type octet + padding) MUST NOT\n    exceed 2^14 + 1 octets, i.e. contentLength + paddingLength ≤ 2^14 = 16384.\n    Exceeding this requires termination with \"record_overflow\". -/\ndef overflowViolation (x : ProtectedRecord) : Bool :=\n  16384 < x.contentLength + x.paddingLength\n\ndef S (x : ProtectedRecord) : Bool :=\n  let u := zeroLengthViolation x\n  let o := overflowViolation x\n  let r := x.reaction\n  -- no mandatory rule violated: any reaction conforms\n  (!(u || o))\n  -- terminating with no alert satisfies every \"terminate ... with X\" rule (§6.2)\n  || r == .abortNoAlert\n  -- only the required alert, and only for the single violated rule\n  || (u && !o && r == .abortUnexpectedMessage)\n  || (o && !u && r == .abortRecordOverflow)\n```",
+ "input_tokens": 8195,
+ "output_tokens": 7443,
+ "cost_usd": 0.00392884,
+ "seconds": 37.87
+}

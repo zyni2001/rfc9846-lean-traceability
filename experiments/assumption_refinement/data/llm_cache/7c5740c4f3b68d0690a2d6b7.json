@@ -1,0 +1,15 @@
+{
+ "key": "7c5740c4f3b68d0690a2d6b7",
+ "purpose": "stage_c:KeyUpdateSend:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6867,
+ "text": "The RFC's mandatory rules that constrain a client's KeyUpdate send in this domain are:\n\n1. **Response obligation (§4.7.3):** After receiving a KeyUpdate with `update_requested`, the client MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. So `owesResponse && thenApplicationData` requires `sends == .keyUpdateNotRequested`. Sending `.nothing` or `.keyUpdateRequested` there violates the rule.\n2. **No repeated request (§4.7.3):** Until the peer's next KeyUpdate arrives, the client MUST NOT send another KeyUpdate with `update_requested`. So `ownRequestPending && sends == .keyUpdateRequested` is a violation.\n\nOther clauses don't apply to this domain:\n- The §4.7.3 and §5.5 limits on epochs and key usage are far away, as the domain states.\n- The SHOULD to ignore `update_requested` near the limits is not mandatory.\n- Encrypting KeyUpdates under old keys, and the ordering of receive-side checks, are not modeled by these fields.\n- Abort/alert behavior: an alert is not a KeyUpdate, so an aborting endpoint sends no KeyUpdate. The domain has no abort state, so the clause adds no constraint here.\n\nA KeyUpdate with `update_requested` that is not followed by application data does not violate the response rule yet, so it is allowed.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  let responseViolated :=\n    x.owesResponse && x.thenApplicationData && !(x.sends == .keyUpdateNotRequested)\n  let repeatViolated :=\n    x.ownRequestPending && (x.sends == .keyUpdateRequested)\n  !(responseViolated || repeatViolated)\n```",
+ "input_tokens": 3393,
+ "output_tokens": 4897,
+ "cost_usd": 0.0026085800000000005,
+ "seconds": 25.27
+}

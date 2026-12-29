@@ -1,0 +1,15 @@
+{
+ "key": "1286ace02f1ea2f29a6eb2cc",
+ "purpose": "stage_c:ProtectedRecord:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5235,
+ "text": "The RFC text in your prompt is section 5.4 of TLS 1.3 (RFC 8446). I formalized it as written.\n\n**Permitted behaviors by situation:**\n\n- **Padding octets (sender side):** The all-zero padding rule and the 2^14+1 inner-plaintext limit bind the sender. The record's fields do not show the padding bytes, and the RFC gives the receiver no reaction for an oversized inner plaintext, so neither constrains `S`. The `abortRecordOverflow` case in the RFC is tied to the TLSCiphertext length, which the precondition excludes.\n- **Handshake or Alert with zero-length content:** The receiver MUST terminate with `unexpected_message`. Any other reaction, including accepting or aborting with no alert, violates the rule.\n- **Application Data with zero-length content:** The RFC explicitly permits this, and no receiver mandate applies, so any reaction conforms.\n- **Scan finds no non-zero octet:** The receiver MUST terminate with `unexpected_message`. The record shows no cleartext bytes, so I take this to be the case where the type is `undefined` and the content is empty. This is an interpretive assumption.\n- **ChangeCipherSpec and other cases:** Section 5.4 imposes nothing, so any reaction conforms.\n\n```lean\n/-- Handshake or Alert with zero-length content: the receiver MUST terminate with unexpected_message. -/\ndef zeroLengthForbidden (x : ProtectedRecord) : Bool :=\n  (x.type == .handshake || x.type == .alert) && x.contentLength == 0\n\n/-- The scan for the content type finds no non-zero octet: the receiver MUST terminate\n    with unexpected_message. Modeled as: no content type identified and empty content. -/\ndef allZeroCleartext (x : ProtectedRecord) : Bool :=\n  x.type == .undefined && x.contentLength == 0\n\ndef S (x : ProtectedRecord) : Bool :=\n  if zeroLengthForbidden x || allZeroCleartext x then\n    x.reaction == .abortUnexpectedMessage\n  else\n    true\n```",
+ "input_tokens": 2784,
+ "output_tokens": 12172,
+ "cost_usd": 0.0066426,
+ "seconds": 56.5
+}

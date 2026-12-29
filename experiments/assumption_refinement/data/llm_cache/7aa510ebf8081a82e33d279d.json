@@ -1,0 +1,15 @@
+{
+ "key": "7aa510ebf8081a82e33d279d",
+ "purpose": "stage_e_judge:AlertReceive",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 14997,
+ "text": "```json\n[{\"id\": 4, \"label\": \"permitted\", \"section\": \"6.1\", \"quote\": \"Receiving implementations SHOULD continue to read data from the peer until a \\\"close_notify\\\" is received\", \"reason\": \"The client keeps reading, which is what the SHOULD recommends, and departing from a SHOULD is still permitted.\"}, {\"id\": 28, \"label\": \"permitted\", \"section\": \"6\", \"quote\": \"the \\\"level\\\" field can safely be ignored\", \"reason\": \"An undefined AlertLevel is ignorable in TLS 1.3, and the 6.1 user_canceled rule only SHOULDs continued reading, so keeping the connection open violates no mandatory rule.\"}, {\"id\": 16, \"label\": \"unresolved\", \"section\": \"6.2\", \"quote\": \"Upon transmission or receipt of a fatal alert message, both parties MUST immediately close the connection.\", \"reason\": \"A literal reading of this MUST requires closing on a fatal-level user_canceled, which conflicts with the statement that the level can be ignored and the 6.1 SHOULD to keep reading, so the RFC leaves the matter open.\"}]\n```",
+ "input_tokens": 5861,
+ "output_tokens": 2278,
+ "cost_usd": 0.0023109999999999997,
+ "seconds": 13.39
+}

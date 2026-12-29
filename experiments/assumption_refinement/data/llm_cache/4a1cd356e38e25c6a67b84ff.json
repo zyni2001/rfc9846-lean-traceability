@@ -1,0 +1,15 @@
+{
+ "key": "4a1cd356e38e25c6a67b84ff",
+ "purpose": "stage_c:HelloExtensions:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4334,
+ "text": "The ClientHello rules in RFC 9846 Section 9.2, together with the duplicate-extension and last-position rules for `pre_shared_key` in the RFC's Section 4.2 (not quoted in the excerpt), translate to these conjuncts:\n\n- **supported_versions**: REQUIRED for all ClientHello messages.\n- **signature_algorithms**: MUST be present when there is no `pre_shared_key`.\n- **supported_groups and key_share**: both REQUIRED, since the attempt uses (EC)DHE, and each MUST be present if the other is.\n- **psk_key_exchange_modes**: REQUIRED when `pre_shared_key` is present.\n- **pre_shared_key**: MUST be the last extension.\n- **No duplicate extension types**: MUST NOT occur.\n\nThe server-side `missing_extension` abort and the `server_name` obligations apply to servers or to implementation capability, so they do not constrain a client's ClientHello and have no conjunct here.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  x.supportedVersions\n  && (x.preSharedKey || x.signatureAlgorithms)\n  && x.supportedGroups\n  && x.keyShare\n  && (x.supportedGroups == x.keyShare)\n  && (!x.preSharedKey || x.pskModes)\n  && !x.pskNotLast\n  && !x.duplicateType\n```",
+ "input_tokens": 2622,
+ "output_tokens": 6786,
+ "cost_usd": 0.00354423,
+ "seconds": 32.1
+}

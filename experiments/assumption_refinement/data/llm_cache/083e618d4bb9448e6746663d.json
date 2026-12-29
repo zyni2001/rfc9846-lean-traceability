@@ -1,0 +1,15 @@
+{
+ "key": "083e618d4bb9448e6746663d",
+ "purpose": "stage_c:RetryRequest:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6245,
+ "text": "The clauses fall into two groups:\n\n- **Abort rules.** Secondary HelloRetryRequest (HRR) → `unexpected_message`. An HRR that leaves the ClientHello unchanged → `illegal_parameter`. A `legacy_session_id_echo` mismatch → `illegal_parameter`. A cipher suite that was not offered → any abort, since the RFC says only \"abort the handshake.\" The spec's own rules for the remaining cases, outside the excerpt, are a selected version that was not offered → `illegal_parameter`, a missing `supported_versions` → `missing_extension`, and a key_share group not offered → `illegal_parameter`.\n- **Continue rule.** If no abort condition holds, the client MUST send the second ClientHello.\n\nThe conditions are conjunctive, so a situation that triggers two incompatible required alerts makes `S` false for every reaction.\n\n```lean\n/-- The HRR would leave the ClientHello unchanged: the selected group already had a\n    share, or the HRR carries no key_share and no cookie. -/\ndef noChangeHRR (x : RetryRequest) : Bool :=\n  x.keyShare == RetryRequest.KeyShare.alreadyShared ||\n    (x.keyShare == RetryRequest.KeyShare.absent && !x.hasCookie)\n\n/-- `S x = true` iff the client's reaction violates no mandatory rule. -/\ndef S (x : RetryRequest) : Bool :=\n  let r := x.reaction\n  let isAbort : Bool := !(r == RetryRequest.Reaction.sendsSecondHello)\n  let anyAbort : Bool :=\n    x.secondRetry || noChangeHRR x || !x.echoMatches ||\n    x.version == RetryRequest.Version.other ||\n    x.version == RetryRequest.Version.absent ||\n    x.keyShare == RetryRequest.KeyShare.notOffered ||\n    !x.suiteOffered\n  (!x.secondRetry || r == RetryRequest.Reaction.abortUnexpectedMessage) &&\n  (!noChangeHRR x || r == RetryRequest.Reaction.abortIllegalParameter) &&\n  (x.echoMatches || r == RetryRequest.Reaction.abortIllegalParameter) &&\n  (!(x.version == RetryRequest.Version.other) ||\n     r == RetryRequest.Reaction.abortIllegalParameter) &&\n  (!(x.version == RetryRequest.Version.absent) ||\n     r == RetryRequest.Reaction.abortMissingExtension) &&\n  (!(x.keyShare == RetryRequest.KeyShare.notOffered) ||\n     r == RetryRequest.Reaction.abortIllegalParameter) &&\n  (x.suiteOffered || isAbort) &&\n  (anyAbort || r == RetryRequest.Reaction.sendsSecondHello)\n```",
+ "input_tokens": 3259,
+ "output_tokens": 11989,
+ "cost_usd": 0.006151909999999999,
+ "seconds": 54.17
+}

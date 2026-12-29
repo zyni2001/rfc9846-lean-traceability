@@ -1,0 +1,15 @@
+{
+ "key": "cdb65bc894781d28c1512781",
+ "purpose": "stage_e_judge:CompatibilityMode",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 9438,
+ "text": "Point 12 is a non-compatibility-mode client with a cached pre-TLS 1.3 session that sends a fresh 32-byte session ID. Two rules in Section 4.2.2 conflict for this case. The cached-session sentence says the client SHOULD send the cached value, so a fresh value departs from a SHOULD and would be permitted. But the \"Otherwise\" sentence says a client outside compatibility mode MUST send a zero-length ID, which a fresh 32-byte value violates. The RFC does not say which rule governs this combination, so the label is \"unresolved.\"\n\n```json\n[{\"id\": 12, \"label\": \"unresolved\", \"section\": \"4.2.2\", \"quote\": \"A client which has a cached session ID set by a pre-TLS 1.3 server SHOULD set this field to that value.\", \"reason\": \"The cached-session sentence makes a non-empty cached value a SHOULD for this exact situation, while the \\\"Otherwise, it MUST be set as a zero-length list\\\" sentence makes a non-empty value a MUST violation outside compatibility mode, so the RFC is contradictory here.\"}]\n```",
+ "input_tokens": 4238,
+ "output_tokens": 1960,
+ "cost_usd": 0.0018273999999999999,
+ "seconds": 11.84
+}

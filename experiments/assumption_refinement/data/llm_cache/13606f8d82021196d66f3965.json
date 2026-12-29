@@ -1,0 +1,15 @@
+{
+ "key": "13606f8d82021196d66f3965",
+ "purpose": "stage_e_refine:CompatibilityMode",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15869,
+ "text": "The revision fixes two rules in the previous draft.\n\n**Session ID (§4.2.2).** The RFC has three mandatory cases:\n- **Compatibility mode:** the field MUST be non-empty, so `cachedValue`, `fresh32`, and `otherNonEmpty` all conform.\n- **Compatibility mode with no cached session:** the client MUST generate a new 32-byte value, so only `fresh32` conforms.\n- **Outside compatibility mode:** the \"Otherwise\" clause says the field MUST be a zero-length list, whether or not a session is cached. The cached-session SHOULD cannot license a MUST violation, so only `empty` conforms.\n\n**Dummy change_cipher_spec (Appendix E.4).** The E.4 measures are introduced as things implementations \"can\" do. The only mandatory CCS duty in the appendix falls on the server (\"the server MUST send the change_cipher_spec\"). The RFC also says \"Either side can send change_cipher_spec at any time,\" so sending and not sending are both permitted, and `ccsOk` is always true.\n\nAgainst the three counterexamples:\n- `{false, true, otherNonEmpty, true}` now returns `false` because outside compatibility mode the zero-length MUST applies. The reviewer's SHOULD argument would not make this prohibited, since departing from a SHOULD conforms, so the prohibition rests on the MUST alone.\n- `{true, true, cachedValue, false}` returns `true`.\n- `{true, true, otherNonEmpty, false}` returns `true`.\n\nUnder this reading, a client outside compatibility mode that echoes a cached session ID violates the zero-length MUST. The text is in tension with its own SHOULD here, and this definition follows the MUST.\n\n```lean\n/-- legacy_session_id requirements (RFC 9846 §4.2.2).\n    Compatibility mode: MUST be non-empty; with no pre-TLS 1.3 session, MUST be a new 32-byte value.\n    Otherwise: MUST be a zero-length list (the cached-session SHOULD cannot license a MUST violation). -/\ndef sessionIdOk (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    !(x.sessionId == CompatibilityMode.SessionId.empty) &&\n    (x.hasCachedOldSession || x.sessionId == CompatibilityMode.SessionId.fresh32)\n  else\n    x.sessionId == CompatibilityMode.SessionId.empty\n\n/-- Dummy change_cipher_spec (Appendix E.4). The appendix measures are optional (\"can\"),\n    and the only mandatory CCS duty is on the server. Either side may send CCS at any time,\n    so the client's choice to send or not send it violates no MUST. -/\ndef ccsOk (_x : CompatibilityMode) : Bool := true\n\n/-- S x = true iff the client's behavior violates no mandatory rule of RFC 9846. -/\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdOk x && ccsOk x\n```",
+ "input_tokens": 6516,
+ "output_tokens": 6981,
+ "cost_usd": 0.0047935,
+ "seconds": 32.92
+}

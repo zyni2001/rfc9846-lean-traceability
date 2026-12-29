@@ -1,0 +1,15 @@
+{
+ "key": "51898bc80b003571ade5d016",
+ "purpose": "stage_c:CompatibilityMode:weaken-strengthen:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 9755,
+ "text": "The definition below treats only the RFC's mandatory rules as violations. I read the compatibility-mode session-ID rules and the dummy `change_cipher_spec` rule as follows:\n\n- **Compatibility mode (`compatMode = true`):** `legacy_session_id` MUST be non-empty. A client that is not offering its cached pre-TLS 1.3 session MUST send a newly generated 32-byte value. The client counts as offering only when it has a cached session and sends it (`cachedValue`). Sending the cached value is the SHOULD case, and sending `fresh32` or `otherNonEmpty` while holding a cache only departs from that SHOULD. But `otherNonEmpty` without offering the cache violates the fresh-32-byte MUST, and so does `cachedValue` when no session is cached.\n- **Outside compatibility mode:** the RFC says \"Otherwise, it MUST be set as a zero-length list.\" I read \"Otherwise\" as \"not in compatibility mode.\" That MUST takes precedence over the cached-session SHOULD, so sending the cached value there is a violation.\n- **Dummy `change_cipher_spec`:** the domain scopes this field to clients without early data. In compatibility mode, sending the dummy record immediately before the second flight is mandatory. Outside compatibility mode the excerpt imposes no mandatory rule on it, so it conforms either way.\n- **Abort clause:** the domain has no abort or alert field, so the abort rule does not change any value here.\n\nStarting from the draft, I checked it against the permitted and prohibited cases. Compatibility mode with a cache and `fresh32` is accepted, since that is a SHOULD departure. Compatibility mode without a cache and without `fresh32` is rejected. Non-compatibility mode with `cachedValue` is rejected. Non-compatibility mode with an empty session ID and a dummy record is accepted.\n\n```lean\ndef offersCachedSession (x : CompatibilityMode) : Bool :=\n  x.hasCachedOldSession && x.sessionId == .cachedValue\n\ndef sessionIdConforms (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    !(x.sessionId == .empty) && (offersCachedSession x || x.sessionId == .fresh32)\n  else\n    x.sessionId == .empty\n\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdConforms x && (!x.compatMode || x.sendsCcs)\n```",
+ "input_tokens": 4376,
+ "output_tokens": 10630,
+ "cost_usd": 0.00619,
+ "seconds": 48.63
+}

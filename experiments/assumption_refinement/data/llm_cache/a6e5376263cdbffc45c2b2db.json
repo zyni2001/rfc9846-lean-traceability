@@ -1,0 +1,15 @@
+{
+ "key": "a6e5376263cdbffc45c2b2db",
+ "purpose": "match:tls.Messages.Extensions",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You audit a Lean 4 formalization of a TLS 1.3 client against RFC 9846. You are precise and cite exact text.",
+ "prompt_chars": 5789,
+ "text": "```json\n[\n{\"note\": 40, \"proposal\": null, \"reason\": \"Note concerns extension processing order. Proposal 101 is about which check wins for a single extension, which is a narrower, different choice. No proposal covers the processing order.\"},\n{\"note\": 41, \"proposal\": 95, \"reason\": \"Both: server_name in CertificateRequest is rejected with illegal_parameter, although Table 1 permits it (CR).\"},\n{\"note\": 42, \"proposal\": 99, \"reason\": \"Both: use_srtp in EncryptedExtensions gets illegal_parameter instead of unsupported_extension. 99 also notes that a client which offered it would be rejected.\"}\n]\n```",
+ "input_tokens": 3076,
+ "output_tokens": 492,
+ "cost_usd": 0.01722,
+ "seconds": 7.14
+}

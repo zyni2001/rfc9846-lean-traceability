@@ -1,0 +1,15 @@
+{
+ "key": "53185054de0d0921a178d5c5",
+ "purpose": "stage_c:ClientCertificate:assume-guarantee:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6750,
+ "text": "**Assumptions and client guarantees** (from RFC 8446 §4.5.1 numbering; the excerpt you gave is the TLS 1.3 text, so I used it as the source):\n\n1. **Server requested certificate-based client authentication.** The client MUST send a Certificate message, so `certificate ≠ omitted`.\n2. **Server did not request it.** The client MUST send a Certificate message only if requested, so `certificate = omitted`.\n3. **Requested, and no suitable certificate is available.** The client MUST send a Certificate message with an empty `certificate_list`, so `certificate = emptyList`.\n4. **Requested, and a suitable certificate is available.** The RFC says an empty list is sent only when the client \"does not have an appropriate certificate.\" The client therefore owes a non-empty list. This is my reading of that sentence, not an explicit MUST.\n5. **Any handshake that runs to completion.** A Finished MUST be sent regardless of whether the Certificate is empty, so `sendsFinished = true`.\n\nThe excerpt does not state when CertificateVerify must be sent. That rule is in §4.4.3, which is not provided, so this formalization makes no claim about `sendsCertificateVerify`.\n\n```lean\ndef imp (p q : Bool) : Bool := !p || q\n\ndef S (x : ClientCertificate) : Bool :=\n  imp x.requested (x.certificate != .omitted) &&\n  imp (!x.requested) (x.certificate == .omitted) &&\n  imp (x.requested && !x.suitable) (x.certificate == .emptyList) &&\n  imp (x.requested && x.suitable) (x.certificate == .nonEmptyList) &&\n  imp true x.sendsFinished\n```",
+ "input_tokens": 3262,
+ "output_tokens": 3604,
+ "cost_usd": 0.0024542,
+ "seconds": 19.11
+}

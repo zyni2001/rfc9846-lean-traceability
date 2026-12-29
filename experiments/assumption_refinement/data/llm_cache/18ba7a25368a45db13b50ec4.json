@@ -1,0 +1,15 @@
+{
+ "key": "18ba7a25368a45db13b50ec4",
+ "purpose": "stage_c:ClientCertificate:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16171,
+ "text": "The rules that bind the client's authentication flight are:\n\n- **Certificate presence (§4.5.1):** The client MUST send a Certificate message if and only if the server sent a CertificateRequest. So `requested` must match \"certificate is not omitted.\"\n- **No suitable certificate (§4.5.1):** If a CertificateRequest was received but no suitable certificate is available, the client MUST send a Certificate with an empty `certificate_list`. Sending an empty list when a suitable certificate exists is not forbidden by any mandatory rule, so I do not constrain that case.\n- **CertificateVerify (§4.5.2):** Clients MUST send CertificateVerify whenever the Certificate is non-empty. It must immediately follow the Certificate and sign with the end-entity certificate's key, so it cannot be sent without a non-empty certificate. That gives an iff between CertificateVerify and `nonEmptyList`.\n- **Finished (§4.5.1):** A Finished message MUST be sent regardless of whether the Certificate is empty.\n\nRules the domain cannot express, such as certificate selection, `oid_filters`, the SHA-1 prohibition, and message ordering beyond the booleans, are left out.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- 4.5.1: Certificate is sent if and only if the server requested it\n  (x.requested == (x.certificate != .omitted)) &&\n  -- 4.5.1: requested but no suitable certificate => empty certificate_list\n  (!(x.requested && !x.suitable) || x.certificate == .emptyList) &&\n  -- 4.5.2: CertificateVerify MUST be sent when the Certificate is non-empty,\n  -- and it cannot be sent without a non-empty end-entity certificate\n  (x.sendsCertificateVerify == (x.certificate == .nonEmptyList)) &&\n  -- 4.5.1: Finished MUST be sent regardless of whether Certificate is empty\n  x.sendsFinished\n```\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- 4.5.1: Certificate is sent if and only if the server requested it\n  (x.requested == (x.certificate != .omitted)) &&\n  -- 4.5.1: requested but no suitable certificate => empty certificate_list\n  (!(x.requested && !x.suitable) || x.certificate == .emptyList) &&\n  -- 4.5.2: CertificateVerify MUST be sent when the Certificate is non-empty,\n  -- and it cannot be sent without a non-empty end-entity certificate\n  (x.sendsCertificateVerify == (x.certificate == .nonEmptyList)) &&\n  -- 4.5.1: Finished MUST be sent regardless of whether Certificate is empty\n  x.sendsFinished\n```",
+ "input_tokens": 6340,
+ "output_tokens": 4388,
+ "cost_usd": 0.0023822200000000004,
+ "seconds": 21.88
+}

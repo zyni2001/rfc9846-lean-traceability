@@ -1,0 +1,15 @@
+{
+ "key": "18b632b97ae4612cfc1d838e",
+ "purpose": "stage_c:HelloExtensions:weaken-strengthen:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23114,
+ "text": "I formalized the client-side MUST rules that the structure's fields can express:\n\n- **supported_versions is REQUIRED for all ClientHello messages** (Section 9.2). The domain describes a ClientHello that attempts TLS 1.3, so it must be present.\n- **Without pre_shared_key, the ClientHello MUST contain signature_algorithms and supported_groups** (Section 9.2).\n- **supported_groups and key_share MUST appear together** (\"vice versa\"). An empty `client_shares` list is allowed, which the Bool field already permits.\n- **A client MUST provide psk_key_exchange_modes if it offers pre_shared_key** (Section 4.3.9).\n- **pre_shared_key MUST be the last extension** (Sections 4.3 and 4.3.11). The `pskNotLast` flag records a violation, so it must be false.\n- **No more than one extension of the same type** (Section 4.3). The `duplicateType` flag records a violation, so it must be false.\n\nI then checked the draft against both directions:\n\n- *Permitted behavior rejected?* A PSK-only ClientHello with neither signature_algorithms nor supported_groups is allowed, because the no-PSK condition does not apply. Both groups and key_share being absent is also allowed, because the iff holds. The draft accepts both.\n- *Prohibited behavior accepted?* The draft rejects a missing supported_versions, a PSK without psk_key_exchange_modes, a PSK that is not last, duplicate types, and each unpaired groups/key_share case. Trailing extension data and server-only rules are not represented in the domain, so they cannot be checked here.\n\nThe conditions are conjunctive, so the draft needed no further weakening or strengthening.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  x.supportedVersions &&\n  !x.pskNotLast &&\n  !x.duplicateType &&\n  (!x.preSharedKey || x.pskModes) &&\n  (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n  (x.supportedGroups == x.keyShare)\n```",
+ "input_tokens": 8899,
+ "output_tokens": 6614,
+ "cost_usd": 0.00352119,
+ "seconds": 30.55
+}

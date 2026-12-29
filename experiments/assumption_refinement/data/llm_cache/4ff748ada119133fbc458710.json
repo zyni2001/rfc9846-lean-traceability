@@ -1,0 +1,15 @@
+{
+ "key": "4ff748ada119133fbc458710",
+ "purpose": "stage_e_judge:KeyShareOffer",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 11849,
+ "text": "Each point is a shares/supported pair. Every share group appears in `supported`, in the same order, with no duplicates. The empty-share points are explicitly permitted by the RFC. So all six are \"permitted.\" The `supported_groups` and `key_share` extensions are both present, so the Section 9.2 pairing rule holds.\n\n```json\n[\n  {\"id\": 0, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Each KeyShareEntry value MUST correspond to a group offered in the \\\"supported_groups\\\" extension and MUST appear in the same order.\", \"reason\": \"Point 1107 (supported [2], shares [2]) has its one share matching the offered group, so no mandatory rule is violated.\"},\n  {\"id\": 1, \"label\": \"permitted\", \"section\": \"9.2\", \"quote\": \"An empty KeyShare.client_shares list is permitted.\", \"reason\": \"Point 40 (supported [0], shares []) sends both extensions with an empty client_shares list, which the RFC explicitly allows.\"},\n  {\"id\": 2, \"label\": \"permitted\", \"section\": \"9.2\", \"quote\": \"An empty KeyShare.client_shares list is permitted.\", \"reason\": \"Point 1080 (supported [2], shares []) is the same allowed empty-share case.\"},\n  {\"id\": 3, \"label\": \"permitted\", \"section\": \"9.2\", \"quote\": \"An empty KeyShare.client_shares list is permitted.\", \"reason\": \"Point 560 (supported [1], shares []) is the same allowed empty-share case.\"},\n  {\"id\": 4, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Each KeyShareEntry value MUST correspond to a group offered in the \\\"supported_groups\\\" extension and MUST appear in the same order.\", \"reason\": \"Point 41 (supported [0], shares [0]) has its single share matching the offered group, with no duplicates or extra groups.\"},\n  {\"id\": 5, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Each KeyShareEntry value MUST correspond to a group offered in the \\\"supported_groups\\\" extension and MUST appear in the same order.\", \"reason\": \"Point 574 (supported [1], shares [1]) has its single share matching the offered group, so no mandatory rule is violated.\"}\n]\n```",
+ "input_tokens": 5275,
+ "output_tokens": 2124,
+ "cost_usd": 0.0021168,
+ "seconds": 11.82
+}

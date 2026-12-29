@@ -1,0 +1,15 @@
+{
+ "key": "47011ac0ffdd84a81599189a",
+ "purpose": "stage_c_repair:KeyUpdateSend:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7140,
+ "text": "The previous attempt failed because it called helper functions (`isRequested`, `isNotRequested`) that were never declared in the file. The corrected version compares against the constructors directly, which `DecidableEq` makes available through `==`.\n\nThe RFC imposes two mandatory rules on what the client sends:\n\n1. **No second update request while one is pending.** After the client sends a KeyUpdate with `update_requested`, it MUST NOT send another with `update_requested` until the peer's KeyUpdate arrives. So `ownRequestPending` together with `sends = keyUpdateRequested` is a violation. Sending `keyUpdateNotRequested`, or nothing, is permitted.\n\n2. **Owed response before application data.** If the client owes a response and its next record is Application Data, it MUST first send a KeyUpdate with `update_not_requested`. So `owesResponse`, `thenApplicationData`, and anything other than `keyUpdateNotRequested` is a violation. If no application data follows directly, the client may send nothing, send `keyUpdateRequested`, or send `keyUpdateNotRequested`, since the RFC only requires the response before the next application data record.\n\nEverything else is permitted: unsolicited KeyUpdates in either form, and sending `update_requested` when no request is pending and no response is owed. The key-usage limit (2^48-1 epochs) is excluded by the domain's stated assumption. The domain has no abort state, so the RFC's rules on alerts do not change the result.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- MUST NOT send update_requested while an own request is still pending\n  !(x.ownRequestPending && x.sends == KeyUpdateSend.Sends.keyUpdateRequested) &&\n  -- MUST send update_not_requested before the next Application Data record while a response is owed\n  !(x.owesResponse && x.thenApplicationData &&\n      !(x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested))\n```",
+ "input_tokens": 3570,
+ "output_tokens": 4571,
+ "cost_usd": 0.0029993000000000003,
+ "seconds": 22.45
+}

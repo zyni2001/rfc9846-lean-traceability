@@ -1,0 +1,15 @@
+{
+ "key": "ff976b43cbe2b9fc5c3c9b2f",
+ "purpose": "stage_c:ProtectedRecord:weaken-strengthen:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 21226,
+ "text": "The mandatory rules that bind a client receiving a record are:\n\n- **Zero-length Handshake or Alert** (RFC 5.4): the client MUST terminate with `unexpected_message`.\n- **No non-zero octet in the cleartext** (RFC 5.4): the client MUST terminate with `unexpected_message`. I model this as `type = .undefined`, since the scan never finds a content type.\n- **Inner plaintext above 2^14 + 1 octets** (RFC 5.4, 6.2): the client MUST terminate with `record_overflow`. The ciphertext length check does not cover this, because AEAD expansion can be below 255 octets.\n\nRFC 6.2 defines \"terminate the connection with an X alert\" as: the client MUST send X if it sends any alert. It does not require sending an alert. So the no-alert abort (`abortNoAlert`) conforms, and so does the specified alert. Any other alert, or acceptance, violates the rule.\n\nWhen a record triggers both `unexpected_message` and `record_overflow`, a single alert cannot satisfy both, so only `abortNoAlert` conforms. A record that triggers neither has no mandatory rule to violate, so every reaction conforms.\n\nDraft-then-revise check: the first draft rejected `abortNoAlert` in the single-condition cases. I weakened that to allow it, because the RFC defines alert-specific termination that way. The first draft also accepted either specific alert when both conditions held. I strengthened that case to allow only `abortNoAlert`.\n\n```lean\n/-- The record must be terminated with `unexpected_message`:\n    a zero-length Handshake or Alert record (RFC 5.1, 5.4), or a cleartext\n    with no non-zero octet, modeled as `.undefined` (RFC 5.4). -/\ndef mustUnexpected (x : ProtectedRecord) : Bool :=\n  ((x.type == .handshake || x.type == .alert) && x.contentLength == 0)\n    || x.type == .undefined\n\n/-- The full TLSInnerPlaintext (content + type octet + padding) exceeds 2^14 + 1,\n    so the client must terminate with `record_overflow` (RFC 5.4, 6.2). -/\ndef mustOverflow (x : ProtectedRecord) : Bool :=\n  x.contentLength + x.paddingLength + 1 > 16385\n\n/-- `S x = true` iff the client's reaction violates no mandatory rule.\n    \"Terminate with X\" permits sending no alert, or sending exactly X (RFC 6.2). -/\ndef S (x : ProtectedRecord) : Bool :=\n  if mustUnexpected x && mustOverflow x then\n    x.reaction == .abortNoAlert\n  else if mustUnexpected x then\n    x.reaction == .abortUnexpectedMessage || x.reaction == .abortNoAlert\n  else if mustOverflow x then\n    x.reaction == .abortRecordOverflow || x.reaction == .abortNoAlert\n  else\n    true\n```",
+ "input_tokens": 8226,
+ "output_tokens": 7171,
+ "cost_usd": 0.0037925800000000003,
+ "seconds": 36.63
+}

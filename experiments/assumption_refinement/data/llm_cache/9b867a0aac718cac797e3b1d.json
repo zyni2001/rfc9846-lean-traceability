@@ -1,0 +1,15 @@
+{
+ "key": "9b867a0aac718cac797e3b1d",
+ "purpose": "stage_e_refine:HelloExtensions",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 28044,
+ "text": "The previous definition had two errors, and both are rules in the RFC text.\n\n1. **`supported_versions` requirement.** Section 9.2 says `\"supported_versions\" is REQUIRED for all ClientHello`. The previous code applied the 9.2 rules only when `supportedVersions` was true, so a ClientHello without it passed. The fix is to require `supportedVersions` unconditionally.\n\n2. **`pre_shared_key` ordering.** Section 4.3.11 says `\"pre_shared_key\" MUST be the last extension`. The previous code checked `pskNotLast` on its own, so it rejected `pskNotLast` even when `preSharedKey` was absent. The rule applies only when `pre_shared_key` is present, so the violation is `preSharedKey && pskNotLast`.\n\nThe other rules are unchanged, and each is stated separately:\n- Section 9.2: without `pre_shared_key`, the ClientHello MUST contain `signature_algorithms` and `supported_groups`.\n- Section 9.2: `supported_groups` and `key_share` must be present together.\n- Section 4.3.9: a client that offers `pre_shared_key` MUST also send `psk_key_exchange_modes`.\n- Section 4.3: no two extensions of the same type.\n\nSending `psk_key_exchange_modes` without `pre_shared_key` is not prohibited, so no rule constrains it. The 9.2 pairing rule is now independent of the no-PSK rule, instead of being nested inside it.\n\nI checked the eight counterexamples against these rules:\n- Counterexamples 1 and 2 (no PSK, `pskNotLast` set) now return true, because the ordering rule does not apply without `pre_shared_key`.\n- Counterexamples 3 through 8 (`supportedVersions` false) now return false.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- 9.2: \"supported_versions\" is REQUIRED for all ClientHello\n  let versionRequired : Bool := x.supportedVersions\n  -- 9.2: without \"pre_shared_key\", MUST contain \"signature_algorithms\" and \"supported_groups\"\n  let noPskRequires : Bool :=\n    x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)\n  -- 9.2: \"supported_groups\" present iff \"key_share\" present\n  let groupsKeySharePaired : Bool := x.supportedGroups == x.keyShare\n  -- 4.3.9: a client offering \"pre_shared_key\" MUST also send \"psk_key_exchange_modes\"\n  let pskModesPresent : Bool := !x.preSharedKey || x.pskModes\n  -- 4.3.11: \"pre_shared_key\" MUST be the last extension when present\n  let pskIsLast : Bool := !(x.preSharedKey && x.pskNotLast)\n  -- 4.3: MUST NOT be more than one extension of the same type\n  let noDuplicates : Bool := !x.duplicateType\n  versionRequired && noPskRequires && groupsKeySharePaired\n    && pskModesPresent && pskIsLast && noDuplicates\n```",
+ "input_tokens": 10772,
+ "output_tokens": 4418,
+ "cost_usd": 0.0043632,
+ "seconds": 22.51
+}

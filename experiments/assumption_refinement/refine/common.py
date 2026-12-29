@@ -41,3 +41,9 @@ def write_csv(path, header, rows):
 def read_csv(path):
     with Path(path).open(encoding="utf8", newline="") as fp:
         return list(csv.DictReader(fp))
+
+
+def write_log(name, text):
+    """Write a Lean log without the local checkout path."""
+    LOGS.mkdir(exist_ok=True)
+    (LOGS / name).write_text(text.replace(str(ROOT) + "/", ""), encoding="utf8")

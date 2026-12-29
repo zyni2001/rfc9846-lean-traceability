@@ -1,0 +1,15 @@
+{
+ "key": "c905145f8e2ad02c1948741e",
+ "purpose": "stage_c:KeyUpdateSend:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5636,
+ "text": "The two mandatory rules that constrain a client's sent KeyUpdate in this domain are:\n\n1. **Response obligation.** \"If the request_update field is set to 'update_requested', then the receiver MUST send a KeyUpdate of its own with request_update set to 'update_not_requested' prior to sending its next Application Data record.\" So if `owesResponse` holds and the client sends Application Data directly afterwards, `sends` must be `keyUpdateNotRequested`. Sending nothing, or sending `keyUpdateRequested`, violates this. If no Application Data follows, nothing is required yet.\n\n2. **No repeated request.** \"Until receiving a subsequent KeyUpdate from the peer, the sender MUST NOT send another KeyUpdate with request_update set to 'update_requested'.\" This is violated exactly when `ownRequestPending` holds and `sends` is `keyUpdateRequested`.\n\nOther points:\n- Sending `keyUpdateRequested` while owing a response is the permitted crossing case, so it is only a violation if the response rule is also broken.\n- Sending `keyUpdateNotRequested` or nothing when no response is owed is permitted, since initiating an update is optional.\n- The epoch limit is not modelled because the domain says key usage limits are far away.\n- An abort sends an alert rather than a KeyUpdate, and it sends no Application Data afterwards, so it falls under the `sends = nothing` and `thenApplicationData = false` case and violates neither rule.\n- The rules about encrypting with old keys and using new keys after a KeyUpdate have no corresponding fields in the domain, so they are not encoded.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  let respondOk : Bool :=\n    !(x.owesResponse && x.thenApplicationData) || x.sends == .keyUpdateNotRequested\n  let noRepeatRequest : Bool :=\n    !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n  respondOk && noRepeatRequest\n```",
+ "input_tokens": 2949,
+ "output_tokens": 3825,
+ "cost_usd": 0.0020668099999999997,
+ "seconds": 19.7
+}

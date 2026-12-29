@@ -2,6 +2,7 @@
   "rfc_path": "../../../rfc9846.txt",
   "axiom_checkout": "/tmp/rfc9846-lean.ZhPhoQkc",
   "axiom_revision": "a539d749c64cc7b23d894fa443c4c766e073c321",
+  "report_path": "../../../axiom_report.txt",
   "lean_bin": "elan/toolchains/leanprover--lean4---v4.35.0/bin",
   "llm": {
     "backend": "claude-cli",

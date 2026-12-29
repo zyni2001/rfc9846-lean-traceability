@@ -1,0 +1,15 @@
+{
+ "key": "93f668a6eea94bc532743fee",
+ "purpose": "stage_c:RetryRequest:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 25190,
+ "text": "The definition encodes these clauses:\n\n- **Continue only when valid.** A client must send a second ClientHello only when the HelloRetryRequest passes every check. The HelloRetryRequest must select TLS 1.3 (4.2.2, 4.2.4). A key_share that is already shared or not offered must be rejected (4.3.8). The legacy_session_id_echo and cipher_suite checks must pass (4.2.3, 4.2.4). A second HelloRetryRequest must be rejected (4.2.4). The client cannot continue when the version is absent or another value, so it must abort in those cases.\n- **Alerts named by \"abort with X\".** Under 6.2, \"abort with X\" means X must be sent if any alert is sent, so sending no alert is allowed. The named alerts are illegal_parameter for the checks in 4.2.3, 4.2.4 and 4.3.8, and unexpected_message for a second HelloRetryRequest. If a case mandates an alert, any other alert violates it.\n- **No-change rule.** A HelloRetryRequest that would leave the ClientHello unchanged requires illegal_parameter. With no cookie and no key_share, nothing changes.\n- **Generic aborts.** Where the RFC says only \"abort\" without a named alert, the alert is a SHOULD, so sending a different alert or none conforms.\n- **Assumptions.** The RFC text given does not explicitly say what to do for an absent or non-TLS-1.3 supported_versions, so I treat those cases as requiring an abort with unconstrained alert, and the alert description for missing_extension as descriptive. Where two mandated alerts conflict, only sending no alert satisfies both.\n\n```lean\ndef S (x : RetryRequest) : Bool :=\n  let noChange : Bool :=\n    !x.hasCookie && x.keyShare == RetryRequest.KeyShare.absent\n  let needIllegal : Bool :=\n    !x.echoMatches || !x.suiteOffered ||\n    x.keyShare == RetryRequest.KeyShare.alreadyShared ||\n    x.keyShare == RetryRequest.KeyShare.notOffered || noChange\n  let needUnexpected : Bool := x.secondRetry\n  let mustNotContinue : Bool :=\n    x.version != RetryRequest.Version.tls13 || needIllegal || needUnexpected\n  match x.reaction with\n  | .sendsSecondHello => !mustNotContinue\n  | .abortNoAlert => mustNotContinue\n  | .abortIllegalParameter => mustNotContinue && !needUnexpected\n  | .abortUnexpectedMessage => mustNotContinue && !needIllegal\n  | .abortMissingExtension => mustNotContinue && !needIllegal && !needUnexpected\n  | .abortOtherAlert => mustNotContinue && !needIllegal && !needUnexpected\n```",
+ "input_tokens": 9722,
+ "output_tokens": 13034,
+ "cost_usd": 0.0084612,
+ "seconds": 58.9
+}

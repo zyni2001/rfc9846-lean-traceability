@@ -1,0 +1,15 @@
+{
+ "key": "164c1de526ccec198bb5c19a",
+ "purpose": "stage_c:HelloAfterRetry:policy-split:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22570,
+ "text": "The RFC places three mandatory client rules on this situation:\n\n1. **Cipher suite (§4.2.2/§4.2.3):** the ServerHello's cipher suite MUST equal the HelloRetryRequest's, otherwise the client MUST abort with `illegal_parameter`. So `suiteMatches = false` requires that abort.\n2. **Group (§4.3.8):** when the HelloRetryRequest contained a `key_share`, the client MUST verify that the ServerHello's group equals `selected_group`, and MUST abort with `illegal_parameter` if not. So `retryHadKeyShare && !groupMatches` requires that abort.\n3. **Alert choice (§6.2):** \"abort the handshake with an X alert\" means the client MUST send X if it sends any alert. It may send no alert at all. So the permitted aborts are `abortIllegalParameter` and `abortNoAlert`. `abortOtherAlert` violates the rule, and `continues` violates it whenever an abort is required.\n\nThe RFC gives no client rule for the case where the HelloRetryRequest had no `key_share` and the group differs. The \"same group as one of the client's shares\" constraint on `server_share` is a server-side requirement, and the RFC names no client alert for it, so that case is left open and conforms. In situations with no mandatory abort, every reaction conforms, since the RFC does not require the client to continue or to abort in a valid exchange.\n\n```lean\n/-- The RFC requires the client to abort with `illegal_parameter`\n    (§4.2.3 cipher suite; §4.3.8 group when the HelloRetryRequest had a key_share). -/\ndef mustAbortIllegal (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || (x.retryHadKeyShare && !x.groupMatches)\n\n/-- Under \"abort the handshake with an X alert\" (§6.2) the client MUST send X\n    if it sends any alert, so sending no alert is also allowed. -/\ndef abortAllowed (r : HelloAfterRetry.Reaction) : Bool :=\n  r == .abortIllegalParameter || r == .abortNoAlert\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if mustAbortIllegal x then\n    abortAllowed x.reaction\n  else\n    true\n```",
+ "input_tokens": 8805,
+ "output_tokens": 5159,
+ "cost_usd": 0.0027923700000000006,
+ "seconds": 25.81
+}

@@ -1,0 +1,15 @@
+{
+ "key": "d87068b7ac4e31df3925e76f",
+ "purpose": "stage_c:SecondClientHello:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20017,
+ "text": "The second ClientHello must repeat the first one, except for the changes the RFC allows. Three mandatory rules apply:\n\n- **Key share:** If the HelloRetryRequest had a `key_share`, the client must replace the list with one entry for the selected group (§4.2.4, §4.3.8). Otherwise the list must stay unchanged, because no other key-share modification is permitted.\n- **Cookie:** If the HelloRetryRequest had a `cookie`, the client must copy its contents exactly (§4.3.2). Otherwise no cookie may be added.\n- **Unchanged fields:** `random`, `legacy_session_id`, and `cipher_suites` must be unchanged. Padding is the only optional change.\n\n§4.2.4 also says the client MUST abort with `illegal_parameter` if the HelloRetryRequest would not result in any change to the ClientHello. Sending an identical second ClientHello therefore violates a mandatory rule, so `S` is false in that case. Aborting is not a ClientHello, so this domain does not model an alert.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  let keyShareOk :=\n    if x.retryHasKeyShare then x.keyShare == .singleForSelected\n    else x.keyShare == .unchanged\n  let cookieOk :=\n    if x.retryHasCookie then x.cookie == .copied\n    else x.cookie == .absent\n  -- §4.2.4: an HelloRetryRequest that yields no change MUST cause an abort\n  let anyChange :=\n    x.keyShare != .unchanged || x.cookie != .absent || x.paddingChanged\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n    keyShareOk && cookieOk && anyChange\n```",
+ "input_tokens": 7950,
+ "output_tokens": 4042,
+ "cost_usd": 0.00222494,
+ "seconds": 21.72
+}

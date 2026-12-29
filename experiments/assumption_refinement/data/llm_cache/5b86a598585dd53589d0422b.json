@@ -1,0 +1,15 @@
+{
+ "key": "5b86a598585dd53589d0422b",
+ "purpose": "stage_c:KeyUpdateSend:exceptions:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6958,
+ "text": "## Rules that apply to a client sending a KeyUpdate\n\n1. **Response duty (§4.7.3).** If the client received a KeyUpdate with `update_requested`, it MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. The scope is only that next record. If no Application Data follows, the duty is not violated at this point. No exception applies here. The 2^48-1 limit exception (\"MUST NOT send its own KeyUpdate if that would exceed these limits and SHOULD instead ignore\") is excluded by the domain note that key usage limits are far away.\n2. **No repeated request (§4.7.3).** Until a subsequent KeyUpdate arrives from the peer, the client MUST NOT send another KeyUpdate with `update_requested`. The domain field `ownRequestPending` encodes exactly this window. No exception applies.\n3. **Not formalized.** These rules need information the domain does not carry, so they cannot be violated in this domain:\n   - Sending traffic under the next key generation after a KeyUpdate, and encrypting KeyUpdates with the old keys (no key-generation field).\n   - The 2^48-1 epoch bound and the Section 5.5 limits (excluded by the domain note).\n   - Receiving-side rules, such as the `unexpected_message` and `illegal_parameter` terminations, and the requirement to process a peer's KeyUpdate before accepting new-key traffic.\n4. **Permitted behavior.** An unsolicited `update_not_requested` is allowed. Sending nothing is allowed. Crossing KeyUpdates, where each side responds, are allowed.\n5. **Abort (§6).** Aborting means sending a fatal alert and closing the connection. An alert is not a KeyUpdate, so an abort is represented by `sends = .nothing` with `thenApplicationData = false`. Aborting does not excuse sending a KeyUpdate that rule 2 forbids.\n\n```lean\n/-- Rule 1 (RFC 9846 §4.7.3): owing a response, about to send Application Data,\n    and not sending update_not_requested first. -/\ndef violatesResponseDuty (x : KeyUpdateSend) : Bool :=\n  x.owesResponse && x.thenApplicationData &&\n    !(x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested)\n\n/-- Rule 2 (RFC 9846 §4.7.3): own update_requested still pending\n    and sending another update_requested. -/\ndef violatesRequestRepeat (x : KeyUpdateSend) : Bool :=\n  x.ownRequestPending && x.sends == KeyUpdateSend.Sends.keyUpdateRequested\n\n/-- S x = true iff the behavior violates no mandatory rule of RFC 9846 that\n    is expressible in this domain. -/\ndef S (x : KeyUpdateSend) : Bool :=\n  !(violatesResponseDuty x) && !(violatesRequestRepeat x)\n```",
+ "input_tokens": 3412,
+ "output_tokens": 7265,
+ "cost_usd": 0.0043147,
+ "seconds": 34.75
+}

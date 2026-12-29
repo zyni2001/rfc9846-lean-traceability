@@ -1,0 +1,15 @@
+{
+ "key": "f5312ba3859a4b4b35cbe0ee",
+ "purpose": "stage_c:KeyShareOffer:weaken-strengthen:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7044,
+ "text": "**Mandatory rules that apply to the client's offer (RFC 9846 §4.3.8, ClientHello):**\n\n1. Each KeyShareEntry MUST correspond to a group in `supported_groups`, so no share may use a group that is not listed. The shares MUST appear in the same order as the supported groups. Together these make `shares` an order-preserving subsequence of `supported`. The subset may be non-contiguous and may omit the most preferred groups.\n2. Clients MUST NOT offer multiple KeyShareEntry values for the same group, so `shares` must have no duplicates.\n3. An empty `client_shares` list is permitted (MAY), so the empty list must be accepted.\n\nThe remaining key-share rules (independent generation of key_exchange values, non-reuse, server-side checks, and HelloRetryRequest handling) concern fields or endpoints outside this domain, so they do not affect `S`.\n\n**Draft and checks:**\n- The first draft required `shares` to be a subsequence of `supported` and to have no duplicates. It accepts the empty list, non-contiguous subsets, and subsets that omit preferred groups, so it does not reject permitted behavior.\n- It rejects duplicates, reordered shares, and shares for unlisted groups, so it does not accept prohibited behavior.\n- I used `xs`/`ys` as variable names because `as` may be parsed as a keyword.\n\n```lean\ndef isSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | x :: xs, y :: ys =>\n    if x == y then isSubseq xs ys else isSubseq (x :: xs) ys\n\ndef noDupNat : List Nat → Bool\n  | [] => true\n  | x :: xs => !(xs.contains x) && noDupNat xs\n\ndef S (x : KeyShareOffer) : Bool :=\n  isSubseq x.shares x.supported && noDupNat x.shares\n```",
+ "input_tokens": 3453,
+ "output_tokens": 2482,
+ "cost_usd": 0.0014007299999999998,
+ "seconds": 15.56
+}

@@ -1,0 +1,15 @@
+{
+ "key": "d0bf87975f83a1ecb23a6e41",
+ "purpose": "stage_c:CcsReceive:exceptions:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15726,
+ "text": "**Rules and exceptions**\n\n1. **Drop rule (Section 5, para. 3).** An unencrypted change_cipher_spec record whose payload is the single byte 0x01 MUST be dropped without further processing when it arrives after the first ClientHello and before the peer's Finished. The window therefore covers `awaitingServerHello` and `beforeServerFinished`. The rule requires `drops`, so any other reaction violates it.\n\n2. **Abort rule for other CCS values and protected CCS (Section 5, para. 3).** Any other change_cipher_spec value, or any protected change_cipher_spec record, MUST abort the handshake with `unexpected_message`. Section 6.2 defines \"abort with an X alert\" as MUST send X *if it sends any alert*, so sending no alert is permitted. Accepted reactions are `abortUnexpectedMessage` and `abortNoAlert`. Any other alert violates the rule. This applies in every phase, because the client has always sent its first ClientHello.\n\n3. **Unexpected record type (Section 5, para. 3 and para. 2).** A change_cipher_spec record received after the peer's Finished is treated as an unexpected record type. The client MUST terminate the connection with `unexpected_message`, with the same alert latitude as rule 2. Dropping the record is not allowed. Section 5 is the specific rule for this case, so it overrides the general \"must be ignored\" wording in Appendix E.4.\n\n4. **Scope.** The phrases \"terminate\" and \"abort\" with a named alert are mandatory only for the named alert. The SHOULD-level advice to send a fatal alert (Section 6.2) is not a mandatory requirement, so sending no alert is allowed here. The \"stateless servers\" caveat concerns servers and does not affect a client.\n\nEncoded as a decision: in the drop window, a benign record must be dropped. Every other record must be aborted with `unexpected_message` or with no alert.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  let inDropWindow :=\n    x.phase == CcsReceive.Phase.awaitingServerHello ||\n    x.phase == CcsReceive.Phase.beforeServerFinished\n  let benign := !x.isProtected && x.singleByteOne\n  if inDropWindow && benign then\n    x.reaction == CcsReceive.Reaction.drops\n  else\n    x.reaction == CcsReceive.Reaction.abortUnexpectedMessage ||\n    x.reaction == CcsReceive.Reaction.abortNoAlert\n```",
+ "input_tokens": 6220,
+ "output_tokens": 4576,
+ "cost_usd": 0.0024754,
+ "seconds": 22.21
+}

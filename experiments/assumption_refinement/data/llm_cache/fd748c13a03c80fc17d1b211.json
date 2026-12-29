@@ -1,0 +1,15 @@
+{
+ "key": "fd748c13a03c80fc17d1b211",
+ "purpose": "stage_e_judge:CompatibilityMode",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 13092,
+ "text": "```json\n[{\"id\": 30, \"label\": \"permitted\", \"section\": \"E.4\", \"quote\": \"Either side can send change_cipher_spec at any time during the handshake, as they must be ignored by the peer\", \"reason\": \"The non-empty otherNonEmpty session ID satisfies the mandatory non-empty requirement, and the cached-session SHOULD is a permitted departure, while omitting the dummy change_cipher_spec is not a violation because the RFC states no mandatory client CCS rule and says either side may send it at any time.\"}]\n```",
+ "input_tokens": 5426,
+ "output_tokens": 1730,
+ "cost_usd": 0.0019500000000000001,
+ "seconds": 12.02
+}

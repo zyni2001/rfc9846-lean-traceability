@@ -1,0 +1,15 @@
+{
+ "key": "0d98c7bb9d01bed9e4fb33ab",
+ "purpose": "stage_c:KeyUpdateSend:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5727,
+ "text": "**Rules that constrain a client's KeyUpdate sending (RFC 9846 §4.7.3):**\n\n1. **Response obligation.** If the client received a KeyUpdate with `update_requested` and has not sent a KeyUpdate since (`owesResponse`), it MUST send a KeyUpdate with `update_not_requested` before its next Application Data record. The exception is that this applies only if Application Data follows (`thenApplicationData`). A `update_requested` KeyUpdate does not satisfy this rule, because the RFC requires the response to be `update_not_requested`.\n\n2. **No repeated request.** Until the client receives a subsequent KeyUpdate from the peer (`ownRequestPending`), it MUST NOT send a KeyUpdate with `update_requested`.\n\n**Out of scope or not violable from this domain:**\n- Encrypting KeyUpdate with the old keys, and sending traffic under the new keys after a KeyUpdate. The domain has no key-state field, so these cannot be violated here.\n- The epoch limit of 2^48-1 (MUST NOT exceed, SHOULD ignore the request flag). The domain states key-usage limits are far away.\n- The rule to ignore `update_requested` when it would breach the limit. It is a SHOULD and out of range anyway.\n- Receive-side rules (unexpected_message, illegal_parameter, enforcing old-key-before-new-key). The domain describes only sending.\n- Aborting. RFC 9846 permits a fatal alert on abort, and an alert is not a KeyUpdate. Because the abort path sends no Application Data, the rules above do not fire on it.\n\nThe predicate `S` is therefore false exactly when rule 1 or rule 2 is violated.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  let responseDue := x.owesResponse && x.thenApplicationData\n  let responseMissing := responseDue && !(x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested)\n  let repeatedRequest := x.ownRequestPending && (x.sends == KeyUpdateSend.Sends.keyUpdateRequested)\n  !(responseMissing || repeatedRequest)\n```",
+ "input_tokens": 2976,
+ "output_tokens": 4475,
+ "cost_usd": 0.00239246,
+ "seconds": 22.63
+}

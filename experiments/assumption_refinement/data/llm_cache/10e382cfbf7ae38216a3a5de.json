@@ -1,0 +1,15 @@
+{
+ "key": "10e382cfbf7ae38216a3a5de",
+ "purpose": "coverage:RetryRequest",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You map protocol requirements to finite behavioral models. You are strict.",
+ "prompt_chars": 17819,
+ "text": "These are judged against what the domain can express: a client's single reaction to one HelloRetryRequest.\n\n```json\n{\"covered\": [\"R-4.2.3-15\", \"R-4.2.3-17\", \"R-4.2.4-7\", \"R-4.2.4-9\", \"R-4.2.4-10\", \"R-4.2.4-11\", \"R-4.2.4-13\", \"R-4.3.8-25\", \"R-4.3.8-26\", \"R-4.3.8-27\", \"R-6.2-1\", \"R-6.2-3\", \"R-6.2-4\", \"R-6.2-6\", \"R-6.2-9\", \"R-6.2-19\", \"R-6.2-29\"]}\n```\n\n**Judgement calls**\n- **General alert rules (R-6.2-\\*):** I counted these where a point of the domain directly violates them. Examples are aborting with no alert, using the wrong alert, or continuing after a fatal error. If you want only HelloRetryRequest-specific requirements, drop all the R-6.2 ids.\n- **R-6.2-29:** this relies on `supported_versions` being mandatory in a HelloRetryRequest, so `version = absent` is a missing-extension case.\n\n**Notable exclusions**\n- **R-4.3.8-28 and R-4.3.2-4:** `sendsSecondHello` says nothing about what the second ClientHello contains.\n- **R-4.2.3-25 and R-4.2.4-8:** these require a processing order, which a single final reaction does not show.\n- **R-4.2.3-8 and R-4.2.3-19:** `legacy_version` and the compression method are fixed at their valid values.\n- **R-4.2.4-18, R-4.3.8-36 and R-4.3.8-37:** these need the later ServerHello, which the domain does not model.\n- **R-6.2-25:** `version = other` does not establish that the value is a recognized protocol version.\n- **R-6.2-5 and R-6.2-37:** the domain has no abort that lacks a named alert elsewhere in these requirements. It also cannot tell `general_error` apart from other alerts.",
+ "input_tokens": 8264,
+ "output_tokens": 2721,
+ "cost_usd": 0.060261999999999996,
+ "seconds": 21.29
+}

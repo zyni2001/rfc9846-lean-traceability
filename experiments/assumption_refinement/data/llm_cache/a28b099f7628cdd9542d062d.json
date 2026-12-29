@@ -1,0 +1,15 @@
+{
+ "key": "a28b099f7628cdd9542d062d",
+ "purpose": "stage_c:KeyUpdateSend:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6867,
+ "text": "The client's mandatory KeyUpdate rules reduce to two constraints on `sends`, so `S` is the conjunction of their negations.\n\n1. **Owed response (4.7.3):** After receiving a KeyUpdate with `update_requested`, the receiver MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. The rule binds only when the client is about to send application data (`thenApplicationData`). Sending nothing, or sending `update_requested`, in that case violates it.\n2. **No second request (4.7.3):** While its own `update_requested` is unanswered (`ownRequestPending`), the client MUST NOT send another KeyUpdate with `update_requested`.\n\nRules that the domain does not model, or that cannot be violated here, are left out:\n- The 2^48-1 epoch limit and Section 5.5 key-usage limits: the domain says these are far away.\n- The SHOULD to ignore `update_requested` when the limit would be exceeded: it is not a mandatory rule.\n- Using new keys after sending a KeyUpdate, and encrypting KeyUpdates under old keys: the domain has no field for key generation.\n- Aborting: the RFC permits an endpoint that aborts to send an alert rather than a KeyUpdate. A `sends` of `nothing` is therefore never a violation on that basis, and the domain has no abort field to encode.\n\n```lean\n/-- 4.7.3: a receiver of update_requested MUST send its own KeyUpdate with\n    update_not_requested prior to sending its next Application Data record. -/\ndef owesResponseViolated (x : KeyUpdateSend) : Bool :=\n  x.owesResponse && x.thenApplicationData &&\n    !(x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested)\n\n/-- 4.7.3: until receiving a subsequent KeyUpdate from the peer, the sender MUST NOT\n    send another KeyUpdate with request_update set to update_requested. -/\ndef secondRequestViolated (x : KeyUpdateSend) : Bool :=\n  x.ownRequestPending && x.sends == KeyUpdateSend.Sends.keyUpdateRequested\n\ndef S (x : KeyUpdateSend) : Bool :=\n  !owesResponseViolated x && !secondRequestViolated x\n```",
+ "input_tokens": 3387,
+ "output_tokens": 5664,
+ "cost_usd": 0.0035092,
+ "seconds": 27.58
+}

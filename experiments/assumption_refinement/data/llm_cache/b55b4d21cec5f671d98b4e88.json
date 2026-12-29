@@ -1,0 +1,15 @@
+{
+ "key": "b55b4d21cec5f671d98b4e88",
+ "purpose": "stage_c:AlertReceive:assume-guarantee:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5646,
+ "text": "**Assumptions and guarantees**\n\n1. **The client receives an error alert.** This is an alert listed in Section 6.2, or an unassigned code. Section 6 says such alerts \"MUST be treated as error alerts when received regardless of the AlertLevel,\" that \"Unknown Alert types MUST be treated as error alerts,\" and that the client \"MUST NOT allow any further data to be sent or received.\" The client therefore owes `errorClose`. An orderly end-of-data or ignoring the alert both violate these rules. The SHOULD to indicate an error to the application is not a mandatory rule, so it is not encoded.\n2. **The client receives `close_notify`.** Section 6 only says the client SHOULD indicate end-of-data. That is not a mandatory rule, so the client owes nothing and the clause is trivially true.\n3. **The client receives `user_canceled`.** The given text attaches no mandatory receipt rule to it. It is not a Section 6.2 alert and not an unknown code, so the clause is trivially true.\n\nThe AlertLevel field is ignored in TLS 1.3 (\"can safely be ignored\"), so no clause depends on `x.level`.\n\n```lean\ndef rfcImp (p q : Bool) : Bool := !p || q\n\ndef isErrorAlert (d : AlertReceive.Description) : Bool :=\n  d == .listedError || d == .unknownCode\n\ndef S (x : AlertReceive) : Bool :=\n  -- 1. error alerts (Sec. 6.2 or unknown) MUST be treated as errors; no further data\n  rfcImp (isErrorAlert x.description) (x.reaction == .errorClose) &&\n  -- 2. close_notify: only a SHOULD (indicate end-of-data), so no mandatory constraint\n  rfcImp (x.description == .closeNotify) true &&\n  -- 3. user_canceled: no mandatory receipt rule in the given text\n  rfcImp (x.description == .userCanceled) true\n```\n\n```lean\ndef rfcImp (p q : Bool) : Bool := !p || q\n\ndef isErrorAlert (d : AlertReceive.Description) : Bool :=\n  d == .listedError || d == .unknownCode\n\ndef S (x : AlertReceive) : Bool :=\n  rfcImp (isErrorAlert x.description) (x.reaction == .errorClose) &&\n  rfcImp (x.description == .closeNotify) true &&\n  rfcImp (x.description == .userCanceled) true\n```",
+ "input_tokens": 2962,
+ "output_tokens": 4437,
+ "cost_usd": 0.0023729400000000005,
+ "seconds": 23.34
+}

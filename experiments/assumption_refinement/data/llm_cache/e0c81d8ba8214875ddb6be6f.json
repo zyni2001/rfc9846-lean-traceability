@@ -1,0 +1,15 @@
+{
+ "key": "e0c81d8ba8214875ddb6be6f",
+ "purpose": "stage_c:HelloExtensions:assume-guarantee:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4427,
+ "text": "The client obligations that the domain can express come from the ClientHello rules in Section 9.2 and the duplicate-extension and pre_shared_key-ordering rules. Each one is encoded as a trigger-guarantee implication, and `S` is their conjunction:\n\n1. **supported_versions is REQUIRED in every ClientHello.** Trigger: always. Guarantee: `supportedVersions`.\n2. **Attempting negotiation without a PSK.** Trigger: `supportedVersions` and not `preSharedKey`. Guarantee: `signatureAlgorithms` and `supportedGroups`.\n3. **supported_groups and key_share go together.** Trigger: `supportedVersions`. Guarantee: `supportedGroups` iff `keyShare`. An empty key_share list is still a present extension, so it is not a violation.\n4. **PSK requires psk_key_exchange_modes.** Trigger: `preSharedKey`. Guarantee: `pskModes`.\n5. **pre_shared_key MUST be last.** Trigger: always. Guarantee: not `pskNotLast`.\n6. **No duplicate extension types.** Trigger: always. Guarantee: not `duplicateType`.\n\nThe `missing_extension` abort applies to servers, and the server_name, cookie, and signature_algorithms_cert obligations have no fields in this domain, so they are not encoded. Nothing in the domain depends on the abort-alert wording.\n\n```lean\n/-- Material implication on Bool. -/\ndef imp (p q : Bool) : Bool := !p || q\n\ndef S (x : HelloExtensions) : Bool :=\n  -- (1) Trigger: every ClientHello. Guarantee: supported_versions is present.\n  x.supportedVersions &&\n  -- (2) Trigger: attempting TLS 1.3 without PSK.\n  --     Guarantee: signature_algorithms and supported_groups are present.\n  imp (x.supportedVersions && !x.preSharedKey)\n      (x.signatureAlgorithms && x.supportedGroups) &&\n  -- (3) Trigger: attempting TLS 1.3.\n  --     Guarantee: supported_groups present iff key_share present.\n  imp x.supportedVersions (x.supportedGroups == x.keyShare) &&\n  -- (4) Trigger: pre_shared_key present.\n  --     Guarantee: psk_key_exchange_modes present.\n  imp x.preSharedKey x.pskModes &&\n  -- (5) Trigger: every ClientHello.\n  --     Guarantee: pre_shared_key is not followed by any extension.\n  !x.pskNotLast &&\n  -- (6) Trigger: every ClientHello.\n  --     Guarantee: no two extensions share a type.\n  !x.duplicateType\n```",
+ "input_tokens": 2647,
+ "output_tokens": 5236,
+ "cost_usd": 0.0031472,
+ "seconds": 24.38
+}

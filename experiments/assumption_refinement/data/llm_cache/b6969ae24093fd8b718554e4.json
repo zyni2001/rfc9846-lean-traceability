@@ -1,0 +1,15 @@
+{
+ "key": "b6969ae24093fd8b718554e4",
+ "purpose": "stage_c:CcsReceive:exceptions:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15726,
+ "text": "**Rules and exceptions (Section 5, with Section 6.2 for alerts):**\n\n1. **Drop rule.** An unencrypted change_cipher_spec record whose payload is the single byte 0x01 MUST be dropped, at any time after the first ClientHello and before the peer's Finished. The window covers `awaitingServerHello` and `beforeServerFinished`. Only `drops` conforms here.\n2. **Abort rule (inside the window).** Any other change_cipher_spec value, or any protected change_cipher_spec record, MUST abort the handshake with `unexpected_message`. Per 6.2, \"abort ... with an X alert\" means the endpoint MUST send X if it sends any alert. So `abortUnexpectedMessage` conforms, and `abortNoAlert` conforms because sending no alert is permitted. `abortOtherAlert` and `drops` violate the rule.\n3. **Outside the window.** A change_cipher_spec record received after the peer's Finished (`afterServerFinished`) is an unexpected record type. Section 5 says the client MUST terminate the connection with `unexpected_message`. This applies whether the record is protected or not, and whether or not its payload is 0x01. The same 6.2 reading applies, so `abortUnexpectedMessage` and `abortNoAlert` conform, and `drops` and `abortOtherAlert` violate. The \"before the first ClientHello\" case is outside this domain because the structure assumes the first ClientHello has been sent.\n4. **Appendix E.4.** Its statements that change_cipher_spec \"must be ignored by the peer\" and that the server must send one in compatibility mode are consistent with rule 1. They add no further client-side requirement that changes the result.\n\nThe encoding below keeps these as one case split. Inside the window, a plain 0x01 record must be dropped. Every other case must abort with `unexpected_message` or with no alert.\n\n```lean\ndef inEarlyWindow (p : CcsReceive.Phase) : Bool :=\n  p == .awaitingServerHello || p == .beforeServerFinished\n\n/-- Under 6.2, \"abort with an X alert\" permits sending no alert, but any alert sent must be X. -/\ndef abortReaction (r : CcsReceive.Reaction) : Bool :=\n  r == .abortUnexpectedMessage || r == .abortNoAlert\n\ndef S (x : CcsReceive) : Bool :=\n  if inEarlyWindow x.phase && !x.isProtected && x.singleByteOne then\n    x.reaction == .drops\n  else\n    abortReaction x.reaction\n```",
+ "input_tokens": 6217,
+ "output_tokens": 4565,
+ "cost_usd": 0.0024693,
+ "seconds": 22.68
+}

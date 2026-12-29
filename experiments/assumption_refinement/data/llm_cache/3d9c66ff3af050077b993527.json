@@ -1,0 +1,15 @@
+{
+ "key": "3d9c66ff3af050077b993527",
+ "purpose": "stage_c:RetryRequest:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 25305,
+ "text": "The client must not continue when any of these holds: echo mismatch, cipher suite not offered, a `key_share` that is already shared or not offered, a HelloRetryRequest that would change nothing, a second HelloRetryRequest, or a version other than TLS 1.3. In those cases it must abort. Otherwise it must send the second ClientHello.\n\nThe abort alerts follow the RFC's own phrasing:\n- \"abort with an X alert\" means the client sends X or sends no alert.\n- A bare \"abort\" means any abort reaction conforms, because the alert is only a SHOULD.\n\nEcho mismatch, cipher suite, `key_share` violations and the no-change rule carry `illegal_parameter`. A second HelloRetryRequest carries `unexpected_message`. When both specific alerts apply, only `abortNoAlert` satisfies both. For a missing or unoffered `supported_versions`, the excerpt names no alert, so any abort conforms.\n\n```lean\n/-- Mandatory abort with \"illegal_parameter\": echo mismatch, cipher suite not offered (4.2.3),\n    key_share already shared or not offered (4.2.4, 4.3.8), or a HelloRetryRequest that\n    changes nothing (no key_share and no cookie). -/\ndef helloRetryMustIllegal (x : RetryRequest) : Bool :=\n  (!x.echoMatches) || (!x.suiteOffered)\n  || (x.keyShare == .alreadyShared) || (x.keyShare == .notOffered)\n  || ((x.keyShare == .absent) && (!x.hasCookie))\n\n/-- Mandatory abort with \"unexpected_message\": a second HelloRetryRequest (4.2.4). -/\ndef helloRetryMustUnexpected (x : RetryRequest) : Bool :=\n  x.secondRetry\n\n/-- The client must abort (cannot continue) when the version is not TLS 1.3 (4.2.4). -/\ndef helloRetryVersionBad (x : RetryRequest) : Bool :=\n  !(x.version == .tls13)\n\n/-- Some abort is mandatory. -/\ndef helloRetryMustAbort (x : RetryRequest) : Bool :=\n  helloRetryMustIllegal x || helloRetryMustUnexpected x || helloRetryVersionBad x\n\n/-- S x = true iff the client's reaction violates no mandatory rule. -/\ndef S (x : RetryRequest) : Bool :=\n  if !(helloRetryMustAbort x) then\n    (x.reaction == .sendsSecondHello)\n  else\n    (!(x.reaction == .sendsSecondHello))\n    && ((!(helloRetryMustIllegal x)) || (x.reaction == .abortIllegalParameter) || (x.reaction == .abortNoAlert))\n    && ((!(helloRetryMustUnexpected x)) || (x.reaction == .abortUnexpectedMessage) || (x.reaction == .abortNoAlert))\n```",
+ "input_tokens": 9748,
+ "output_tokens": 18152,
+ "cost_usd": 0.00929773,
+ "seconds": 81.17
+}

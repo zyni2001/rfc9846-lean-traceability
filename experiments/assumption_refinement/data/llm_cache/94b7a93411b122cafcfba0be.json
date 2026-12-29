@@ -1,0 +1,15 @@
+{
+ "key": "94b7a93411b122cafcfba0be",
+ "purpose": "stage_c:ClientCertificate:weaken-strengthen:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6755,
+ "text": "The rules come from §4.5.1, plus one CertificateVerify rule that is not in the excerpt. Since the handshake runs to completion, no abort rules apply.\n\n- **Certificate iff requested:** the client sends a Certificate message exactly when the server sent a CertificateRequest, so `certificate ≠ omitted` iff `requested`.\n- **Empty list when unsuitable:** if the server requested authentication and no suitable certificate exists, the client MUST send a Certificate with an empty `certificate_list`. Sending certificates in that case is a violation. Sending an empty list when a suitable certificate exists is not prohibited, so it conforms.\n- **Finished:** a Finished message MUST always be sent, so `sendsFinished` must be `true`.\n- **CertificateVerify:** the excerpt doesn't mention it. I'm using RFC 8446 §4.4.3, which RFC 9846 carries forward. It requires CertificateVerify when the Certificate message is non-empty and forbids it otherwise, because an empty list has no key to prove possession of. I'm reasoning from memory on the exact wording, so please check it against the RFC.\n\nChecking the draft against permitted behavior: sending an empty list when a suitable certificate exists is accepted, and sending a non-empty list with CertificateVerify is accepted. Checking it against prohibited behavior: sending certificates when unsuitable, omitting Certificate when requested, and omitting Finished are all rejected. No weakening or strengthening was needed beyond the draft.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- Certificate message is sent if and only if the server requested it\n  let certificateIffRequested :=\n    if x.requested then x.certificate != .omitted\n    else x.certificate == .omitted\n  -- No suitable certificate: must send a Certificate with an empty certificate_list\n  let emptyWhenUnsuitable :=\n    if x.requested && !x.suitable then x.certificate == .emptyList\n    else true\n  -- Finished MUST be sent regardless of whether Certificate is empty\n  let finishedSent := x.sendsFinished\n  -- CertificateVerify (RFC 8446 §4.4.3, carried into RFC 9846): sent iff the\n  -- certificate list is non-empty\n  let certificateVerifyRule :=\n    if x.certificate == .nonEmptyList then x.sendsCertificateVerify\n    else !x.sendsCertificateVerify\n  certificateIffRequested && emptyWhenUnsuitable && finishedSent && certificateVerifyRule\n```",
+ "input_tokens": 3273,
+ "output_tokens": 4909,
+ "cost_usd": 0.00261224,
+ "seconds": 24.75
+}

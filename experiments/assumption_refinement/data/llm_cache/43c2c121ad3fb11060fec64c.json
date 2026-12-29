@@ -1,0 +1,15 @@
+{
+ "key": "43c2c121ad3fb11060fec64c",
+ "purpose": "match:tls.Client",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You audit a Lean 4 formalization of a TLS 1.3 client against RFC 9846. You are precise and cite exact text.",
+ "prompt_chars": 6568,
+ "text": "```json\n[\n  {\"note\": 10, \"proposal\": null, \"reason\": \"No proposal covers sending CCS before building the retry. #26 concerns CCS being unconditional, not its ordering on retry.\"},\n  {\"note\": 11, \"proposal\": 23, \"reason\": \"Both describe the delayed switch to handshake write keys, so alerts about the server's flight go out in plaintext.\"},\n  {\"note\": 12, \"proposal\": 25, \"reason\": \"Both describe answering update requests with no 2^48-1 bound on the send epoch.\"},\n  {\"note\": 13, \"proposal\": 18, \"reason\": \"Both describe a write with finishingMessage deferring the owed KeyUpdate.\"}\n]\n```",
+ "input_tokens": 3287,
+ "output_tokens": 441,
+ "cost_usd": 0.017554,
+ "seconds": 6.82
+}

@@ -1,0 +1,15 @@
+{
+ "key": "a222515ded701c9ca12918e9",
+ "purpose": "stage_e_judge:ClientCertificate",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 15983,
+ "text": "The server requested a certificate and the client has no suitable one. Section 4.5.1 requires the client to send a Certificate with an empty `certificate_list` in that case. Sending `nonEmptyList` breaks that MUST, so the point is prohibited. The CertificateVerify and Finished flags don't change the outcome, since the Certificate choice alone violates the rule.\n\n```json\n[{\"id\": 35, \"label\": \"prohibited\", \"section\": \"4.5.1\", \"quote\": \"MUST send a Certificate message containing no certificates\", \"reason\": \"The server requested client authentication but the client has no suitable certificate, so the RFC mandates an empty certificate_list, and sending a non-empty certificate list violates that MUST.\"}]\n```",
+ "input_tokens": 6245,
+ "output_tokens": 761,
+ "cost_usd": 0.0016293000000000002,
+ "seconds": 7.11
+}

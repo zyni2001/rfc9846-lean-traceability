@@ -1,0 +1,15 @@
+{
+ "key": "509c6601ef935056f7b3298a",
+ "purpose": "stage_c:ClientCertificate:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6657,
+ "text": "The quoted text is from RFC 8446 (TLS 1.3), Section 4.4.2, not RFC 9846. I formalized the quoted clauses and used the rest of the client-authentication rules from RFC 8446 Section 4.4.3 (CertificateVerify), since the domain includes that field.\n\nThe rules I encoded:\n\n- **Certificate presence:** The client MUST send a Certificate message if and only if the server requested it. So `requested = false` requires `omitted`, and `requested = true` requires a sent message.\n- **Requested, no suitable certificate:** The client MUST send an empty `certificate_list`.\n- **Requested, suitable certificate:** The quoted text says an empty list is what a client sends when it has no appropriate certificate. I read that as requiring a non-empty list here. This is an interpretation, not an explicit MUST.\n- **CertificateVerify:** Required when the Certificate message is non-empty (RFC 8446 Section 4.4.3). Nothing in the quoted clauses forbids sending it otherwise, so I do not forbid it.\n- **Finished:** MUST always be sent, regardless of whether the Certificate is empty.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  let certOk : Bool :=\n    if x.requested then\n      if x.suitable then\n        x.certificate == ClientCertificate.Certificate.nonEmptyList\n      else\n        x.certificate == ClientCertificate.Certificate.emptyList\n    else\n      x.certificate == ClientCertificate.Certificate.omitted\n  let cvOk : Bool :=\n    if x.certificate == ClientCertificate.Certificate.nonEmptyList then\n      x.sendsCertificateVerify\n    else\n      true\n  certOk && cvOk && x.sendsFinished\n```",
+ "input_tokens": 3240,
+ "output_tokens": 3935,
+ "cost_usd": 0.0026153,
+ "seconds": 21.01
+}

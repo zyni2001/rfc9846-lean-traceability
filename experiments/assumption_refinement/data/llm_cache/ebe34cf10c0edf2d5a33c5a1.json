@@ -1,0 +1,15 @@
+{
+ "key": "ebe34cf10c0edf2d5a33c5a1",
+ "purpose": "stage_c:CompatibilityMode:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 9772,
+ "text": "**Mandatory rules applied (RFC 9846 §4.2.2, legacy_session_id and compatibility mode):**\n\n1. **Non-compatibility mode:** the text says \"Otherwise, it MUST be set as a zero-length list.\" So `sessionId` must be `empty`. This overrides the SHOULD about cached sessions.\n2. **Compatibility mode, cached session present:** the field \"MUST be non-empty.\" The client SHOULD send the cached value, so `cachedValue`, `fresh32`, and `otherNonEmpty` all conform. Only `empty` violates.\n3. **Compatibility mode, no cached session:** the client \"MUST generate a new 32-byte value,\" so only `fresh32` conforms. `cachedValue` is impossible without a cache.\n4. **Dummy change_cipher_spec:** the RFC states that in middlebox compatibility mode the client sends a dummy CCS before its second flight. Read as an unconditional statement, this is mandatory when `compatMode` is true. Outside compatibility mode the RFC does not require a CCS, and sending one is not prohibited, so either value conforms.\n\n**Permitted but not required (conforming):** sending a non-empty legacy_session_id in compatibility mode with a cache (SHOULD departure), using an unpredictable or non-random value (the SHOULD on unpredictability is non-mandatory), and sending or omitting the CCS outside compatibility mode.\n\n```lean\ndef S (x : CompatibilityMode) : Bool :=\n  let sid := x.sessionId\n  let sidOk : Bool :=\n    if x.compatMode then\n      if x.hasCachedOldSession then\n        sid != CompatibilityMode.SessionId.empty\n      else\n        sid == CompatibilityMode.SessionId.fresh32\n    else\n      sid == CompatibilityMode.SessionId.empty\n  let cachedOk : Bool :=\n    sid != CompatibilityMode.SessionId.cachedValue || x.hasCachedOldSession\n  let ccsOk : Bool :=\n    !x.compatMode || x.sendsCcs\n  sidOk && cachedOk && ccsOk\n```",
+ "input_tokens": 4371,
+ "output_tokens": 5934,
+ "cost_usd": 0.00313553,
+ "seconds": 29.03
+}

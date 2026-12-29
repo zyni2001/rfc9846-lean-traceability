@@ -1,0 +1,15 @@
+{
+ "key": "1f7c3a65cc932113b29caa52",
+ "purpose": "stage_c:SignatureOffer:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16566,
+ "text": "The offer is a list of category codes, so the mandatory rules reduce to three checks:\n\n1. **Syntax bound.** `supported_signature_algorithms<2..2^16-2>` bounds the vector's byte length. Each entry is two bytes, so the list holds between 1 and 32767 entries.\n2. **Category 3 must not be offered.** The RFC says the deprecated TLS 1.2 pairs (MD5, SHA-224, DSA) \"MUST NOT be offered or negotiated by any implementation.\"\n3. **Legacy SHA-1 entries (category 2) go last.** Clients offering them \"MUST list them as the lowest priority (listed after all other algorithms).\" Legacy entries are otherwise permitted \"for backward compatibility,\" and the SHOULD NOT on negotiation is not a mandatory rule. Category 0 and category 1 entries are permitted, since the RFC says RSASSA-PKCS1-v1_5 values MAY appear for backward compatibility.\n\nThe helper `sigOrderOk` walks the list and tracks whether a legacy entry has been seen. Any category 0 or 1 entry after a legacy one fails. Any value other than 0, 1, or 2 fails, which covers category 3 and codes outside the domain. The MUST on sending `signature_algorithms` for certificate authentication is satisfied by the existence of the offer itself, so it adds no condition on the list.\n\n```lean\ndef sigOrderOk : Bool → List Nat → Bool\n  | _, [] => true\n  | seenLegacy, c :: cs =>\n    if c == 2 then sigOrderOk true cs\n    else if c == 0 || c == 1 then (!seenLegacy && sigOrderOk seenLegacy cs)\n    else false\n\ndef S (x : SignatureOffer) : Bool :=\n  decide (1 ≤ x.schemes.length) &&\n  decide (x.schemes.length ≤ 32767) &&\n  sigOrderOk false x.schemes\n```",
+ "input_tokens": 7057,
+ "output_tokens": 3112,
+ "cost_usd": 0.0017521499999999998,
+ "seconds": 16.15
+}

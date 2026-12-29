@@ -1,0 +1,15 @@
+{
+ "key": "f92957d906603f0b49719431",
+ "purpose": "stage_c:SignatureCheck:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6529,
+ "text": "The client's mandatory duties here come from the receiver rules in §4.4.3 (the RFC's CertificateVerify section, labeled 4.5.2 in the supplied text):\n\n- **Verification is mandatory.** The receiver MUST verify the signature. If verification fails, it MUST terminate the handshake with `decrypt_error`. A failed verification is therefore a `verifies = false` case that requires `abortDecryptError`.\n- **SHA-1 is never valid here.** SHA-1 MUST NOT be used in CertificateVerify signatures, and the legacy SHA-1 schemes are \"not valid for CertificateVerify signatures.\" A receiver must treat a `sha1Legacy` signature as a failed verification, so it also requires `abortDecryptError` even if the arithmetic would verify.\n- **Non-violations.** Accepting a valid, non-SHA-1 signature conforms. Rejecting with `decrypt_error` is always conforming. The `offered` field and the `fitsKey` compatibility rule bind the sender (the server's offer obligation and key-compatibility MUST), not the client's reaction, so they do not change the verdict.\n\nSo `S x` is true exactly when the client's reaction is `abortDecryptError` whenever the scheme is SHA-1 or the signature does not verify. The supplied text is the TLS 1.3 CertificateVerify section; I applied it as written.\n\n```lean\ndef S (x : SignatureCheck) : Bool :=\n  !(x.scheme == .sha1Legacy || !x.verifies) || x.reaction == .abortDecryptError\n```",
+ "input_tokens": 3266,
+ "output_tokens": 4131,
+ "cost_usd": 0.00222279,
+ "seconds": 20.77
+}

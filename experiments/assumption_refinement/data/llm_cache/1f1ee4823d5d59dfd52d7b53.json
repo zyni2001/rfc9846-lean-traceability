@@ -1,0 +1,15 @@
+{
+ "key": "1f1ee4823d5d59dfd52d7b53",
+ "purpose": "stage_c:SecondClientHello:exceptions:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20108,
+ "text": "## Rules and exceptions\n\nThe text supplied is from RFC 8446, the TLS 1.3 specification. RFC 9846 is cited in the request, so I've formalized the supplied text.\n\n**R1. Base rule (§4.2.2).** The client MUST send the same ClientHello without modification, except for the listed exceptions.\n- Random is not excepted, so `sameRandom` must hold.\n- legacy_session_id is not excepted, so `sameSessionId` must hold.\n- cipher_suites is not excepted, so `sameSuites` must hold. The SHOULD about PSK hash suites is not mandatory and does not affect `S`.\n\n**R2. key_share (§4.2.2, §4.3.8).** The exception applies only if the HRR contained key_share. Then the client MUST replace the list with a single KeyShareEntry for the selected group. Leaving the list unchanged, or changing it some other way, violates this. If the HRR had no key_share, no exception applies, so the list must be unchanged.\n\n**R3. cookie (§4.2.2, §4.3.2).** If the HRR contained a cookie, the client MUST copy its contents into the new ClientHello, so `copied` is required. If the HRR had no cookie, the client must not include one, so `absent` is required. Including one would be a modification not covered by any exception.\n\n**R4. Padding (§4.2.2).** Adding, removing, or resizing padding is optional, so any value of `paddingChanged` conforms.\n\n**R5. Other modifications (§4.2.2).** The \"future extension\" exception is empty in this domain, so no other modification is permitted.\n\n**R6. Abort when the HRR causes no change (§4.2.4).** The client MUST abort with `illegal_parameter` if the HRR would not result in any change to the ClientHello. In this domain the only HRR-driven changes are key_share and cookie. So if the HRR had neither, the client must abort, and sending a second ClientHello violates that MUST. The domain states that this is \"after a valid HelloRetryRequest\", and I've read that as excluding such an HRR. Under that reading, `S` returns false for this case. If the domain instead assumes the HRR is always valid, the `retryHasKeyShare || retryHasCookie` conjunct should be dropped.\n\nPer §6, an abort is permitted to carry the alert. The domain has no field for an abort, so `S` only judges the second ClientHello.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n  (x.retryHasKeyShare || x.retryHasCookie) &&\n  (if x.retryHasKeyShare then x.keyShare == .singleForSelected\n   else x.keyShare == .unchanged) &&\n  (if x.retryHasCookie then x.cookie == .copied\n   else x.cookie == .absent)\n```",
+ "input_tokens": 7980,
+ "output_tokens": 7847,
+ "cost_usd": 0.004128689999999999,
+ "seconds": 38.36
+}

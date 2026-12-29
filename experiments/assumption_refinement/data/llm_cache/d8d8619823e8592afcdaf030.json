@@ -1,0 +1,15 @@
+{
+ "key": "d8d8619823e8592afcdaf030",
+ "purpose": "stage_c:SecondClientHello:assume-guarantee:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20110,
+ "text": "**Assumptions and guarantees**\n\nThe second ClientHello is the first ClientHello \"without modification, except as follows\" (4.2.2). Its exceptions are the key_share replacement, the cookie copy, optional padding changes, and any future extension modifications. The domain has no early_data or pre_shared_key, so only the first three apply.\n\n1. **Assumption:** always. **Guarantee:** `sameRandom`. The random field is not among the listed exceptions.\n2. **Assumption:** always. **Guarantee:** `sameSessionId`. The legacy_session_id is not among the exceptions.\n3. **Assumption:** always. **Guarantee:** `sameSuites`. The cipher_suites list is not among the exceptions.\n4. **Assumption:** the HelloRetryRequest contained key_share. **Guarantee:** the client replaces the shares with one new entry for the selected group (`singleForSelected`).\n5. **Assumption:** the HelloRetryRequest did not contain key_share. **Guarantee:** client_shares is `unchanged`, since no exception applies.\n6. **Assumption:** the HelloRetryRequest contained cookie. **Guarantee:** the client sends a cookie copied from it (`copied`).\n7. **Assumption:** the HelloRetryRequest did not contain cookie. **Guarantee:** no cookie is sent (`absent`). Sending one has no source, and the initial ClientHello had none.\n8. **Assumption:** the HelloRetryRequest contained neither key_share nor cookie. **Guarantee:** none. The HelloRetryRequest would not change the ClientHello, so the client MUST abort with `illegal_parameter`. A second ClientHello is therefore non-conforming here, and the implication is false.\n9. **paddingChanged** is unconstrained, because padding changes are optional.\n\nThe selected-group checks that lead to an abort are not represented in the domain, so they are not modeled.\n\n```lean\ndef impl (a b : Bool) : Bool := !a || b\n\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n  impl x.retryHasKeyShare (x.keyShare == .singleForSelected) &&\n  impl (!x.retryHasKeyShare) (x.keyShare == .unchanged) &&\n  impl x.retryHasCookie (x.cookie == .copied) &&\n  impl (!x.retryHasCookie) (x.cookie == .absent) &&\n  (x.retryHasKeyShare || x.retryHasCookie)\n```",
+ "input_tokens": 7977,
+ "output_tokens": 7328,
+ "cost_usd": 0.0038684,
+ "seconds": 35.84
+}

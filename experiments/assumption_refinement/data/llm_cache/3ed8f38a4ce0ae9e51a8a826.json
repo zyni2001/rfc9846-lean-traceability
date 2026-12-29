@@ -1,0 +1,15 @@
+{
+ "key": "3ed8f38a4ce0ae9e51a8a826",
+ "purpose": "stage_c:CcsReceive:policy-split:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4509,
+ "text": "The RFC gives two mandatory outcomes for a change_cipher_spec record received by a client that has sent its first ClientHello:\n\n1. **Drop.** An unencrypted record consisting of the single byte 0x01, received before the peer's Finished, MUST be dropped. The window is the `awaitingServerHello` and `beforeServerFinished` phases. `afterServerFinished` is outside it.\n2. **Abort with `unexpected_message`.** Any other change_cipher_spec value, any protected change_cipher_spec record, and any change_cipher_spec received after the peer's Finished MUST abort with `unexpected_message`. The last case is covered by the rule that such a record is treated as an unexpected record type, which MUST terminate the connection with that alert.\n\nThe encoding treats the alert requirement as a requirement on the alert named in the RFC. The other reactions (`abortOtherAlert`, `abortNoAlert`) are therefore non-conforming in the abort cases, and `abortUnexpectedMessage` is the only conforming abort. The RFC leaves nothing open for these situations, so no policy choice is encoded.\n\n```lean\ndef inWindow (p : CcsReceive.Phase) : Bool :=\n  p == .awaitingServerHello || p == .beforeServerFinished\n\ndef ccsMustDrop (x : CcsReceive) : Bool :=\n  (!x.isProtected) && x.singleByteOne && inWindow x.phase\n\ndef S (x : CcsReceive) : Bool :=\n  if ccsMustDrop x then\n    x.reaction == .drops\n  else\n    x.reaction == .abortUnexpectedMessage\n```",
+ "input_tokens": 2516,
+ "output_tokens": 5522,
+ "cost_usd": 0.0032640000000000004,
+ "seconds": 27.81
+}

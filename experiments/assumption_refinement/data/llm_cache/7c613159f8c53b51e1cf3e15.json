@@ -1,0 +1,15 @@
+{
+ "key": "7c613159f8c53b51e1cf3e15",
+ "purpose": "stage_c:KeyShareOffer:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6946,
+ "text": "The rules that apply to a client's `key_share` offer, given only the two lists in the domain, are:\n\n- **Subset and order:** each share's group must be in `supported_groups`, and the shares must appear in the same relative order. That makes `shares` a subsequence of `supported`. The RFC calls this \"a non-contiguous subset\" in the \"same order.\"\n- **No duplicates:** \"Clients MUST NOT offer multiple KeyShareEntry values for the same group.\"\n- **Syntax bounds:** `named_group_list<2..2^16-1>` is a byte-length bound, and each NamedGroup is 2 bytes, so the list has between 1 and 32767 groups. `client_shares<0..2^16-1>` bounds the total byte length. Each KeyShareEntry takes at least 5 bytes (2 for the group, 2 for the length prefix, and at least 1 for `key_exchange`), so `5 * shares.length ≤ 65535` is a necessary condition. The domain does not carry `key_exchange` sizes, so this check cannot be exact.\n- **Empty shares are allowed:** the RFC says clients MAY send an empty `client_shares` list, so the empty list passes.\n\nRules about key generation, key reuse, and alerts are not visible in this domain, so they are not checked.\n\n```lean\n/-- `isSubseq xs ys`: `xs` is a (not necessarily contiguous) subsequence of `ys`. -/\ndef isSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs => if a == b then isSubseq as bs else isSubseq (a :: as) bs\ntermination_by xs ys => xs.length + ys.length\ndecreasing_by all_goals simp_wf <;> omega\n\n/-- `noDupGroups xs`: no group value occurs twice in `xs`. -/\ndef noDupGroups : List Nat → Bool\n  | [] => true\n  | a :: as => !(as.contains a) && noDupGroups as\n\n/-- `S x = true` iff the client's key_share offer violates no mandatory rule\n    of RFC 9846 that is expressible on this domain. -/\ndef S (x : KeyShareOffer) : Bool :=\n  -- named_group_list<2..2^16-1>: 2 bytes per NamedGroup, so 1..32767 groups\n  decide (1 ≤ x.supported.length) &&\n  decide (2 * x.supported.length ≤ 65535) &&\n  -- client_shares<0..2^16-1>: each KeyShareEntry is at least 5 bytes\n  decide (5 * x.shares.length ≤ 65535) &&\n  -- MUST NOT offer multiple KeyShareEntry values for the same group\n  noDupGroups x.shares &&\n  -- MUST correspond to supported groups and appear in the same order\n  isSubseq x.shares x.supported\n```",
+ "input_tokens": 3415,
+ "output_tokens": 5113,
+ "cost_usd": 0.0027150900000000003,
+ "seconds": 26.01
+}

@@ -1,0 +1,15 @@
+{
+ "key": "1b3a811fd60692b7976c1826",
+ "purpose": "stage_c:HelloAfterRetry:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5214,
+ "text": "The relation has two cases, based on whether the ServerHello matches the HelloRetryRequest and the client's first offer.\n\n**Permitted behaviors by situation:**\n\n- **Both checks pass** (`suiteMatches` and `groupMatches` true): the RFC contains no mandatory reaction here, so every reaction conforms, including continuing, aborting with any alert, or aborting silently.\n- **Cipher suite mismatch** (`suiteMatches` false): §4.2.4 says the client \"MUST check that the cipher suite supplied in the ServerHello is the same as that in the HelloRetryRequest and otherwise abort the handshake with an 'illegal_parameter' alert.\" Continuing, aborting with another alert, or aborting without an alert all violate this. Only `abortIllegalParameter` conforms.\n- **Group mismatch** (`groupMatches` false): the key_share rules (§4.2.8) require the ServerHello's group to be the one selected by the HelloRetryRequest, or, when the HelloRetryRequest had no key_share, one the client sent a share for. A mismatch requires an `illegal_parameter` abort, so only `abortIllegalParameter` conforms.\n- **Both mismatched:** the same rule applies, so only `abortIllegalParameter` conforms.\n\n`retryHadKeyShare` does not change the requirement. The `groupMatches` field already encodes the group condition for both HelloRetryRequest forms.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then\n    true\n  else\n    x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 2866,
+ "output_tokens": 6696,
+ "cost_usd": 0.003921,
+ "seconds": 33.16
+}

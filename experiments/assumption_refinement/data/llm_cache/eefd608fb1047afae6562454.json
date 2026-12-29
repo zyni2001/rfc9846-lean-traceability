@@ -1,0 +1,15 @@
+{
+ "key": "eefd608fb1047afae6562454",
+ "purpose": "stage_c:KeyUpdateReceive:assume-guarantee:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6184,
+ "text": "**Assumptions and guarantees** (RFC 9846 §4.7.3, with §6 alert rules):\n\n1. **Body length is not one byte** (zero or two). `KeyUpdate` is a struct holding one `KeyUpdateRequest` enum, so any other length cannot be parsed. Peers that cannot parse a message MUST abort with `decode_error`. Guarantee: `abortDecodeError`.\n2. **Body is one byte with a value other than 0 or 1** (2 or 255). The RFC says any other `request_update` value MUST terminate the connection with `illegal_parameter`. Guarantee: `abortIllegalParameter`.\n3. **Body is one byte, value 0 (`update_not_requested`).** The receiver MUST update its receiving keys. No response is mandated, so either \"updates without response\" or \"updates and records a permitted optional KeyUpdate\" conforms.\n4. **Body is one byte, value 1 (`update_requested`).** The receiver MUST update its receiving keys and MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. Guarantee: `updatesOwesResponse`.\n\nEach pair is encoded as `¬assumption ∨ guarantee`, and `S` is their conjunction.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  let badLength : Bool := !(x.bodyLength == .one)\n  let unknownValue : Bool :=\n    x.bodyLength == .one && (x.firstByte == .b2 || x.firstByte == .b255)\n  let notRequested : Bool :=\n    x.bodyLength == .one && x.firstByte == .b0\n  let requested : Bool :=\n    x.bodyLength == .one && x.firstByte == .b1\n  (!badLength || x.reaction == .abortDecodeError) &&\n  (!unknownValue || x.reaction == .abortIllegalParameter) &&\n  (!notRequested || (x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse)) &&\n  (!requested || x.reaction == .updatesOwesResponse)\n```",
+ "input_tokens": 3167,
+ "output_tokens": 7216,
+ "cost_usd": 0.0042412000000000005,
+ "seconds": 34.89
+}

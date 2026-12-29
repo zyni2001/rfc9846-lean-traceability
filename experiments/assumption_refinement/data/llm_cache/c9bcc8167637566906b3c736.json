@@ -1,0 +1,15 @@
+{
+ "key": "c9bcc8167637566906b3c736",
+ "purpose": "stage_c:CcsReceive:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4514,
+ "text": "**Rules from RFC 8446 §5 (the text supplied as \"RFC 9846\")**\n\n1. **Drop rule.** An unencrypted change_cipher_spec record whose payload is the single byte 0x01 MUST be dropped without further processing. The window is any time after the first ClientHello has been sent or received and before the peer's Finished has been received. In this domain, that is the `awaitingServerHello` and `beforeServerFinished` phases. The rule is not limited to this window's edges, but the exception applies: `afterServerFinished` is outside it.\n2. **Abort rule.** Any other change_cipher_spec value, or any protected change_cipher_spec record, MUST abort the handshake with an `unexpected_message` alert. Because the rule says \"MUST abort ... with\" that alert, an abort with another alert or with no alert does not conform.\n3. **Unexpected record type rule.** A change_cipher_spec received after the peer's Finished is an unexpected record type. Since the RFC says an unexpected record type MUST terminate the connection with `unexpected_message`, the `afterServerFinished` case falls under the abort rule even when the record is unprotected and equals 0x01. The prohibition on sending undefined record types does not change this.\n4. **Scope.** The phrase \"before the first ClientHello\" does not arise here, because the domain assumes the client has already sent its first ClientHello.\n5. **Non-mandatory language.** Nothing in the RFC requires any other reaction, so a SHOULD-level or permissive departure is not a violation.\n\nAssumption: I read the RFC's abort requirement strictly, so an abort with no alert does not satisfy \"MUST abort with `unexpected_message`\". The RFC number in your request is 9846, but the supplied text is from RFC 8446 (TLS 1.3).\n\n```lean\n/-- RFC 8446 §5: an unprotected change_cipher_spec whose payload is 0x01 MUST be\n    dropped when it arrives after the first ClientHello and before the peer's Finished.\n    The `afterServerFinished` phase is excluded. -/\ndef dropRequired (x : CcsReceive) : Bool :=\n  x.phase != .afterServerFinished && !x.isProtected && x.singleByteOne\n\n/-- S x = true exactly when the client's reaction satisfies the mandatory rules of\n    RFC 8446 §5 for a change_cipher_spec record. Where the drop rule applies, the\n    client MUST drop the record. Otherwise it MUST abort with `unexpected_message`. -/\ndef S (x : CcsReceive) : Bool :=\n  if dropRequired x then\n    x.reaction == .drops\n  else\n    x.reaction == .abortUnexpectedMessage\n```",
+ "input_tokens": 2512,
+ "output_tokens": 4952,
+ "cost_usd": 0.0026259400000000002,
+ "seconds": 25.24
+}

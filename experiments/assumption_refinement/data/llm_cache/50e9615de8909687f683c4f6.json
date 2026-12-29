@@ -1,0 +1,15 @@
+{
+ "key": "50e9615de8909687f683c4f6",
+ "purpose": "stage_c:AlertReceive:exceptions:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15161,
+ "text": "**Rules that bear on receiving an alert, with exceptions and scope:**\n\n1. **§6.1, close_notify, receiver:** \"SHOULD indicate end-of-data to the application.\" This is only a SHOULD, so `endOfData` and any departure from it are not mandatory-rule violations.\n2. **§6.1, close_notify:** \"Any data received after a closure alert has been received MUST be ignored.\" Scope: this applies to `close_notify`. Continuing to read and deliver data after it violates the rule, so `keepsReading` is forbidden. `errorClose` is not forbidden by any MUST.\n3. **§6.1, user_canceled, receiver:** \"SHOULD continue to read data from the peer until a close_notify is received, though they MAY log.\" This is a specific rule and overrides the general \"MUST be ignored\" rule for this alert. All three reactions are compliant. Reading and delivering is the SHOULD behavior, ending early is only a SHOULD departure, and logging is optional.\n4. **§6.2, listed alerts and unknown alert types:** \"MUST be treated as error alerts when received regardless of the AlertLevel\" and \"Unknown Alert types MUST be treated as error alerts.\" Exception: `user_canceled` is not a §6.2 alert, and `close_notify` is a §6.1 alert, so this rule does not apply to them. For listed and unknown alerts, `errorClose` is the only compliant reaction, whatever the level.\n5. **§6.2, error alert receipt:** \"SHOULD indicate an error to the application and MUST NOT allow any further data to be sent or received.\" Also \"upon receipt of a fatal alert, both parties MUST immediately close.\" So `endOfData` and `keepsReading` are forbidden.\n6. **§6.1 and §6.2, level:** The RFC says the level \"can safely be ignored\" on receipt. So the level never changes the verdict.\n7. **§6.2 abort semantics:** Sending an alert on abort is a SHOULD. Only a sent alert must be the specific one (MUST). Closing without sending anything is therefore not a violation. This applies to `errorClose` on any alert.\n\nThe `Level` field does not affect `S`. Closure and error-alert behavior are fully determined by `description` and `reaction`.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify => x.reaction != .keepsReading\n  | .userCanceled => true\n  | .listedError => x.reaction == .errorClose\n  | .unknownCode => x.reaction == .errorClose\n```",
+ "input_tokens": 5952,
+ "output_tokens": 7440,
+ "cost_usd": 0.0049102,
+ "seconds": 33.38
+}

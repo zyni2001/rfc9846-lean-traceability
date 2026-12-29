@@ -1,0 +1,15 @@
+{
+ "key": "f8bbe23eafb0a72c96259aff",
+ "purpose": "stage_c_repair:CcsReceive:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 17156,
+ "text": "The previous version used dot notation (`x.phase.inWindow`) on a function whose name was not resolved in that position. The fix is to use ordinary function application. The rules are unchanged:\n\n- **Window:** the RFC permits a single-byte 0x01 CCS record that is unprotected and arrives after the first ClientHello and before the peer's Finished. That covers `awaitingServerHello` and `beforeServerFinished`, but not `afterServerFinished`.\n- **Drop:** inside the window, an unprotected single-byte 0x01 record MUST be dropped without further processing. Dropping is the only conforming reaction there.\n- **Abort:** every other CCS record must abort with `unexpected_message`. Under Section 6.2, \"with an X alert\" means the endpoint MUST send X if it sends any alert, so sending no alert also conforms. `abortOtherAlert` and `drops` do not.\n- **After the peer's Finished:** a CCS record is an unexpected record type, so the endpoint MUST terminate with `unexpected_message` (or send no alert). Dropping is not permitted, even for an unprotected 0x01 record.\n\n```lean\ndef inWindow (p : CcsReceive.Phase) : Bool :=\n  match p with\n  | .afterServerFinished => false\n  | _ => true\n\n/-- The record is the one the RFC requires to be silently dropped. -/\ndef isDropCase (x : CcsReceive) : Bool :=\n  inWindow x.phase && !x.isProtected && x.singleByteOne\n\n/-- Abort reactions permitted by the RFC: unexpected_message, or no alert at all\n    (an endpoint that sends an alert must send unexpected_message). -/\ndef allowedAbort (r : CcsReceive.Reaction) : Bool :=\n  match r with\n  | .abortUnexpectedMessage => true\n  | .abortNoAlert => true\n  | _ => false\n\ndef S (x : CcsReceive) : Bool :=\n  if isDropCase x then\n    match x.reaction with\n    | .drops => true\n    | _ => false\n  else\n    allowedAbort x.reaction\n```",
+ "input_tokens": 6819,
+ "output_tokens": 3637,
+ "cost_usd": 0.0031821,
+ "seconds": 19.49
+}

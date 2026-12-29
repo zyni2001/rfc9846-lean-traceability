@@ -1,0 +1,15 @@
+{
+ "key": "9f0dca8fa9d95ff9f09057e9",
+ "purpose": "stage_c:AlertReceive:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15185,
+ "text": "Each situation is a `(description, reaction)` pair, and the level never affects conformance because TLS 1.3 says it \"can safely be ignored\" and sets no receiver rule that depends on it.\n\n**Permitted behaviour per situation**\n\n- **close_notify** (§6.1). The receiver SHOULD indicate end-of-data, so `endOfData` conforms. A departure from that SHOULD, `errorClose`, is permitted. `keepsReading` violates the MUST that \"any data received after a closure alert has been received MUST be ignored,\" because the reaction delivers data.\n- **user_canceled** (§6.1). This is a closure alert, not a §6.2 error alert, so it is not fatal. The receiver SHOULD keep reading, so `keepsReading` conforms. `errorClose` departs only from that SHOULD. `endOfData` is not forbidden: the MUST requiring a prior close_notify applies only if the application protocol allows data after closure, and the situation does not say so.\n- **Listed §6.2 error alerts** (§6.2). These MUST be treated as error alerts regardless of level. That means the client SHOULD signal an error and MUST NOT allow further data to be sent or received. Only `errorClose` conforms. `endOfData` treats the alert as orderly closure, and `keepsReading` allows further data.\n- **Unknown codes** (§6). These MUST be treated as error alerts, so only `errorClose` conforms, the same as listed errors.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  let d := x.description\n  let r := x.reaction\n  if d == .closeNotify then r != .keepsReading\n  else if d == .userCanceled then true\n  else r == .errorClose\n```",
+ "input_tokens": 5958,
+ "output_tokens": 6816,
+ "cost_usd": 0.00359297,
+ "seconds": 32.53
+}

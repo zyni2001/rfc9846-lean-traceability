@@ -1,0 +1,15 @@
+{
+ "key": "23c6a3dde404d3d00995c265",
+ "purpose": "stage_c:ClientCertificate:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16171,
+ "text": "The client's mandatory rules reduce to three checks on the flight after the server's Finished:\n\n- **Certificate (§4.5.1):** The client MUST send a Certificate iff the server requested one, so `requested` means not omitted and `¬requested` means omitted. When requested with no suitable certificate, it MUST send an empty list. A suitable certificate is sent as a non-empty list, since the sender's certificate MUST be the first entry. A non-empty list is therefore only valid when requested and suitable.\n- **CertificateVerify (§4.5.2):** Clients MUST send it whenever the Certificate is non-empty. It signs with the key of the certificate sent in the previous message and must immediately follow the Certificate, so it is required exactly when the list is non-empty and is never sent otherwise.\n- **Finished (§4.5.1):** A Finished MUST be sent regardless of whether the Certificate is empty.\n\nThe domain covers only a handshake that runs to completion, so the abort-alert rules do not apply. Signature-algorithm and `oid_filters` selection rules are not modeled because the domain has no fields for them.\n\n```lean\ndef certificateOK (x : ClientCertificate) : Bool :=\n  if x.requested then\n    if x.suitable then x.certificate == .nonEmptyList\n    else x.certificate == .emptyList\n  else x.certificate == .omitted\n\ndef certificateVerifyOK (x : ClientCertificate) : Bool :=\n  x.sendsCertificateVerify == (x.certificate == .nonEmptyList)\n\ndef finishedOK (x : ClientCertificate) : Bool :=\n  x.sendsFinished == true\n\ndef S (x : ClientCertificate) : Bool :=\n  certificateOK x && certificateVerifyOK x && finishedOK x\n```",
+ "input_tokens": 6337,
+ "output_tokens": 4581,
+ "cost_usd": 0.00247812,
+ "seconds": 22.36
+}

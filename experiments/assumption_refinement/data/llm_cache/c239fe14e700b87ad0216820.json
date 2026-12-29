@@ -1,0 +1,15 @@
+{
+ "key": "c239fe14e700b87ad0216820",
+ "purpose": "stage_c:SignatureCheck:policy-split:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6615,
+ "text": "The client-side mandatory rules for this message come from the receiver paragraph and the algorithm restrictions:\n\n- **Verification is mandatory.** The client MUST verify the signature over the transcript-based content under the certificate's key.\n- **Invalid signatures force one alert.** If verification fails, the client MUST terminate the handshake with `decrypt_error`. So for any invalid signature, the only conforming reaction is `abortDecryptError`.\n- **Some schemes are never valid here.** SHA-1 MUST NOT be used in CertificateVerify signatures, and the RFC says the SHA-1 schemes are \"not valid for CertificateVerify signatures.\" The RSASSA-PKCS1-v1_5 schemes are \"not defined for use in signed TLS handshake messages,\" so they are not valid for CertificateVerify either. Only the modern TLS 1.3 schemes can produce a valid signature.\n- **Compatibility with the key is required.** The signature algorithm MUST be compatible with the end-entity key, so a scheme that does not fit the key cannot verify.\n- **Valid signatures impose no mandatory reaction.** The RFC does not require the client to accept a valid signature, so any reaction conforms in that case.\n\nLeft out on purpose:\n\n- **`offered`** is not used. The rule that the server's algorithm MUST be one offered in the client's `signature_algorithms` extension binds the server, and the RFC places no mandatory client reaction on it.\n- **The \"no valid chain without unsupported algorithms\" exception** is also not used, since it concerns the server's choice.\n- **Alert choice beyond `decrypt_error`** is not constrained by this message, and the RFC says nothing about whether a client may send extra alerts.\n\n`S` is true exactly when the signature is valid, or when the client reacts with `decrypt_error`.\n\n```lean\ndef sigValid (x : SignatureCheck) : Bool :=\n  x.scheme == SignatureCheck.Scheme.modern && x.fitsKey && x.verifies\n\ndef S (x : SignatureCheck) : Bool :=\n  sigValid x || x.reaction == SignatureCheck.Reaction.abortDecryptError\n```",
+ "input_tokens": 3296,
+ "output_tokens": 7198,
+ "cost_usd": 0.0037575400000000006,
+ "seconds": 33.63
+}

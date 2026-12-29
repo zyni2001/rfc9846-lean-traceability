@@ -1,0 +1,15 @@
+{
+ "key": "bfb7d7b0404ffcf4ae4a6b50",
+ "purpose": "stage_e_refine:SignatureCheck",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8397,
+ "text": "The three counterexamples point to two faults in the previous rules, not three special cases.\n\n**Fault 1: SHA-1 was treated as a verification failure.** The RFC's failure rule is only that \"if the verification fails, the receiver MUST terminate the handshake with a `decrypt_error` alert.\" A SHA-1 signature is a sender violation of \"The SHA-1 algorithm MUST NOT be used in any signatures of CertificateVerify messages.\" That violation does not create a client obligation. The client's mandate depends only on whether the signature verifies, so `verificationFailed` should be `!x.verifies`. Any SHA-1 signature that does not verify still requires `decrypt_error`.\n\n**Fault 2: a no-alert abort was never prohibited.** The excerpt requires an alert when termination is due to a verification failure, but the same rule on the termination mechanism applies generally. Section 6 of RFC 8446 (outside the excerpt) requires an implementation that terminates on a fatal error to send a fatal-level alert. So `abortNoAlert` is a violation whatever the situation, and `abortIllegalParameter` or `abortOtherAlert` after a valid signature is not prohibited by any quoted rule.\n\nThe fields `scheme`, `offered`, and `fitsKey` describe server obligations (offered-algorithm and key-compatibility MUSTs). They do not create client obligations, so the client's behavior does not violate them. The revised definition ignores them.\n\n```lean\ndef verificationFailed (x : SignatureCheck) : Bool :=\n  !x.verifies\n\ndef abortsWithoutAlert (x : SignatureCheck) : Bool :=\n  x.reaction == SignatureCheck.Reaction.abortNoAlert\n\ndef S (x : SignatureCheck) : Bool :=\n  !((verificationFailed x && !(x.reaction == SignatureCheck.Reaction.abortDecryptError))\n    || abortsWithoutAlert x)\n```",
+ "input_tokens": 3975,
+ "output_tokens": 6432,
+ "cost_usd": 0.0040108,
+ "seconds": 30.76
+}

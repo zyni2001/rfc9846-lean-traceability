@@ -1,0 +1,15 @@
+{
+ "key": "3db9241a4e31c46c1383f649",
+ "purpose": "stage_c:SecondClientHello:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10107,
+ "text": "The second ClientHello must match the first except for the modifications the RFC lists. Random, legacy_session_id, and cipher_suites must be unchanged, since none of the listed exceptions covers them. The key_share and cookie changes are allowed only when the HelloRetryRequest supplied the matching extension: a single entry for the selected group, or the received cookie contents. Otherwise those extensions must be left as they were. The padding extension may be added, removed, or resized, so `paddingChanged` imposes no constraint. With no early_data or pre_shared_key in the first ClientHello, and no other extension involved, no other modification is permitted.\n\n```lean\n-- key_share: if the HRR supplied one, the client must send a single entry\n-- for the selected group; otherwise the shares must be unchanged.\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == SecondClientHello.KeyShare.singleForSelected\n  else\n    x.keyShare == SecondClientHello.KeyShare.unchanged\n\n-- cookie: if the HRR supplied one, the client must include a copy of the\n-- received contents; otherwise no cookie may be sent.\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == SecondClientHello.Cookie.copied\n  else\n    x.cookie == SecondClientHello.Cookie.absent\n\n-- The client must send the same ClientHello except for the listed changes.\n-- paddingChanged is always permitted, so it is not checked.\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyShareOk x && cookieOk x\n```",
+ "input_tokens": 4503,
+ "output_tokens": 4606,
+ "cost_usd": 0.00247228,
+ "seconds": 23.79
+}

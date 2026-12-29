@@ -91,10 +91,12 @@ def run():
             sheet.append([name, i, table["points"][i], "", "", ""])
         out[name] = rows
     write_json(RESULTS / "reference_review.json", out)
-    with (DATA / "human_review.csv").open("w", newline="", encoding="utf8") as fp:
-        writer = csv.writer(fp)
-        writer.writerow(["domain", "point_id", "point", "human_label", "human_rfc_quote", "reviewer_note"])
-        writer.writerows(sheet)
+    path = DATA / "human_review.csv"
+    if not path.exists():  # never overwrite labels that a person has entered
+        with path.open("w", newline="", encoding="utf8") as fp:
+            writer = csv.writer(fp)
+            writer.writerow(["domain", "point_id", "point", "human_label", "human_rfc_quote", "reviewer_note"])
+            writer.writerows(sheet)
     settled = [r for rows in out.values() for r in rows if r["reference"] != "unresolved"]
     print("settled points", len(settled), "agree", sum(r["agrees"] for r in settled),
           "judge unresolved", sum(r["judge"] == "unresolved" for r in settled))

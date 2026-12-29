@@ -1,0 +1,15 @@
+{
+ "key": "d478ed1d98bff5527a06ef2a",
+ "purpose": "stage_e_judge:ClientCertificate",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 7094,
+ "text": "```json\n[\n  {\"id\": 41, \"label\": \"permitted\", \"section\": \"4.5.1\", \"quote\": \"A client will send an empty certificate_list if it does not have an appropriate certificate to send\", \"reason\": \"The client sends a Certificate message as the iff clause requires, and the quoted text only mandates an empty list when no suitable certificate exists, so sending one when a suitable certificate is available violates no mandatory rule.\"},\n  {\"id\": 43, \"label\": \"unresolved\", \"section\": \"4.5.1\", \"quote\": \"A Finished message MUST be sent regardless of whether the Certificate message is empty.\", \"reason\": \"The quoted text mandates the Finished but says nothing about whether a CertificateVerify may accompany an empty certificate_list, so this matter is left open.\"},\n  {\"id\": 45, \"label\": \"unresolved\", \"section\": \"4.5.1\", \"quote\": \"A Finished message MUST be sent regardless of whether the Certificate message is empty.\", \"reason\": \"The client sends a non-empty Certificate as required, but the quoted text is silent on whether a CertificateVerify must accompany it, so the omission is not decided by the quoted text.\"},\n  {\"id\": 15, \"label\": \"required\", \"section\": \"4.5.1\", \"quote\": \"The client MUST send a Certificate message if and only if the server has requested certificate-based client authentication\", \"reason\": \"The server sent no CertificateRequest, so the iff clause mandates omitting the Certificate message; the CertificateVerify is not addressed by the quoted text.\"},\n  {\"id\": 3, \"label\": \"required\", \"section\": \"4.5.1\", \"quote\": \"The client MUST send a Certificate message if and only if the server has requested certificate-based client authentication\", \"reason\": \"With no CertificateRequest from the server, the iff clause mandates omitting the Certificate message, which this point does; the quoted text does not address the CertificateVerify.\"},\n  {\"id\": 31, \"label\": \"required\", \"section\": \"4.5.1\", \"quote\": \"the client MUST send a Certificate message containing no certificates\", \"reason\": \"The server requested authentication and no suitable certificate is available, so the RFC mandates an empty certificate_list, which this point sends; the quoted text is silent on the CertificateVerify.\"}\n]\n```",
+ "input_tokens": 3372,
+ "output_tokens": 4333,
+ "cost_usd": 0.0028407000000000003,
+ "seconds": 23.04
+}

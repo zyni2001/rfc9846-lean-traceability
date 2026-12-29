@@ -1,0 +1,15 @@
+{
+ "key": "1507c0dcb98e8d1f071d0adc",
+ "purpose": "stage_e_refine:HelloExtensions",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5465,
+ "text": "The counterexample is correct. The rule behind it is the placement requirement for `pre_shared_key`. RFC 8446 §4.2.11 says the `pre_shared_key` extension MUST be the last extension in the ClientHello. That mandate applies only when the extension is present. The old definition's `!x.pskNotLast` rejected any `pskNotLast` value, even when `preSharedKey` was false, so it applied the placement rule where the RFC says nothing. The fix is to make the violation `preSharedKey && pskNotLast`.\n\nI checked the other conjuncts against the RFC text and they stay:\n\n- **supported_versions** is REQUIRED in all ClientHello messages (§9.2), so `supportedVersions` must hold.\n- **Non-PSK case:** if there is no `pre_shared_key`, the ClientHello MUST contain both `signature_algorithms` and `supported_groups` (§9.2).\n- **Groups/key share pairing:** \"if containing a supported_groups extension, it MUST also contain a key_share extension, and vice versa\" (§9.2). An empty `client_shares` list is allowed, so the domain's `keyShare` flag is enough.\n- **PSK modes:** a client MUST provide `psk_key_exchange_modes` if it offers `pre_shared_key` (RFC 8446 §4.2.9, and §9.2 \"REQUIRED for PSK key agreement\").\n- **No duplicate types:** \"There MUST NOT be more than one extension of the same type\" (§4.2).\n\nThe server-side abort rule (`missing_extension`) does not constrain a client's behavior, so it does not enter `S`. The `server_name` and `signature_algorithms_cert` items have no fields in `HelloExtensions`, so they cannot be encoded.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  x.supportedVersions &&\n  (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n  (x.supportedGroups == x.keyShare) &&\n  (!x.preSharedKey || x.pskModes) &&\n  !(x.preSharedKey && x.pskNotLast) &&\n  !x.duplicateType\n```",
+ "input_tokens": 3060,
+ "output_tokens": 3740,
+ "cost_usd": 0.0024817999999999997,
+ "seconds": 17.99
+}

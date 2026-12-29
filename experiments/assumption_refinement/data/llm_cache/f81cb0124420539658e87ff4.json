@@ -1,0 +1,15 @@
+{
+ "key": "f81cb0124420539658e87ff4",
+ "purpose": "stage_c:SignatureCheck:assume-guarantee:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6622,
+ "text": "**Assumptions and guarantees**\n\nThe situation is a server CertificateVerify that is syntactically valid, after the client accepted the server's certificate chain. The RFC's mandatory rules on the receiving client are:\n\n1. **SHA-1 is never valid.** Section 4.5.2 says SHA-1 algorithms \"are not valid for CertificateVerify signatures.\" Assumption: `scheme = sha1Legacy`. Guarantee: the client aborts with `decrypt_error`.\n2. **Key compatibility is mandatory.** The signature algorithm \"MUST be compatible with the key in the sender's end-entity certificate.\" Assumption: `fitsKey = false`. Guarantee: the client aborts with `decrypt_error`.\n3. **Verification is mandatory.** \"The receiver of a CertificateVerify message MUST verify the signature field,\" and on failure it \"MUST terminate the handshake with a 'decrypt_error' alert.\" Assumption: `verifies = false`. Guarantee: the client aborts with `decrypt_error`.\n\nPoints deliberately left out:\n\n- **`offered`** is not a client obligation. The \"MUST be one offered\" rule binds the server, and it has an explicit exception. The RFC gives the client no rule that depends on `offered`, so no clause uses it.\n- **Accepting a valid signature** is not stated as a mandatory client action, so no clause requires `accepts`.\n- **Aborting with any other alert** (or with no alert) violates the explicit `decrypt_error` requirement in each triggered case.\n\nThe guarantees are encoded as implications `trigger → reaction = abortDecryptError`, and `S` is their conjunction.\n\n```lean\ndef S (x : SignatureCheck) : Bool :=\n  let sha1Trigger := x.scheme == SignatureCheck.Scheme.sha1Legacy\n  let keyTrigger := !x.fitsKey\n  let sigTrigger := !x.verifies\n  let decryptAlert := x.reaction == SignatureCheck.Reaction.abortDecryptError\n  (!sha1Trigger || decryptAlert) &&\n  (!keyTrigger || decryptAlert) &&\n  (!sigTrigger || decryptAlert)\n```",
+ "input_tokens": 3288,
+ "output_tokens": 6888,
+ "cost_usd": 0.0036007500000000002,
+ "seconds": 34.3
+}

@@ -1,0 +1,15 @@
+{
+ "key": "a606d5258dc2e71afe86509b",
+ "purpose": "match:tls.Connection.Driver",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You audit a Lean 4 formalization of a TLS 1.3 client against RFC 9846. You are precise and cite exact text.",
+ "prompt_chars": 6327,
+ "text": "```json\n[\n  {\"note\": 17, \"proposal\": 44, \"reason\": \"Both concern the OpenSSL body limits on accepted messages. 44 covers the Certificate/CertificateRequest limit; 48 (EncryptedExtensions) is another instance of the same note.\"},\n  {\"note\": 18, \"proposal\": 49, \"reason\": \"Both say an over-limit body gets illegal_parameter instead of decode_error.\"},\n  {\"note\": 19, \"proposal\": 45, \"reason\": \"Both say the owed KeyUpdate response is sent once a post-handshake header is processed, without needing the whole message.\"},\n  {\"note\": 20, \"proposal\": null, \"reason\": \"No proposal covers sending an owed KeyUpdate after the client's own close_notify.\"},\n  {\"note\": 21, \"proposal\": null, \"reason\": \"No proposal covers alerts or change_cipher_spec records inside a fragmented handshake message. 47 concerns a held header, but a different behavior.\"},\n  {\"note\": 22, \"proposal\": 43, \"reason\": \"Both say unread application data makes close/shutdown fail.\"}\n]\n```",
+ "input_tokens": 3157,
+ "output_tokens": 959,
+ "cost_usd": 0.022213999999999998,
+ "seconds": 9.75
+}

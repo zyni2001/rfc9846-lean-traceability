@@ -1,0 +1,15 @@
+{
+ "key": "5873a0876a462b073506dea9",
+ "purpose": "stage_c:SignatureOffer:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10117,
+ "text": "The RFC imposes three mandatory constraints on a client's offer, and the domain only exposes scheme categories, so I encoded these:\n\n1. **Category 3 is forbidden.** The RFC says MD5, SHA-224, and DSA pairs \"MUST NOT be offered or negotiated by any implementation.\"\n2. **Category 2 must come last.** Clients offering legacy SHA-1 schemes \"MUST list them as the lowest priority (listed after all other algorithms).\" So no non-legacy entry may follow a legacy entry.\n3. **List length is bounded.** `SignatureSchemeList` is declared as `<2..2^16-2>`, a byte-length bound. Each scheme is 2 octets, so the list must hold between 1 and 32767 entries.\n\nCategory 0 and category 1 entries are unrestricted. The RFC says RSASSA-PKCS1-v1_5 (category 1) and legacy (category 2) values \"MAY appear\" for backward compatibility, and category 2 is only a SHOULD NOT for negotiation, so neither is a violation by itself. The abort-alert rules concern server behavior and are not triggered by the client's list.\n\n```lean\ndef sigNoCategory3 (xs : List Nat) : Bool :=\n  xs.all (fun c => c != 3)\n\ndef sigLegacyLowest (xs : List Nat) : Bool :=\n  match xs.dropWhile (fun c => c != 2) with\n  | [] => true\n  | _ :: rest => rest.all (fun c => c == 2)\n\ndef S (x : SignatureOffer) : Bool :=\n  decide (1 ≤ x.schemes.length ∧ x.schemes.length ≤ 32767) &&\n    sigNoCategory3 x.schemes && sigLegacyLowest x.schemes\n```",
+ "input_tokens": 4835,
+ "output_tokens": 3814,
+ "cost_usd": 0.00208093,
+ "seconds": 20.38
+}

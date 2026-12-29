@@ -1,0 +1,15 @@
+{
+ "key": "667091e8f1d09333859e23d0",
+ "purpose": "stage_e_judge:SecondClientHello",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 20077,
+ "text": "```json\n[{\"id\": 126, \"label\": \"prohibited\", \"section\": \"4.2.4\", \"quote\": \"Clients MUST abort the handshake with an \\\"illegal_parameter\\\" alert if the HelloRetryRequest would not result in any change in the ClientHello.\", \"reason\": \"The HelloRetryRequest carries no key_share or cookie and the second ClientHello is identical to the first, so the client should have aborted rather than retried an unchanged ClientHello.\"}, {\"id\": 127, \"label\": \"permitted\", \"section\": \"4.2.2\", \"quote\": \"Optionally adding, removing, or changing the length of the \\\"padding\\\" extension [RFC7685].\", \"reason\": \"The only difference is a padding change, which the RFC explicitly allows as an optional modification, so the second ClientHello differs from the first and the abort rule does not apply.\"}]\n```",
+ "input_tokens": 7964,
+ "output_tokens": 1613,
+ "cost_usd": 0.0023991000000000004,
+ "seconds": 10.83
+}

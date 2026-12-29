@@ -1,0 +1,15 @@
+{
+ "key": "33af4a3f0900cb437a29e899",
+ "purpose": "stage_c:HelloAfterRetry:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5190,
+ "text": "**Rules that constrain the client in this situation**\n\n1. **Cipher suite (§4.2.4):** \"Upon receiving the ServerHello, clients MUST check that the cipher suite supplied in the ServerHello is the same as that in the HelloRetryRequest and otherwise abort the handshake with an 'illegal_parameter' alert.\" Exception: none. If `suiteMatches` is false, the client must abort with `illegal_parameter`.\n\n2. **Key share group (§4.2.8, as encoded in the domain):** If the HelloRetryRequest contained a key_share, the server's group must equal the selected group. Otherwise, it must be a group for which the client sent a share. A mismatch requires aborting with `illegal_parameter`. Exception: none. `groupMatches` already encodes both branches, so `retryHadKeyShare` does not change the outcome.\n\n3. **Abort alert:** Where the RFC names a specific alert for an abort, the client must send that alert. Aborting with a different alert, or with no alert, does not satisfy the requirement. The RFC's general rules on closure and alerts allow sending a fatal alert on abort, but this rule fixes the alert type, so only `abortIllegalParameter` conforms.\n\n4. **Not modeled:** The retained `selected_version` rule has no field in this domain. The SHOULD about not offering PSKs for another hash is a SHOULD, so it does not affect `S`.\n\n5. **Matching case:** If both `suiteMatches` and `groupMatches` are true, no mandatory rule in the RFC prohibits any of the reactions. The client's behavior conforms in every case. Continuing is the normal path, but it is not a MUST in this section.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then\n    true\n  else\n    decide (x.reaction = HelloAfterRetry.Reaction.abortIllegalParameter)\n```",
+ "input_tokens": 2862,
+ "output_tokens": 6118,
+ "cost_usd": 0.00321263,
+ "seconds": 31.01
+}

@@ -1,0 +1,15 @@
+{
+ "key": "35a117a1c28a50b9aa4b7514",
+ "purpose": "stage_c:HelloExtensions:policy-split:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4420,
+ "text": "The domain describes an initial ClientHello that attempts TLS 1.3 with (EC)DHE and possibly PSKs. From the RFC, `S` encodes these mandatory client rules:\n\n- **supported_versions is REQUIRED for all ClientHello messages.** Since the domain is an attempt to negotiate TLS 1.3, `supportedVersions` must be present.\n- **supported_groups and key_share are REQUIRED for DHE or ECDHE key exchange.** The domain fixes the key exchange as (EC)DHE, so both must be present. This also satisfies the rule that each requires the other.\n- **A ClientHello without pre_shared_key MUST contain signature_algorithms.** A ClientHello with pre_shared_key is not held to this rule.\n- **psk_key_exchange_modes is REQUIRED for PSK key agreement.** It is required whenever pre_shared_key is present.\n- **pre_shared_key MUST be the last extension, and no extension type may repeat.** Both rules come from the RFC's general extension requirements, not from §9.2, and the domain's `pskNotLast` and `duplicateType` fields exist to express them.\n\nLeft open, because the domain has no field for them or the RFC leaves them to policy:\n\n- The capability requirements to implement cookie and server_name.\n- signature_algorithms when certificate authentication is used with a PSK, since the domain does not record whether certificate authentication occurs.\n- Whether a PSK-only exchange without (EC)DHE is ever offered. The domain stipulates (EC)DHE, so `S` takes it as given.\n- Server-side behavior, including the missing_extension abort and the server's option to require server_name. These do not constrain client behavior.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- supported_versions is REQUIRED for all ClientHello messages\n  x.supportedVersions &&\n  -- DHE/ECDHE key exchange: supported_groups and key_share are REQUIRED\n  x.supportedGroups && x.keyShare &&\n  -- Without pre_shared_key, signature_algorithms and supported_groups MUST both be present\n  (x.preSharedKey || x.signatureAlgorithms) &&\n  -- PSK key agreement: psk_key_exchange_modes is REQUIRED\n  (!x.preSharedKey || x.pskModes) &&\n  -- pre_shared_key MUST be the last extension\n  !x.pskNotLast &&\n  -- No two extensions in the block may share a type\n  !x.duplicateType\n```",
+ "input_tokens": 2647,
+ "output_tokens": 6168,
+ "cost_usd": 0.0032354799999999998,
+ "seconds": 31.4
+}

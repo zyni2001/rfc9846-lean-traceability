@@ -1,0 +1,15 @@
+{
+ "key": "387c2e8ac7b67dcf4c9c712c",
+ "purpose": "stage_c:ClientCertificate:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16171,
+ "text": "`S` requires all of the following.\n\n| Rule | Source |\n|---|---|\n| The client sends a Certificate message if and only if the server sent a CertificateRequest. | §4.5.1 |\n| If a certificate was requested and no suitable one is available, `certificate_list` is empty. | §4.5.1 |\n| A non-empty Certificate is followed by a CertificateVerify. | §4.5.2 |\n| No CertificateVerify is sent without a non-empty Certificate. | §4.5.2 |\n| Finished is always sent. | §4.5.1 |\n\nTwo points rest on interpretation:\n\n- **Empty list despite a suitable certificate:** this conforms. The RFC requires an empty list when no suitable certificate exists, but does not forbid one otherwise. §4.5.1.2 also lets a client \"continue the handshake anonymously\", although that sentence appears in the context of fallback chains.\n- **CertificateVerify without a certificate:** there is no explicit \"MUST NOT\", so this is inferred. With the Certificate omitted, the message cannot appear \"immediately after the Certificate message\". With an empty list, there is no end-entity key for the signature algorithm to be compatible with, as §4.5.2 requires.\n\n```lean\n/-- §4.5.1: Certificate is sent iff requested, and is empty if no suitable certificate exists. -/\ndef certificateOk (x : ClientCertificate) : Bool :=\n  if x.requested then\n    x.certificate != .omitted && (x.suitable || x.certificate == .emptyList)\n  else\n    x.certificate == .omitted\n\n/-- §4.5.2: CertificateVerify is sent exactly when the Certificate message is non-empty. -/\ndef certificateVerifyOk (x : ClientCertificate) : Bool :=\n  x.sendsCertificateVerify == (x.certificate == .nonEmptyList)\n\n/-- §4.5.1: Finished MUST be sent, whether or not the Certificate message is empty. -/\ndef finishedOk (x : ClientCertificate) : Bool :=\n  x.sendsFinished\n\ndef S (x : ClientCertificate) : Bool :=\n  certificateOk x && certificateVerifyOk x && finishedOk x\n```",
+ "input_tokens": 6281,
+ "output_tokens": 1543,
+ "cost_usd": 0.04055,
+ "seconds": 13.08
+}

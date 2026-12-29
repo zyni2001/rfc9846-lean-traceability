@@ -1,0 +1,15 @@
+{
+ "key": "e62c367e32e780d5040cbec6",
+ "purpose": "stage_c:KeyShareOffer:policy-split:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7032,
+ "text": "The client's ClientHello `key_share` offer must satisfy these RFC 8446/9846 requirements:\n\n- **Order and membership (4.3.8):** each KeyShareEntry MUST correspond to a group in `supported_groups` and MUST appear in the same order. The `shares` list must therefore be an order-preserving subsequence of `supported`, with gaps allowed. This also covers membership.\n- **No duplicates (4.3.8):** the client MUST NOT offer multiple KeyShareEntry values for the same group.\n- **Empty shares (4.3.8):** an empty `client_shares` is permitted, so it conforms.\n- **Syntax bounds (4.2.7, 4.3.8):** `named_group_list<2..2^16-1>` means at least one group and at most 65535 bytes, with each group taking 2 bytes. `client_shares<0..2^16-1>` is bounded by 65535 bytes, and each KeyShareEntry takes at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of `key_exchange`).\n\nThe following are left open and not encoded: the contents of `key_exchange`, key-share non-reuse across connections, HelloRetryRequest and ServerHello checks, server-side behavior, and the `illegal_parameter` abort. None of these applies to the offer's two lists.\n\n```lean\n/-- `isSubseq xs ys` : `xs` is a subsequence of `ys` (order kept, gaps allowed). Greedy match. -/\ndef isSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs => if a == b then isSubseq as bs else isSubseq (a :: as) bs\n\n/-- No value occurs twice in the list. -/\ndef noDupNat : List Nat → Bool\n  | [] => true\n  | a :: as => !(as.contains a) && noDupNat as\n\ndef S (x : KeyShareOffer) : Bool :=\n  -- named_group_list<2..2^16-1>: at least one 2-byte group, at most 65535 bytes\n  decide (1 ≤ x.supported.length) &&\n  decide (x.supported.length * 2 ≤ 65535) &&\n  -- client_shares<0..2^16-1>: each KeyShareEntry is at least 5 bytes\n  decide (x.shares.length * 5 ≤ 65535) &&\n  -- no two KeyShareEntry values for the same group\n  noDupNat x.shares &&\n  -- every share's group is in supported_groups, in the same order\n  isSubseq x.shares x.supported\n```",
+ "input_tokens": 3444,
+ "output_tokens": 5217,
+ "cost_usd": 0.00276814,
+ "seconds": 27.04
+}

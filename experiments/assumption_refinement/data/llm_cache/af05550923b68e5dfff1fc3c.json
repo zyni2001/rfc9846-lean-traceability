@@ -1,0 +1,15 @@
+{
+ "key": "af05550923b68e5dfff1fc3c",
+ "purpose": "stage_c:AlertReceive:exceptions:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5644,
+ "text": "**Rules that apply to a client receiving a protected alert on an established connection:**\n\n1. **close_notify (§6).** The client SHOULD indicate end-of-data. That is a SHOULD, so no reaction is mandated. The level field \"can safely be ignored,\" so it plays no role. Continuing to read after close_notify is allowed because the alert closes only one direction. All three reactions conform.\n\n2. **Error alerts (§6).** The client MUST NOT allow any further data to be sent or received. The SHOULD to indicate an error to the application is not mandatory. Only `errorClose` satisfies the MUST. `endOfData` treats the alert as orderly closure, and `keepsReading` allows further reception.\n\n3. **Alerts listed in §6.2 (§6).** These MUST be treated as error alerts when received, regardless of AlertLevel. user_canceled is in §6.2. Its prose says it \"is generally a warning,\" but the §6 MUST governs, so it is an error alert too. Therefore the level is irrelevant for these alerts.\n\n4. **Unknown alert types (§6).** These MUST be treated as error alerts. This covers `unknownCode`.\n\n5. **Scope.** Rule 2 applies to every description other than close_notify. The send-side rules (fatal level, decode_error, illegal_parameter) and the parse-failure rules concern what a peer sends or how it parses malformed input. They do not constrain the reaction to a well-formed received alert. The MUST to forget secrets in failed connections is not represented in `Reaction`. I treat `errorClose` as covering it.\n\n**Encoding:** S is true for close_notify with any reaction. For every other description, S is true only when the reaction is `errorClose`. The level is ignored throughout.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | AlertReceive.Description.closeNotify => true\n  | _ => x.reaction == AlertReceive.Reaction.errorClose\n```",
+ "input_tokens": 2962,
+ "output_tokens": 4775,
+ "cost_usd": 0.0025421299999999997,
+ "seconds": 23.21
+}

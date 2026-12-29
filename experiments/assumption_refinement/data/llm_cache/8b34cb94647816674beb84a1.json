@@ -1,0 +1,15 @@
+{
+ "key": "8b34cb94647816674beb84a1",
+ "purpose": "stage_c:AlertReceive:weaken-strengthen:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15168,
+ "text": "The definition follows these rules:\n\n| Alert received | Allowed reactions | Basis |\n|---|---|---|\n| `close_notify` | `endOfData`, `errorClose` | Data received after it MUST be ignored (§6.1), so `keepsReading` is prohibited. Indicating end-of-data is only a SHOULD, so closing as failed still conforms. |\n| `user_canceled` | all three | Continuing to read until `close_notify` is a SHOULD. No mandatory rule forbids the other two reactions. |\n| Alert listed in §6.2 | `errorClose` | It MUST be treated as an error alert whatever its level. No further data may be sent or received. |\n| Unknown code | `errorClose` | Unknown alert types MUST be treated as error alerts. |\n\nThe level never changes the result:\n- For §6.2 alerts, the RFC says so explicitly (\"regardless of the AlertLevel\").\n- For closure alerts, the level \"can safely be ignored\". The requirement to use `warning` for `close_notify` binds the sender, not the receiving client.\n- \"Fatal\" in TLS 1.3 is determined by the alert type, not by the level byte. A closure alert marked `fatal` therefore does not trigger the rule to close immediately.\n\nTwo points involve interpretation:\n- **`user_canceled`:** It appears under \"Closure Alerts\". I read \"data received after a closure alert MUST be ignored\", which sits in the `close_notify` entry, as not applying to it. Otherwise it would contradict the advice to keep reading after `user_canceled`.\n- **Errors on closure alerts:** A client may also close as failed on a closure alert with an unusual level. That is already covered by allowing `errorClose` for both closure alerts.\n\nI have not compiled the code.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  -- Data after close_notify MUST be ignored; end-of-data is only a SHOULD.\n  | .closeNotify => !(x.reaction == .keepsReading)\n  -- Continuing to read is only a SHOULD; no mandatory rule constrains the reaction.\n  | .userCanceled => true\n  -- MUST be treated as an error alert, regardless of level.\n  | .listedError => x.reaction == .errorClose\n  -- Unknown alert types MUST be treated as error alerts.\n  | .unknownCode => x.reaction == .errorClose\n```",
+ "input_tokens": 5896,
+ "output_tokens": 2280,
+ "cost_usd": 0.046380000000000005,
+ "seconds": 15.85
+}

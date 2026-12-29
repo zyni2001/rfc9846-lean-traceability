@@ -1,0 +1,15 @@
+{
+ "key": "519819c3c0ecf3cf3db2ab44",
+ "purpose": "stage_c:ProtectedRecord:weaken-strengthen:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 21226,
+ "text": "The RFC has three mandatory receiver rules that apply to a record that deprotects successfully on an established connection:\n\n1. **Zero-length Handshake or Alert content** (§5.1, §5.4): the receiver MUST terminate with `unexpected_message`.\n2. **Oversized record** (§5.1, §5.2, §6.2): if the decrypted record exceeds 2^14 bytes, or the full TLSInnerPlaintext (content + type + padding) exceeds 2^14 + 1 bytes, the receiver MUST terminate with `record_overflow`. Both limits reduce to `contentLength + paddingLength > 2^14`, since the content type adds one byte and the content alone is bounded by that sum.\n3. **Terminating with a named alert** (§6.2): \"terminate the connection with an X alert\" means the implementation MUST send X if it sends any alert. Sending no alert is therefore also conforming. So a required abort is satisfied by its named alert or by `abortNoAlert`.\n\nDraft and revisions:\n- Draft: require the exact named alert with no `abortNoAlert` option. This rejected the permitted silent close, so I weakened it to allow `abortNoAlert`.\n- Draft: check only overflow. This accepted zero-length Handshake/Alert records, so I added that rule.\n- Draft: treat `accepts` as the only conforming reaction for valid records. The RFC leaves spurious termination unaddressed rather than forbidding it, so any reaction is allowed when no error condition applies.\n\nLimitation: the domain stores a type, not raw bytes, so the \"no non-zero octet found\" rule (§5.4) cannot be expressed. The `undefined` type is treated as an unknown content type, which the RFC does not mandate to abort.\n\n```lean\ndef S (x : ProtectedRecord) : Bool :=\n  -- 2^14 bytes; the TLSInnerPlaintext limit of 2^14 + 1 reduces to content + padding <= 2^14\n  let overflow : Bool := decide (x.contentLength + x.paddingLength > 16384)\n  -- zero-length Handshake or Alert content (§5.4)\n  let emptyHsOrAlert : Bool :=\n    x.contentLength == 0 &&\n      (x.type == ProtectedRecord.Type_.handshake ||\n       x.type == ProtectedRecord.Type_.alert)\n  let r := x.reaction\n  -- \"terminate with X\" permits sending X or nothing (§6.2)\n  let overflowOk : Bool :=\n    r == ProtectedRecord.Reaction.abortRecordOverflow ||\n    r == ProtectedRecord.Reaction.abortNoAlert\n  let unexpectedOk : Bool :=\n    r == ProtectedRecord.Reaction.abortUnexpectedMessage ||\n    r == ProtectedRecord.Reaction.abortNoAlert\n  (!overflow || overflowOk) && (!emptyHsOrAlert || unexpectedOk)\n```",
+ "input_tokens": 8229,
+ "output_tokens": 10320,
+ "cost_usd": 0.006805599999999999,
+ "seconds": 48.54
+}

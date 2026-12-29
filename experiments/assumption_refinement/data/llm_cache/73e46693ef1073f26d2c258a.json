@@ -1,0 +1,15 @@
+{
+ "key": "73e46693ef1073f26d2c258a",
+ "purpose": "stage_c:SignatureOffer:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16681,
+ "text": "The RFC's mandatory rules that constrain a client's signature-algorithm offer are:\n\n1. **Syntax bound:** `supported_signature_algorithms<2..2^16-2>` bounds the vector's length in octets. Each entry is two octets, so the list has between 1 and 32767 entries.\n2. **Category 3 is forbidden:** \"MD5, SHA-224, and DSA MUST NOT be used,\" and these pairs \"MUST NOT be offered or negotiated by any implementation.\"\n3. **Legacy SHA-1 ordering:** \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms).\" So once a category-2 entry appears, no category-0 or category-1 entry may follow it. Category-2 entries themselves may appear, since offering them is permitted for backward compatibility. The \"SHOULD NOT negotiate\" wording is not mandatory.\n4. **Permitted, so no violation:** category 0 (including RSASSA-PSS, ECDSA, and EdDSA schemes), category 1 (RSASSA-PKCS1-v1_5 with SHA-2, which MAY appear), any preference order among non-legacy entries, duplicate entries (the RFC does not forbid them), and a list consisting only of legacy entries (the ordering rule is still satisfied).\n\nThe helper `legacyLast` walks the list with a flag that records whether a category-2 entry has been seen. It rejects any category outside {0, 1, 2} and any category-0 or category-1 entry after a category-2 entry. `S` combines that check with the length bounds.\n\n```lean\ndef legacyLast : Bool → List Nat → Bool\n  | _, [] => true\n  | seen, c :: cs =>\n    if c == 2 then legacyLast true cs\n    else if c == 0 || c == 1 then (!seen) && legacyLast seen cs\n    else false\n\ndef S (x : SignatureOffer) : Bool :=\n  decide (1 ≤ x.schemes.length) &&\n  decide (x.schemes.length ≤ 32767) &&\n  legacyLast false x.schemes\n```",
+ "input_tokens": 7082,
+ "output_tokens": 3471,
+ "cost_usd": 0.00193095,
+ "seconds": 19.25
+}

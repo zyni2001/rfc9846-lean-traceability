@@ -1,0 +1,15 @@
+{
+ "key": "fa24e739e40c7027fdd6624d",
+ "purpose": "stage_c:AlertReceive:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15070,
+ "text": "The definition turns on the alert's description; the level never changes the verdict.\n\n| Description | Conforming reactions | Basis |\n|---|---|---|\n| `close_notify` | `endOfData`, `errorClose` | Data received after a closure alert MUST be ignored, so continuing to deliver it is a violation. Indicating end-of-data is only a SHOULD, so closing as failed is allowed. |\n| `user_canceled` | all three | Continuing to read until `close_notify` is a SHOULD, and no mandatory rule forbids the other two reactions. |\n| Listed error or unknown code | `errorClose` | These MUST be treated as error alerts at any level. No further data may be sent or received. An orderly end-of-data treats the alert as a closure alert instead. |\n\nTwo points involve interpretation:\n\n- **Level field:** Section 6 says it \"can safely be ignored\", and severity is implicit in the alert type. So a `fatal` level on `close_notify` or `user_canceled` does not turn either into an error alert. I also read this as covering undefined level values, rather than requiring `illegal_parameter` for an invalid enum.\n- **`user_canceled` and later data:** It is listed under closure alerts, but the RFC specifically says to keep reading after it. I let that specific instruction take precedence over the general \"data after a closure alert MUST be ignored\" rule.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  -- Closure alert: later data MUST be ignored. End-of-data is only a SHOULD.\n  | .closeNotify => !(x.reaction == .keepsReading)\n  -- Continuing to read is a SHOULD; the level field may be ignored.\n  | .userCanceled => true\n  -- MUST be treated as an error alert regardless of AlertLevel.\n  | .listedError => x.reaction == .errorClose\n  -- Unknown alert types MUST be treated as error alerts.\n  | .unknownCode => x.reaction == .errorClose\n```",
+ "input_tokens": 5866,
+ "output_tokens": 2348,
+ "cost_usd": 0.046939999999999996,
+ "seconds": 17.15
+}

@@ -1,0 +1,755 @@
+domain,point_id,point,reference,share_of_candidates_against
+RetryRequest,2,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,3,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,4,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,7,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,8,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,9,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,10,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,14,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,15,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,16,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,19,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,20,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,21,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,22,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,26,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,27,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,28,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,31,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,32,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,33,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,34,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,38,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,39,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,40,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,43,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,44,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,45,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,46,"{ version := absent, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,50,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,51,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,52,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,55,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,56,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,57,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,58,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,62,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,63,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,64,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,67,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,68,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,69,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,70,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,74,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,75,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,76,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,79,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,80,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,81,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,82,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,91,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,93,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,94,"{ version := absent, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,98,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,99,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,100,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,103,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,104,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,105,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,106,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,110,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,111,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,112,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,115,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,116,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,117,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,118,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,122,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,123,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,124,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,127,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,128,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,129,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,130,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,139,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,141,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,142,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,146,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,147,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,148,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,151,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,152,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,153,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,154,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,158,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,159,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,160,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,163,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,164,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,165,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,166,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,170,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,171,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,172,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,175,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,176,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,177,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,178,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,187,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,189,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,190,"{ version := absent, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,194,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,195,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,196,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,199,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,200,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,201,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,202,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,206,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,207,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,208,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,211,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,212,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,213,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,214,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,218,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,219,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,220,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,223,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,224,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,225,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,226,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,230,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,231,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,232,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,235,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,236,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,237,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,238,"{ version := absent, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,242,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,243,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,244,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,247,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,248,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,249,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,250,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,254,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,255,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,256,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,259,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,260,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,261,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,262,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,266,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,267,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,268,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,271,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,272,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,273,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,274,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,278,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,279,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,280,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,283,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,284,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,285,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,286,"{ version := absent, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,290,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,291,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,292,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,295,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,296,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,297,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,298,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,302,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,303,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,304,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,307,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,308,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,309,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,310,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,314,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,315,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,316,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,319,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,320,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,321,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,322,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,326,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,327,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,328,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,331,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,332,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,333,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,334,"{ version := absent, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,338,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,339,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,340,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,343,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,344,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,345,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,346,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,350,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,351,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,352,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,355,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,356,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,357,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,358,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,362,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,363,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,364,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,367,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,368,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,369,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,370,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,374,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,375,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,376,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,379,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,380,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,381,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortMissingExtension }",conforming,1.0
+RetryRequest,382,"{ version := absent, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortOtherAlert }",conforming,1.0
+RetryRequest,391,"{ version := tls13, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,392,"{ version := tls13, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,403,"{ version := tls13, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,404,"{ version := tls13, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,415,"{ version := tls13, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,416,"{ version := tls13, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,427,"{ version := tls13, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,428,"{ version := tls13, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,439,"{ version := tls13, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,440,"{ version := tls13, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,451,"{ version := tls13, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,452,"{ version := tls13, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,463,"{ version := tls13, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,464,"{ version := tls13, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,487,"{ version := tls13, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,488,"{ version := tls13, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,499,"{ version := tls13, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,500,"{ version := tls13, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,511,"{ version := tls13, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,512,"{ version := tls13, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,535,"{ version := tls13, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,536,"{ version := tls13, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,547,"{ version := tls13, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,548,"{ version := tls13, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,559,"{ version := tls13, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,560,"{ version := tls13, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,583,"{ version := tls13, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,584,"{ version := tls13, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,595,"{ version := tls13, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,596,"{ version := tls13, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,607,"{ version := tls13, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,608,"{ version := tls13, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,619,"{ version := tls13, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,620,"{ version := tls13, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,631,"{ version := tls13, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,632,"{ version := tls13, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,643,"{ version := tls13, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,644,"{ version := tls13, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,655,"{ version := tls13, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,656,"{ version := tls13, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,667,"{ version := tls13, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,668,"{ version := tls13, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,679,"{ version := tls13, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,680,"{ version := tls13, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,691,"{ version := tls13, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,692,"{ version := tls13, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,703,"{ version := tls13, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,704,"{ version := tls13, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,715,"{ version := tls13, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,716,"{ version := tls13, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,727,"{ version := tls13, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,728,"{ version := tls13, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,739,"{ version := tls13, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,740,"{ version := tls13, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,751,"{ version := tls13, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,752,"{ version := tls13, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,763,"{ version := tls13, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,764,"{ version := tls13, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,775,"{ version := other, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,776,"{ version := other, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,787,"{ version := other, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,788,"{ version := other, keyShare := absent, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,799,"{ version := other, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,800,"{ version := other, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,811,"{ version := other, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,812,"{ version := other, keyShare := absent, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,823,"{ version := other, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,824,"{ version := other, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,835,"{ version := other, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,836,"{ version := other, keyShare := absent, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,847,"{ version := other, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,848,"{ version := other, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,854,"{ version := other, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",violating,0.815
+RetryRequest,855,"{ version := other, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",violating,0.815
+RetryRequest,856,"{ version := other, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",violating,0.852
+RetryRequest,859,"{ version := other, keyShare := absent, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,871,"{ version := other, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,872,"{ version := other, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,883,"{ version := other, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,884,"{ version := other, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,895,"{ version := other, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,896,"{ version := other, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,902,"{ version := other, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",violating,0.815
+RetryRequest,903,"{ version := other, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",violating,0.815
+RetryRequest,904,"{ version := other, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",violating,0.852
+RetryRequest,907,"{ version := other, keyShare := offeredWithoutShare, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,919,"{ version := other, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,920,"{ version := other, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,931,"{ version := other, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,932,"{ version := other, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,943,"{ version := other, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,944,"{ version := other, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,950,"{ version := other, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortUnexpectedMessage }",violating,0.815
+RetryRequest,951,"{ version := other, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortMissingExtension }",violating,0.815
+RetryRequest,952,"{ version := other, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := false, reaction := abortOtherAlert }",violating,0.852
+RetryRequest,955,"{ version := other, keyShare := offeredWithoutShare, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,967,"{ version := other, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,968,"{ version := other, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,979,"{ version := other, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,980,"{ version := other, keyShare := alreadyShared, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,991,"{ version := other, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,992,"{ version := other, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,1003,"{ version := other, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,1004,"{ version := other, keyShare := alreadyShared, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,1015,"{ version := other, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,1016,"{ version := other, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,1027,"{ version := other, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,1028,"{ version := other, keyShare := alreadyShared, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,1039,"{ version := other, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,1040,"{ version := other, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,1051,"{ version := other, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,1052,"{ version := other, keyShare := alreadyShared, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,1063,"{ version := other, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,1064,"{ version := other, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,1075,"{ version := other, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,1076,"{ version := other, keyShare := notOffered, hasCookie := false, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,1087,"{ version := other, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,1088,"{ version := other, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,1099,"{ version := other, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,1100,"{ version := other, keyShare := notOffered, hasCookie := false, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,1111,"{ version := other, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,1112,"{ version := other, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,1123,"{ version := other, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,1124,"{ version := other, keyShare := notOffered, hasCookie := true, echoMatches := false, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,1135,"{ version := other, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,1136,"{ version := other, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := false, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+RetryRequest,1147,"{ version := other, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortIllegalParameter }",conforming,1.0
+RetryRequest,1148,"{ version := other, keyShare := notOffered, hasCookie := true, echoMatches := true, suiteOffered := true, secondRetry := true, reaction := abortUnexpectedMessage }",conforming,1.0
+ServerHelloChecks,2,"{ version := absent, legacyVersion := v0303, echoMatches := false, suiteOffered := false, compressionZero := false, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,7,"{ version := absent, legacyVersion := v0303, echoMatches := false, suiteOffered := false, compressionZero := false, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,12,"{ version := absent, legacyVersion := v0303, echoMatches := false, suiteOffered := false, compressionZero := true, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,17,"{ version := absent, legacyVersion := v0303, echoMatches := false, suiteOffered := false, compressionZero := true, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,22,"{ version := absent, legacyVersion := v0303, echoMatches := false, suiteOffered := true, compressionZero := false, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,27,"{ version := absent, legacyVersion := v0303, echoMatches := false, suiteOffered := true, compressionZero := false, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,32,"{ version := absent, legacyVersion := v0303, echoMatches := false, suiteOffered := true, compressionZero := true, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,37,"{ version := absent, legacyVersion := v0303, echoMatches := false, suiteOffered := true, compressionZero := true, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,42,"{ version := absent, legacyVersion := v0303, echoMatches := true, suiteOffered := false, compressionZero := false, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,47,"{ version := absent, legacyVersion := v0303, echoMatches := true, suiteOffered := false, compressionZero := false, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,52,"{ version := absent, legacyVersion := v0303, echoMatches := true, suiteOffered := false, compressionZero := true, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,57,"{ version := absent, legacyVersion := v0303, echoMatches := true, suiteOffered := false, compressionZero := true, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,82,"{ version := absent, legacyVersion := v0304, echoMatches := false, suiteOffered := false, compressionZero := false, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,87,"{ version := absent, legacyVersion := v0304, echoMatches := false, suiteOffered := false, compressionZero := false, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,92,"{ version := absent, legacyVersion := v0304, echoMatches := false, suiteOffered := false, compressionZero := true, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,97,"{ version := absent, legacyVersion := v0304, echoMatches := false, suiteOffered := false, compressionZero := true, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,102,"{ version := absent, legacyVersion := v0304, echoMatches := false, suiteOffered := true, compressionZero := false, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,107,"{ version := absent, legacyVersion := v0304, echoMatches := false, suiteOffered := true, compressionZero := false, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,112,"{ version := absent, legacyVersion := v0304, echoMatches := false, suiteOffered := true, compressionZero := true, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,117,"{ version := absent, legacyVersion := v0304, echoMatches := false, suiteOffered := true, compressionZero := true, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,122,"{ version := absent, legacyVersion := v0304, echoMatches := true, suiteOffered := false, compressionZero := false, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,127,"{ version := absent, legacyVersion := v0304, echoMatches := true, suiteOffered := false, compressionZero := false, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,132,"{ version := absent, legacyVersion := v0304, echoMatches := true, suiteOffered := false, compressionZero := true, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,137,"{ version := absent, legacyVersion := v0304, echoMatches := true, suiteOffered := false, compressionZero := true, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,162,"{ version := absent, legacyVersion := vOther, echoMatches := false, suiteOffered := false, compressionZero := false, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,167,"{ version := absent, legacyVersion := vOther, echoMatches := false, suiteOffered := false, compressionZero := false, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,172,"{ version := absent, legacyVersion := vOther, echoMatches := false, suiteOffered := false, compressionZero := true, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,177,"{ version := absent, legacyVersion := vOther, echoMatches := false, suiteOffered := false, compressionZero := true, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,182,"{ version := absent, legacyVersion := vOther, echoMatches := false, suiteOffered := true, compressionZero := false, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,187,"{ version := absent, legacyVersion := vOther, echoMatches := false, suiteOffered := true, compressionZero := false, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,192,"{ version := absent, legacyVersion := vOther, echoMatches := false, suiteOffered := true, compressionZero := true, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,197,"{ version := absent, legacyVersion := vOther, echoMatches := false, suiteOffered := true, compressionZero := true, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,202,"{ version := absent, legacyVersion := vOther, echoMatches := true, suiteOffered := false, compressionZero := false, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,207,"{ version := absent, legacyVersion := vOther, echoMatches := true, suiteOffered := false, compressionZero := false, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,212,"{ version := absent, legacyVersion := vOther, echoMatches := true, suiteOffered := false, compressionZero := true, groupShared := false, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,217,"{ version := absent, legacyVersion := vOther, echoMatches := true, suiteOffered := false, compressionZero := true, groupShared := true, reaction := abortProtocolVersion }",conforming,1.0
+ServerHelloChecks,316,"{ version := tls13, legacyVersion := v0303, echoMatches := true, suiteOffered := true, compressionZero := true, groupShared := true, reaction := abortIllegalParameter }",violating,1.0
+ServerHelloChecks,317,"{ version := tls13, legacyVersion := v0303, echoMatches := true, suiteOffered := true, compressionZero := true, groupShared := true, reaction := abortProtocolVersion }",violating,1.0
+ServerHelloChecks,318,"{ version := tls13, legacyVersion := v0303, echoMatches := true, suiteOffered := true, compressionZero := true, groupShared := true, reaction := abortOtherAlert }",violating,1.0
+ServerHelloChecks,319,"{ version := tls13, legacyVersion := v0303, echoMatches := true, suiteOffered := true, compressionZero := true, groupShared := true, reaction := abortNoAlert }",violating,1.0
+ServerHelloChecks,321,"{ version := tls13, legacyVersion := v0304, echoMatches := false, suiteOffered := false, compressionZero := false, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,326,"{ version := tls13, legacyVersion := v0304, echoMatches := false, suiteOffered := false, compressionZero := false, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,331,"{ version := tls13, legacyVersion := v0304, echoMatches := false, suiteOffered := false, compressionZero := true, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,336,"{ version := tls13, legacyVersion := v0304, echoMatches := false, suiteOffered := false, compressionZero := true, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,341,"{ version := tls13, legacyVersion := v0304, echoMatches := false, suiteOffered := true, compressionZero := false, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,346,"{ version := tls13, legacyVersion := v0304, echoMatches := false, suiteOffered := true, compressionZero := false, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,351,"{ version := tls13, legacyVersion := v0304, echoMatches := false, suiteOffered := true, compressionZero := true, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,356,"{ version := tls13, legacyVersion := v0304, echoMatches := false, suiteOffered := true, compressionZero := true, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,361,"{ version := tls13, legacyVersion := v0304, echoMatches := true, suiteOffered := false, compressionZero := false, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,366,"{ version := tls13, legacyVersion := v0304, echoMatches := true, suiteOffered := false, compressionZero := false, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,371,"{ version := tls13, legacyVersion := v0304, echoMatches := true, suiteOffered := false, compressionZero := true, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,376,"{ version := tls13, legacyVersion := v0304, echoMatches := true, suiteOffered := false, compressionZero := true, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,381,"{ version := tls13, legacyVersion := v0304, echoMatches := true, suiteOffered := true, compressionZero := false, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,386,"{ version := tls13, legacyVersion := v0304, echoMatches := true, suiteOffered := true, compressionZero := false, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,391,"{ version := tls13, legacyVersion := v0304, echoMatches := true, suiteOffered := true, compressionZero := true, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,401,"{ version := tls13, legacyVersion := vOther, echoMatches := false, suiteOffered := false, compressionZero := false, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,406,"{ version := tls13, legacyVersion := vOther, echoMatches := false, suiteOffered := false, compressionZero := false, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,411,"{ version := tls13, legacyVersion := vOther, echoMatches := false, suiteOffered := false, compressionZero := true, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,416,"{ version := tls13, legacyVersion := vOther, echoMatches := false, suiteOffered := false, compressionZero := true, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,421,"{ version := tls13, legacyVersion := vOther, echoMatches := false, suiteOffered := true, compressionZero := false, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,426,"{ version := tls13, legacyVersion := vOther, echoMatches := false, suiteOffered := true, compressionZero := false, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,431,"{ version := tls13, legacyVersion := vOther, echoMatches := false, suiteOffered := true, compressionZero := true, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,436,"{ version := tls13, legacyVersion := vOther, echoMatches := false, suiteOffered := true, compressionZero := true, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,441,"{ version := tls13, legacyVersion := vOther, echoMatches := true, suiteOffered := false, compressionZero := false, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,446,"{ version := tls13, legacyVersion := vOther, echoMatches := true, suiteOffered := false, compressionZero := false, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,451,"{ version := tls13, legacyVersion := vOther, echoMatches := true, suiteOffered := false, compressionZero := true, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,456,"{ version := tls13, legacyVersion := vOther, echoMatches := true, suiteOffered := false, compressionZero := true, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,461,"{ version := tls13, legacyVersion := vOther, echoMatches := true, suiteOffered := true, compressionZero := false, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,466,"{ version := tls13, legacyVersion := vOther, echoMatches := true, suiteOffered := true, compressionZero := false, groupShared := true, reaction := abortIllegalParameter }",conforming,0.963
+ServerHelloChecks,471,"{ version := tls13, legacyVersion := vOther, echoMatches := true, suiteOffered := true, compressionZero := true, groupShared := false, reaction := abortIllegalParameter }",conforming,0.963
+HelloAfterRetry,13,"{ retryHadKeyShare := false, groupMatches := true, suiteMatches := true, reaction := abortIllegalParameter }",violating,0.926
+HelloAfterRetry,14,"{ retryHadKeyShare := false, groupMatches := true, suiteMatches := true, reaction := abortOtherAlert }",violating,0.926
+HelloAfterRetry,15,"{ retryHadKeyShare := false, groupMatches := true, suiteMatches := true, reaction := abortNoAlert }",violating,0.926
+HelloAfterRetry,29,"{ retryHadKeyShare := true, groupMatches := true, suiteMatches := true, reaction := abortIllegalParameter }",violating,0.926
+HelloAfterRetry,30,"{ retryHadKeyShare := true, groupMatches := true, suiteMatches := true, reaction := abortOtherAlert }",violating,0.926
+HelloAfterRetry,31,"{ retryHadKeyShare := true, groupMatches := true, suiteMatches := true, reaction := abortNoAlert }",violating,0.926
+SignatureCheck,22,"{ scheme := modern, offered := true, fitsKey := false, verifies := false, reaction := abortIllegalParameter }",conforming,0.852
+SignatureCheck,27,"{ scheme := modern, offered := true, fitsKey := false, verifies := true, reaction := abortIllegalParameter }",conforming,0.852
+SignatureCheck,62,"{ scheme := pkcs1Sha2, offered := true, fitsKey := false, verifies := false, reaction := abortIllegalParameter }",conforming,0.889
+SignatureCheck,67,"{ scheme := pkcs1Sha2, offered := true, fitsKey := false, verifies := true, reaction := abortIllegalParameter }",conforming,0.852
+SignatureCheck,72,"{ scheme := pkcs1Sha2, offered := true, fitsKey := true, verifies := false, reaction := abortIllegalParameter }",conforming,0.889
+SignatureCheck,76,"{ scheme := pkcs1Sha2, offered := true, fitsKey := true, verifies := true, reaction := abortDecryptError }",violating,0.815
+SignatureCheck,102,"{ scheme := sha1Legacy, offered := true, fitsKey := false, verifies := false, reaction := abortIllegalParameter }",conforming,0.852
+SignatureCheck,107,"{ scheme := sha1Legacy, offered := true, fitsKey := false, verifies := true, reaction := abortIllegalParameter }",conforming,0.815
+SignatureCheck,112,"{ scheme := sha1Legacy, offered := true, fitsKey := true, verifies := false, reaction := abortIllegalParameter }",conforming,0.852
+KeyUpdateReceive,25,"{ bodyLength := one, firstByte := b0, reaction := updatesOwesResponse }",violating,0.926
+ProtectedRecord,11,"{ contentLength := 0, paddingLength := 0, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,12,"{ contentLength := 0, paddingLength := 0, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,13,"{ contentLength := 0, paddingLength := 0, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,14,"{ contentLength := 0, paddingLength := 0, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,15,"{ contentLength := 0, paddingLength := 0, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,16,"{ contentLength := 0, paddingLength := 0, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,18,"{ contentLength := 0, paddingLength := 0, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,20,"{ contentLength := 0, paddingLength := 0, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,21,"{ contentLength := 0, paddingLength := 0, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,23,"{ contentLength := 0, paddingLength := 0, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,36,"{ contentLength := 0, paddingLength := 1, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,37,"{ contentLength := 0, paddingLength := 1, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,38,"{ contentLength := 0, paddingLength := 1, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,39,"{ contentLength := 0, paddingLength := 1, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,40,"{ contentLength := 0, paddingLength := 1, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,41,"{ contentLength := 0, paddingLength := 1, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,43,"{ contentLength := 0, paddingLength := 1, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,45,"{ contentLength := 0, paddingLength := 1, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,46,"{ contentLength := 0, paddingLength := 1, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,48,"{ contentLength := 0, paddingLength := 1, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,61,"{ contentLength := 0, paddingLength := 2, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,62,"{ contentLength := 0, paddingLength := 2, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,63,"{ contentLength := 0, paddingLength := 2, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,64,"{ contentLength := 0, paddingLength := 2, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,65,"{ contentLength := 0, paddingLength := 2, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,66,"{ contentLength := 0, paddingLength := 2, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,68,"{ contentLength := 0, paddingLength := 2, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,70,"{ contentLength := 0, paddingLength := 2, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,71,"{ contentLength := 0, paddingLength := 2, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,73,"{ contentLength := 0, paddingLength := 2, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,86,"{ contentLength := 0, paddingLength := 100, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,87,"{ contentLength := 0, paddingLength := 100, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,88,"{ contentLength := 0, paddingLength := 100, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,89,"{ contentLength := 0, paddingLength := 100, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,90,"{ contentLength := 0, paddingLength := 100, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,91,"{ contentLength := 0, paddingLength := 100, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,93,"{ contentLength := 0, paddingLength := 100, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,95,"{ contentLength := 0, paddingLength := 100, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,96,"{ contentLength := 0, paddingLength := 100, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,98,"{ contentLength := 0, paddingLength := 100, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,101,"{ contentLength := 1, paddingLength := 0, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,102,"{ contentLength := 1, paddingLength := 0, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,103,"{ contentLength := 1, paddingLength := 0, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,104,"{ contentLength := 1, paddingLength := 0, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,106,"{ contentLength := 1, paddingLength := 0, type := alert, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,107,"{ contentLength := 1, paddingLength := 0, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,108,"{ contentLength := 1, paddingLength := 0, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,109,"{ contentLength := 1, paddingLength := 0, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,111,"{ contentLength := 1, paddingLength := 0, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,112,"{ contentLength := 1, paddingLength := 0, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,113,"{ contentLength := 1, paddingLength := 0, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,114,"{ contentLength := 1, paddingLength := 0, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,115,"{ contentLength := 1, paddingLength := 0, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,116,"{ contentLength := 1, paddingLength := 0, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,118,"{ contentLength := 1, paddingLength := 0, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,120,"{ contentLength := 1, paddingLength := 0, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,121,"{ contentLength := 1, paddingLength := 0, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,123,"{ contentLength := 1, paddingLength := 0, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,126,"{ contentLength := 1, paddingLength := 1, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,127,"{ contentLength := 1, paddingLength := 1, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,128,"{ contentLength := 1, paddingLength := 1, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,129,"{ contentLength := 1, paddingLength := 1, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,131,"{ contentLength := 1, paddingLength := 1, type := alert, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,132,"{ contentLength := 1, paddingLength := 1, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,133,"{ contentLength := 1, paddingLength := 1, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,134,"{ contentLength := 1, paddingLength := 1, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,136,"{ contentLength := 1, paddingLength := 1, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,137,"{ contentLength := 1, paddingLength := 1, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,138,"{ contentLength := 1, paddingLength := 1, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,139,"{ contentLength := 1, paddingLength := 1, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,140,"{ contentLength := 1, paddingLength := 1, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,141,"{ contentLength := 1, paddingLength := 1, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,143,"{ contentLength := 1, paddingLength := 1, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,145,"{ contentLength := 1, paddingLength := 1, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,146,"{ contentLength := 1, paddingLength := 1, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,148,"{ contentLength := 1, paddingLength := 1, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,151,"{ contentLength := 1, paddingLength := 2, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,152,"{ contentLength := 1, paddingLength := 2, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,153,"{ contentLength := 1, paddingLength := 2, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,154,"{ contentLength := 1, paddingLength := 2, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,156,"{ contentLength := 1, paddingLength := 2, type := alert, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,157,"{ contentLength := 1, paddingLength := 2, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,158,"{ contentLength := 1, paddingLength := 2, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,159,"{ contentLength := 1, paddingLength := 2, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,161,"{ contentLength := 1, paddingLength := 2, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,162,"{ contentLength := 1, paddingLength := 2, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,163,"{ contentLength := 1, paddingLength := 2, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,164,"{ contentLength := 1, paddingLength := 2, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,165,"{ contentLength := 1, paddingLength := 2, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,166,"{ contentLength := 1, paddingLength := 2, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,168,"{ contentLength := 1, paddingLength := 2, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,170,"{ contentLength := 1, paddingLength := 2, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,171,"{ contentLength := 1, paddingLength := 2, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,173,"{ contentLength := 1, paddingLength := 2, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,176,"{ contentLength := 1, paddingLength := 100, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,177,"{ contentLength := 1, paddingLength := 100, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,178,"{ contentLength := 1, paddingLength := 100, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,179,"{ contentLength := 1, paddingLength := 100, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,181,"{ contentLength := 1, paddingLength := 100, type := alert, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,182,"{ contentLength := 1, paddingLength := 100, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,183,"{ contentLength := 1, paddingLength := 100, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,184,"{ contentLength := 1, paddingLength := 100, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,186,"{ contentLength := 1, paddingLength := 100, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,187,"{ contentLength := 1, paddingLength := 100, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,188,"{ contentLength := 1, paddingLength := 100, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,189,"{ contentLength := 1, paddingLength := 100, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,190,"{ contentLength := 1, paddingLength := 100, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,191,"{ contentLength := 1, paddingLength := 100, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,193,"{ contentLength := 1, paddingLength := 100, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,195,"{ contentLength := 1, paddingLength := 100, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,196,"{ contentLength := 1, paddingLength := 100, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,198,"{ contentLength := 1, paddingLength := 100, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,201,"{ contentLength := 2, paddingLength := 0, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,202,"{ contentLength := 2, paddingLength := 0, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,203,"{ contentLength := 2, paddingLength := 0, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,204,"{ contentLength := 2, paddingLength := 0, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,206,"{ contentLength := 2, paddingLength := 0, type := alert, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,207,"{ contentLength := 2, paddingLength := 0, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,208,"{ contentLength := 2, paddingLength := 0, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,209,"{ contentLength := 2, paddingLength := 0, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,211,"{ contentLength := 2, paddingLength := 0, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,212,"{ contentLength := 2, paddingLength := 0, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,213,"{ contentLength := 2, paddingLength := 0, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,214,"{ contentLength := 2, paddingLength := 0, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,215,"{ contentLength := 2, paddingLength := 0, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,216,"{ contentLength := 2, paddingLength := 0, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,218,"{ contentLength := 2, paddingLength := 0, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,220,"{ contentLength := 2, paddingLength := 0, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,221,"{ contentLength := 2, paddingLength := 0, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,223,"{ contentLength := 2, paddingLength := 0, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,226,"{ contentLength := 2, paddingLength := 1, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,227,"{ contentLength := 2, paddingLength := 1, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,228,"{ contentLength := 2, paddingLength := 1, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,229,"{ contentLength := 2, paddingLength := 1, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,231,"{ contentLength := 2, paddingLength := 1, type := alert, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,232,"{ contentLength := 2, paddingLength := 1, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,233,"{ contentLength := 2, paddingLength := 1, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,234,"{ contentLength := 2, paddingLength := 1, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,236,"{ contentLength := 2, paddingLength := 1, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,237,"{ contentLength := 2, paddingLength := 1, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,238,"{ contentLength := 2, paddingLength := 1, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,239,"{ contentLength := 2, paddingLength := 1, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,240,"{ contentLength := 2, paddingLength := 1, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,241,"{ contentLength := 2, paddingLength := 1, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,243,"{ contentLength := 2, paddingLength := 1, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,245,"{ contentLength := 2, paddingLength := 1, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,246,"{ contentLength := 2, paddingLength := 1, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,248,"{ contentLength := 2, paddingLength := 1, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,251,"{ contentLength := 2, paddingLength := 2, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,252,"{ contentLength := 2, paddingLength := 2, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,253,"{ contentLength := 2, paddingLength := 2, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,254,"{ contentLength := 2, paddingLength := 2, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,256,"{ contentLength := 2, paddingLength := 2, type := alert, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,257,"{ contentLength := 2, paddingLength := 2, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,258,"{ contentLength := 2, paddingLength := 2, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,259,"{ contentLength := 2, paddingLength := 2, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,261,"{ contentLength := 2, paddingLength := 2, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,262,"{ contentLength := 2, paddingLength := 2, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,263,"{ contentLength := 2, paddingLength := 2, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,264,"{ contentLength := 2, paddingLength := 2, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,265,"{ contentLength := 2, paddingLength := 2, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,266,"{ contentLength := 2, paddingLength := 2, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,268,"{ contentLength := 2, paddingLength := 2, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,270,"{ contentLength := 2, paddingLength := 2, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,271,"{ contentLength := 2, paddingLength := 2, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,273,"{ contentLength := 2, paddingLength := 2, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,276,"{ contentLength := 2, paddingLength := 100, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,277,"{ contentLength := 2, paddingLength := 100, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,278,"{ contentLength := 2, paddingLength := 100, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,279,"{ contentLength := 2, paddingLength := 100, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,281,"{ contentLength := 2, paddingLength := 100, type := alert, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,282,"{ contentLength := 2, paddingLength := 100, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,283,"{ contentLength := 2, paddingLength := 100, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,284,"{ contentLength := 2, paddingLength := 100, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,286,"{ contentLength := 2, paddingLength := 100, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,287,"{ contentLength := 2, paddingLength := 100, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,288,"{ contentLength := 2, paddingLength := 100, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,289,"{ contentLength := 2, paddingLength := 100, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,290,"{ contentLength := 2, paddingLength := 100, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,291,"{ contentLength := 2, paddingLength := 100, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,293,"{ contentLength := 2, paddingLength := 100, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,295,"{ contentLength := 2, paddingLength := 100, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,296,"{ contentLength := 2, paddingLength := 100, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,298,"{ contentLength := 2, paddingLength := 100, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,301,"{ contentLength := 100, paddingLength := 0, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,302,"{ contentLength := 100, paddingLength := 0, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,303,"{ contentLength := 100, paddingLength := 0, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,304,"{ contentLength := 100, paddingLength := 0, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,306,"{ contentLength := 100, paddingLength := 0, type := alert, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,307,"{ contentLength := 100, paddingLength := 0, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,308,"{ contentLength := 100, paddingLength := 0, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,309,"{ contentLength := 100, paddingLength := 0, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,311,"{ contentLength := 100, paddingLength := 0, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,312,"{ contentLength := 100, paddingLength := 0, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,313,"{ contentLength := 100, paddingLength := 0, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,314,"{ contentLength := 100, paddingLength := 0, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,315,"{ contentLength := 100, paddingLength := 0, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,316,"{ contentLength := 100, paddingLength := 0, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,318,"{ contentLength := 100, paddingLength := 0, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,320,"{ contentLength := 100, paddingLength := 0, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,321,"{ contentLength := 100, paddingLength := 0, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,323,"{ contentLength := 100, paddingLength := 0, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,326,"{ contentLength := 100, paddingLength := 1, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,327,"{ contentLength := 100, paddingLength := 1, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,328,"{ contentLength := 100, paddingLength := 1, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,329,"{ contentLength := 100, paddingLength := 1, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,331,"{ contentLength := 100, paddingLength := 1, type := alert, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,332,"{ contentLength := 100, paddingLength := 1, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,333,"{ contentLength := 100, paddingLength := 1, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,334,"{ contentLength := 100, paddingLength := 1, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,336,"{ contentLength := 100, paddingLength := 1, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,337,"{ contentLength := 100, paddingLength := 1, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,338,"{ contentLength := 100, paddingLength := 1, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,339,"{ contentLength := 100, paddingLength := 1, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,340,"{ contentLength := 100, paddingLength := 1, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,341,"{ contentLength := 100, paddingLength := 1, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,343,"{ contentLength := 100, paddingLength := 1, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,345,"{ contentLength := 100, paddingLength := 1, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,346,"{ contentLength := 100, paddingLength := 1, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,348,"{ contentLength := 100, paddingLength := 1, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,351,"{ contentLength := 100, paddingLength := 2, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,352,"{ contentLength := 100, paddingLength := 2, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,353,"{ contentLength := 100, paddingLength := 2, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,354,"{ contentLength := 100, paddingLength := 2, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,356,"{ contentLength := 100, paddingLength := 2, type := alert, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,357,"{ contentLength := 100, paddingLength := 2, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,358,"{ contentLength := 100, paddingLength := 2, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,359,"{ contentLength := 100, paddingLength := 2, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,361,"{ contentLength := 100, paddingLength := 2, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,362,"{ contentLength := 100, paddingLength := 2, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,363,"{ contentLength := 100, paddingLength := 2, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,364,"{ contentLength := 100, paddingLength := 2, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,365,"{ contentLength := 100, paddingLength := 2, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,366,"{ contentLength := 100, paddingLength := 2, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,368,"{ contentLength := 100, paddingLength := 2, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,370,"{ contentLength := 100, paddingLength := 2, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,371,"{ contentLength := 100, paddingLength := 2, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,373,"{ contentLength := 100, paddingLength := 2, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,376,"{ contentLength := 100, paddingLength := 100, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,377,"{ contentLength := 100, paddingLength := 100, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,378,"{ contentLength := 100, paddingLength := 100, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,379,"{ contentLength := 100, paddingLength := 100, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,381,"{ contentLength := 100, paddingLength := 100, type := alert, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,382,"{ contentLength := 100, paddingLength := 100, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,383,"{ contentLength := 100, paddingLength := 100, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,384,"{ contentLength := 100, paddingLength := 100, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,386,"{ contentLength := 100, paddingLength := 100, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,387,"{ contentLength := 100, paddingLength := 100, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,388,"{ contentLength := 100, paddingLength := 100, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,389,"{ contentLength := 100, paddingLength := 100, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,390,"{ contentLength := 100, paddingLength := 100, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,391,"{ contentLength := 100, paddingLength := 100, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,393,"{ contentLength := 100, paddingLength := 100, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,395,"{ contentLength := 100, paddingLength := 100, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,396,"{ contentLength := 100, paddingLength := 100, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,398,"{ contentLength := 100, paddingLength := 100, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,401,"{ contentLength := 16383, paddingLength := 0, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,402,"{ contentLength := 16383, paddingLength := 0, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,403,"{ contentLength := 16383, paddingLength := 0, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,404,"{ contentLength := 16383, paddingLength := 0, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,406,"{ contentLength := 16383, paddingLength := 0, type := alert, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,407,"{ contentLength := 16383, paddingLength := 0, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,408,"{ contentLength := 16383, paddingLength := 0, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,409,"{ contentLength := 16383, paddingLength := 0, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,411,"{ contentLength := 16383, paddingLength := 0, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,412,"{ contentLength := 16383, paddingLength := 0, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,413,"{ contentLength := 16383, paddingLength := 0, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,414,"{ contentLength := 16383, paddingLength := 0, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,415,"{ contentLength := 16383, paddingLength := 0, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,416,"{ contentLength := 16383, paddingLength := 0, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,418,"{ contentLength := 16383, paddingLength := 0, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,420,"{ contentLength := 16383, paddingLength := 0, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,421,"{ contentLength := 16383, paddingLength := 0, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,423,"{ contentLength := 16383, paddingLength := 0, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,426,"{ contentLength := 16383, paddingLength := 1, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,427,"{ contentLength := 16383, paddingLength := 1, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,428,"{ contentLength := 16383, paddingLength := 1, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,429,"{ contentLength := 16383, paddingLength := 1, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,431,"{ contentLength := 16383, paddingLength := 1, type := alert, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,432,"{ contentLength := 16383, paddingLength := 1, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,433,"{ contentLength := 16383, paddingLength := 1, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,434,"{ contentLength := 16383, paddingLength := 1, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,436,"{ contentLength := 16383, paddingLength := 1, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,437,"{ contentLength := 16383, paddingLength := 1, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,438,"{ contentLength := 16383, paddingLength := 1, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,439,"{ contentLength := 16383, paddingLength := 1, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,440,"{ contentLength := 16383, paddingLength := 1, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,441,"{ contentLength := 16383, paddingLength := 1, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,443,"{ contentLength := 16383, paddingLength := 1, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,445,"{ contentLength := 16383, paddingLength := 1, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,446,"{ contentLength := 16383, paddingLength := 1, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,448,"{ contentLength := 16383, paddingLength := 1, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,467,"{ contentLength := 16383, paddingLength := 2, type := changeCipherSpec, reaction := abortUnexpectedMessage }",conforming,0.885
+ProtectedRecord,472,"{ contentLength := 16383, paddingLength := 2, type := undefined, reaction := abortUnexpectedMessage }",conforming,0.885
+ProtectedRecord,492,"{ contentLength := 16383, paddingLength := 100, type := changeCipherSpec, reaction := abortUnexpectedMessage }",conforming,0.885
+ProtectedRecord,497,"{ contentLength := 16383, paddingLength := 100, type := undefined, reaction := abortUnexpectedMessage }",conforming,0.885
+ProtectedRecord,501,"{ contentLength := 16384, paddingLength := 0, type := handshake, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,502,"{ contentLength := 16384, paddingLength := 0, type := handshake, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,503,"{ contentLength := 16384, paddingLength := 0, type := handshake, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,504,"{ contentLength := 16384, paddingLength := 0, type := handshake, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,506,"{ contentLength := 16384, paddingLength := 0, type := alert, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,507,"{ contentLength := 16384, paddingLength := 0, type := alert, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,508,"{ contentLength := 16384, paddingLength := 0, type := alert, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,509,"{ contentLength := 16384, paddingLength := 0, type := alert, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,511,"{ contentLength := 16384, paddingLength := 0, type := applicationData, reaction := abortRecordOverflow }",violating,0.923
+ProtectedRecord,512,"{ contentLength := 16384, paddingLength := 0, type := applicationData, reaction := abortUnexpectedMessage }",violating,0.923
+ProtectedRecord,513,"{ contentLength := 16384, paddingLength := 0, type := applicationData, reaction := abortOtherAlert }",violating,0.923
+ProtectedRecord,514,"{ contentLength := 16384, paddingLength := 0, type := applicationData, reaction := abortNoAlert }",violating,0.923
+ProtectedRecord,515,"{ contentLength := 16384, paddingLength := 0, type := changeCipherSpec, reaction := accepts }",violating,0.962
+ProtectedRecord,516,"{ contentLength := 16384, paddingLength := 0, type := changeCipherSpec, reaction := abortRecordOverflow }",violating,0.885
+ProtectedRecord,518,"{ contentLength := 16384, paddingLength := 0, type := changeCipherSpec, reaction := abortOtherAlert }",violating,0.885
+ProtectedRecord,520,"{ contentLength := 16384, paddingLength := 0, type := undefined, reaction := accepts }",violating,0.885
+ProtectedRecord,521,"{ contentLength := 16384, paddingLength := 0, type := undefined, reaction := abortRecordOverflow }",violating,0.846
+ProtectedRecord,523,"{ contentLength := 16384, paddingLength := 0, type := undefined, reaction := abortOtherAlert }",violating,0.846
+ProtectedRecord,542,"{ contentLength := 16384, paddingLength := 1, type := changeCipherSpec, reaction := abortUnexpectedMessage }",conforming,0.885
+ProtectedRecord,547,"{ contentLength := 16384, paddingLength := 1, type := undefined, reaction := abortUnexpectedMessage }",conforming,0.885
+ProtectedRecord,567,"{ contentLength := 16384, paddingLength := 2, type := changeCipherSpec, reaction := abortUnexpectedMessage }",conforming,0.885
+ProtectedRecord,572,"{ contentLength := 16384, paddingLength := 2, type := undefined, reaction := abortUnexpectedMessage }",conforming,0.885
+ProtectedRecord,592,"{ contentLength := 16384, paddingLength := 100, type := changeCipherSpec, reaction := abortUnexpectedMessage }",conforming,0.885
+ProtectedRecord,597,"{ contentLength := 16384, paddingLength := 100, type := undefined, reaction := abortUnexpectedMessage }",conforming,0.885
+ProtectedRecord,617,"{ contentLength := 16385, paddingLength := 0, type := changeCipherSpec, reaction := abortUnexpectedMessage }",conforming,0.962
+ProtectedRecord,622,"{ contentLength := 16385, paddingLength := 0, type := undefined, reaction := abortUnexpectedMessage }",conforming,0.962
+ProtectedRecord,642,"{ contentLength := 16385, paddingLength := 1, type := changeCipherSpec, reaction := abortUnexpectedMessage }",conforming,0.962
+ProtectedRecord,647,"{ contentLength := 16385, paddingLength := 1, type := undefined, reaction := abortUnexpectedMessage }",conforming,0.962
+ProtectedRecord,667,"{ contentLength := 16385, paddingLength := 2, type := changeCipherSpec, reaction := abortUnexpectedMessage }",conforming,0.962
+ProtectedRecord,672,"{ contentLength := 16385, paddingLength := 2, type := undefined, reaction := abortUnexpectedMessage }",conforming,0.962
+ProtectedRecord,692,"{ contentLength := 16385, paddingLength := 100, type := changeCipherSpec, reaction := abortUnexpectedMessage }",conforming,0.962
+ProtectedRecord,697,"{ contentLength := 16385, paddingLength := 100, type := undefined, reaction := abortUnexpectedMessage }",conforming,0.962

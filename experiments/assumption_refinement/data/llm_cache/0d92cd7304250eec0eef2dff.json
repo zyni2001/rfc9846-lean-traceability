@@ -1,0 +1,15 @@
+{
+ "key": "0d92cd7304250eec0eef2dff",
+ "purpose": "stage_c:AlertReceive:policy-split:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15156,
+ "text": "The RFC's mandatory rules depend only on the alert's description, not on its level:\n\n- **`close_notify`:** The RFC says the receiver SHOULD indicate end-of-data. That is not mandatory, so `endOfData` and `errorClose` both conform. Any data received after a closure alert MUST be ignored, so `keepsReading` (which delivers data) violates the RFC. An `errorClose` reaction is allowed because an endpoint that aborts may send an error alert, which satisfies the rule that a party sends `close_notify` before closing its write side unless it has already sent an error alert.\n- **`user_canceled`:** The RFC says receivers SHOULD keep reading until `close_notify`, and it is not a Section 6.2 alert. Every reaction is a departure from a SHOULD at most, so all three conform.\n- **Section 6.2 alerts (`listedError`):** These MUST be treated as error alerts regardless of level, and no further data may be sent or received. Only `errorClose` conforms.\n- **Unassigned codes (`unknownCode`):** These MUST be treated as error alerts, so only `errorClose` conforms.\n- **Level:** The RFC says the level field can safely be ignored in TLS 1.3. The `AlertLevel` enum is bounded by `(255)`, so any level value is syntactically in range, and no level value changes conformance.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify => !(x.reaction == .keepsReading)\n  | .userCanceled => true\n  | .listedError => x.reaction == .errorClose\n  | .unknownCode => x.reaction == .errorClose\n```",
+ "input_tokens": 5951,
+ "output_tokens": 7688,
+ "cost_usd": 0.005034,
+ "seconds": 36.39
+}

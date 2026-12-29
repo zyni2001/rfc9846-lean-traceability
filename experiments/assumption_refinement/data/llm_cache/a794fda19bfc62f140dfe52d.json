@@ -1,0 +1,15 @@
+{
+ "key": "a794fda19bfc62f140dfe52d",
+ "purpose": "stage_c:CcsReceive:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15635,
+ "text": "The RFC makes three separate requirements, and the Boolean splits into two cases:\n\n- **Drop case (§5):** An unprotected record whose payload is the single byte 0x01, received after the first ClientHello is sent and before the peer's Finished arrives, MUST be dropped without further processing. The phases `awaitingServerHello` and `beforeServerFinished` fall in that window. Any other reaction violates the rule.\n- **Abort case (§5, §6.2):** Every other change_cipher_spec record must lead to an abort with `unexpected_message`. This covers a protected record, any other payload, and any record after the server's Finished, which §5 treats as an unexpected record type. Under §6.2, \"abort with an X alert\" means the endpoint MUST send X if it sends any alert, so sending no alert also conforms. The two permitted reactions are `abortUnexpectedMessage` and `abortNoAlert`.\n\nI read §5's explicit \"after the peer's Finished\" rule as controlling over Appendix E.4's general \"must be ignored by the peer\" wording for the `afterServerFinished` phase.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  let inWindow : Bool :=\n    x.phase == .awaitingServerHello || x.phase == .beforeServerFinished\n  if inWindow && !x.isProtected && x.singleByteOne then\n    x.reaction == .drops\n  else\n    x.reaction == .abortUnexpectedMessage || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6191,
+ "output_tokens": 3874,
+ "cost_usd": 0.0021233499999999995,
+ "seconds": 19.62
+}

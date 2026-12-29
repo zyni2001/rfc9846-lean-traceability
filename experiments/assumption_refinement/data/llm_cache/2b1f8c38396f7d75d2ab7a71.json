@@ -1,0 +1,15 @@
+{
+ "key": "2b1f8c38396f7d75d2ab7a71",
+ "purpose": "stage_c:SignatureCheck:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24479,
+ "text": "The RFC's rules on the client's reaction come from three places:\n\n- **Verification (4.5.2):** \"The receiver of a CertificateVerify message MUST verify the signature field.\" If verification fails, the receiver \"MUST terminate the handshake with a `decrypt_error` alert.\"\n- **SHA-1 (4.5.2, 4.3.3):** SHA-1 \"MUST NOT be used in any signatures of CertificateVerify messages\" and is \"not valid for CertificateVerify signatures.\" A SHA-1 signature therefore cannot count as verified.\n- **Alert semantics (6.2):** \"terminate the connection with an X alert\" means the implementation \"MUST send alert X if it sends any alert.\" So sending no alert is conforming, and sending any other alert is a violation.\n\nThe `offered` field is a server obligation (the server MUST pick an offered scheme), so it does not constrain the client's reaction. A signature counts as valid only if it verifies, the scheme fits the key, and it is not SHA-1. When it is valid, the RFC imposes no mandatory reaction, so any reaction conforms. When it is not valid, the client must abort with `decrypt_error`, or abort with no alert at all.\n\n```lean\n/-- A CertificateVerify signature is valid when it verifies under the key and scheme,\n    the scheme fits the key, and the scheme is not SHA-1 (not valid for CertificateVerify). -/\ndef validCertVerifySig (x : SignatureCheck) : Bool :=\n  x.verifies && x.fitsKey && !(x.scheme == .sha1Legacy)\n\n/-- When an invalid signature forces an abort, the only conforming reactions are\n    an abort with decrypt_error, or an abort that sends no alert\n    (6.2: \"MUST send alert X if it sends any alert\"). -/\ndef abortConforms (r : SignatureCheck.Reaction) : Bool :=\n  r == .abortDecryptError || r == .abortNoAlert\n\n/-- S x = true iff the client's reaction violates no mandatory rule of RFC 9846\n    for this CertificateVerify situation. -/\ndef S (x : SignatureCheck) : Bool :=\n  if validCertVerifySig x then true else abortConforms x.reaction\n```",
+ "input_tokens": 9575,
+ "output_tokens": 5423,
+ "cost_usd": 0.0046263,
+ "seconds": 26.68
+}

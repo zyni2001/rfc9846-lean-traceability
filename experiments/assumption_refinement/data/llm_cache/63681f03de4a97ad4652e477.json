@@ -1,0 +1,15 @@
+{
+ "key": "63681f03de4a97ad4652e477",
+ "purpose": "stage_c:SignatureOffer:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10208,
+ "text": "The RFC's mandatory rules on the client's `signature_algorithms` list are:\n\n1. **Length bound (syntax):** `SignatureSchemeList` is `supported_signature_algorithms<2..2^16-2>`. The bounds are in octets, and each `SignatureScheme` is two octets, so the list holds between 1 and 32767 entries.\n2. **No deprecated TLS 1.2 pairs (MUST NOT):** \"MD5, SHA-224, and DSA MUST NOT be used,\" and the pairs \"MUST NOT be offered or negotiated by any implementation.\" These are category 3, so any category-3 entry violates the RFC.\n3. **Legacy SHA-1 is last (MUST):** \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms in SignatureSchemeList).\" So no non-legacy (category 0 or 1) entry may follow a category-2 entry.\n\nPermitted or non-mandatory behavior that conforms:\n- Category 1 (RSASSA-PKCS1-v1_5 with SHA-2) \"MAY appear in `signature_algorithms` ... for backward compatibility.\" This is permitted, not required.\n- Category 2 (SHA-1) \"MAY appear,\" so offering it is allowed as long as it is last. \"Endpoints SHOULD NOT negotiate these algorithms\" is a SHOULD, so it is not encoded.\n- Ordering among non-legacy schemes is preference only (\"descending order of preference\"), with no MUST, so it is not encoded.\n- Category 0 has no restriction.\n- Duplicates and the presence of the extension are not constrained by any mandatory rule here. The domain already fixes that the extension is sent.\n- The abort/alert text (Section 9.2 `missing_extension`) governs the server, not this client-side list, so it adds no constraint.\n\nThe `legacyLowest` helper tracks whether a category-2 entry has been seen. Any later entry that is not category 2 makes the list fail. Category 3 is handled by `noDeprecatedPairs`.\n\n```lean\ndef legacyLowest : Bool → List Nat → Bool\n  | _, [] => true\n  | seen, c :: rest =>\n    if c == 2 then legacyLowest true rest\n    else if seen then false\n    else legacyLowest false rest\n\ndef noDeprecatedPairs (l : List Nat) : Bool :=\n  l.all (fun c => c != 3)\n\ndef vectorLengthOk (l : List Nat) : Bool :=\n  decide (1 ≤ l.length) && decide (l.length ≤ 32767)\n\ndef S (x : SignatureOffer) : Bool :=\n  vectorLengthOk x.schemes && noDeprecatedPairs x.schemes && legacyLowest false x.schemes\n```",
+ "input_tokens": 4851,
+ "output_tokens": 4345,
+ "cost_usd": 0.0031425000000000003,
+ "seconds": 22.4
+}

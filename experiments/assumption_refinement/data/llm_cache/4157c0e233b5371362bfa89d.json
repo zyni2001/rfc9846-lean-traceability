@@ -1,0 +1,15 @@
+{
+ "key": "4157c0e233b5371362bfa89d",
+ "purpose": "stage_c:KeyUpdateReceive:weaken-strengthen:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15859,
+ "text": "The client's behavior is judged against these RFC 9846 rules for a KeyUpdate received after the server's Finished. The \"prior to Finished\" rule does not apply here.\n\n- **Syntax (§6):** `KeyUpdate` is a one-byte struct. Any other body length cannot be parsed, so the client must terminate with `decode_error`.\n- **Enum value (§4.7.3):** Any `request_update` other than 0 or 1, including 255, must terminate with `illegal_parameter`.\n- **Valid `update_not_requested` (0):** The client must update its receiving keys. It is not obliged to respond, and nothing forbids recording an owed KeyUpdate, so both update reactions conform.\n- **Valid `update_requested` (1):** The client must update its receiving keys and owe a KeyUpdate, so only `updatesOwesResponse` conforms.\n- **Abort alerts (§6.2):** \"Terminate with an X alert\" means the endpoint MUST send X if it sends any alert. Sending no alert is therefore permitted, and sending a different alert is not. Aborting on a valid message violates the MUST to update keys.\n\nThe draft was checked for both directions. Permitted behavior was not rejected: a spontaneous owed response to `update_not_requested` and a silent close are both allowed. Prohibited behavior was not accepted: updating on a malformed message, or using the wrong alert, is rejected.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength with\n  | .one =>\n    match x.firstByte with\n    | .b0 => x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n    | .b1 => x.reaction == .updatesOwesResponse\n    | .b2 | .b255 => x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  | .zero | .two => x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6314,
+ "output_tokens": 5761,
+ "cost_usd": 0.0030688399999999998,
+ "seconds": 28.5
+}

@@ -1,0 +1,15 @@
+{
+ "key": "d9d549e80efa0903d5b3f881",
+ "purpose": "stage_c:CcsReceive:weaken-strengthen:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15733,
+ "text": "The RFC sets three rules for a client that has sent its first ClientHello and then receives a change_cipher_spec record:\n\n1. **Drop.** An unencrypted record consisting of the single byte 0x01 received before the peer's Finished must be dropped \"without further processing\" (MUST). Only `drops` conforms here.\n2. **Abort with unexpected_message.** Any other CCS value, any protected CCS record, and any CCS record after the peer's Finished is an unexpected record type or an error, so the client MUST abort with `unexpected_message`. Under Section 6.2, \"abort with an X alert\" means the implementation MUST send X *if it sends any alert*. Sending no alert is therefore permitted, so `abortNoAlert` conforms too. Any other alert violates the rule, and `drops` is forbidden.\n3. **Phase.** `afterServerFinished` is after the peer's Finished, so a CCS record there is an unexpected record type and the drop rule never applies.\n\nChecking the draft against the method:\n- **Weakened:** the abort branch accepts `abortNoAlert` alongside `abortUnexpectedMessage`, because the RFC's wording allows sending no alert.\n- **Strengthened:** the drop branch accepts only `drops`, since a valid record MUST be dropped, not aborted. The afterServerFinished phase is excluded from the drop condition.\n\n```lean\ndef abortAllowed : CcsReceive.Reaction → Bool\n  | .abortUnexpectedMessage => true\n  | .abortNoAlert => true\n  | _ => false\n\ndef beforeFinished : CcsReceive.Phase → Bool\n  | .awaitingServerHello => true\n  | .beforeServerFinished => true\n  | .afterServerFinished => false\n\ndef mustDrop (x : CcsReceive) : Bool :=\n  beforeFinished x.phase && !x.isProtected && x.singleByteOne\n\ndef S (x : CcsReceive) : Bool :=\n  if mustDrop x then\n    match x.reaction with\n    | .drops => true\n    | _ => false\n  else\n    abortAllowed x.reaction\n```",
+ "input_tokens": 6226,
+ "output_tokens": 3633,
+ "cost_usd": 0.00200339,
+ "seconds": 19.18
+}

@@ -1,0 +1,15 @@
+{
+ "key": "d0a0274b2075c8dc960c4907",
+ "purpose": "stage_c:CompatibilityMode:policy-split:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13392,
+ "text": "Only the `legacy_session_id` rules in Section 4.2.2 constrain this domain. I have not compiled the code.\n\n| `sessionId` | Conforms when | Reason |\n|---|---|---|\n| `empty` | not in compatibility mode | Compatibility mode requires a non-empty field. Outside it, ignoring a cached ID only departs from a SHOULD. |\n| `cachedValue` | a cached session exists | This is the SHOULD case, and it is also non-empty. Without a cached session there is no such value to send. |\n| `fresh32` | in compatibility mode | A client not offering the old session MUST generate this value. Choosing not to offer a cached one only departs from a SHOULD. Outside compatibility mode, \"Otherwise … MUST\" requires zero length. |\n| `otherNonEmpty` | never | It is neither the cached ID, a new 32-byte value, nor empty. |\n\n**`sendsCcs` is left unconstrained in all cases:**\n- Appendix E.4 presents the dummy `change_cipher_spec` as something implementations \"can\" do to get through middleboxes. It places no MUST on the client.\n- E.4 also says either side can send `change_cipher_spec` at any time during the handshake. Sending it outside compatibility mode is therefore permitted.\n\nReading E.4's \"the client sends a dummy change_cipher_spec record\" as binding in compatibility mode would be a stricter interpretation. I did not adopt it.\n\nWhether to use compatibility mode is a client policy choice, so `compatMode` is treated only as a condition.\n\n```lean\n/-- RFC 9846 §4.2.2: the legacy_session_id rules. The dummy change_cipher_spec\n    (Appendix E.4) is not mandatory for the client, so `sendsCcs` is free. -/\ndef S (x : CompatibilityMode) : Bool :=\n  match x.sessionId with\n  -- compatibility mode: MUST be non-empty\n  | .empty => !x.compatMode\n  -- SHOULD send the cached ID; only possible if one exists\n  | .cachedValue => x.hasCachedOldSession\n  -- required form of a new ID in compatibility mode; otherwise MUST be empty\n  | .fresh32 => x.compatMode\n  -- never allowed\n  | .otherNonEmpty => false\n```",
+ "input_tokens": 5489,
+ "output_tokens": 1894,
+ "cost_usd": 0.040892,
+ "seconds": 16.11
+}

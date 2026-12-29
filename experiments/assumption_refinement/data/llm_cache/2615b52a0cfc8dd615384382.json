@@ -1,0 +1,15 @@
+{
+ "key": "2615b52a0cfc8dd615384382",
+ "purpose": "stage_c:AlertReceive:assume-guarantee:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15163,
+ "text": "**Assumptions and guarantees** (receiver-side, on an established connection; `level` is ignored because TLS 1.3 makes severity implicit in the alert type):\n\n1. **Assumption:** the alert is `close_notify`. **Guarantee:** the client must not deliver data received after it, so `keepsReading` is forbidden (§6.1). Ending the data (SHOULD) and failing the connection (a departure from a SHOULD) both conform.\n2. **Assumption:** the alert is `user_canceled`. **Guarantee:** none. It is a §6.1 closure alert, not a fatal one. Continuing to read is a SHOULD, and any other reaction only departs from a SHOULD, so every reaction conforms.\n3. **Assumption:** the alert is listed in §6.2. **Guarantee:** it is treated as an error alert regardless of level, so the client must close the connection (`errorClose`). Delivering end-of-data or continuing to read would allow further data, which §6.2 forbids.\n4. **Assumption:** the alert is an unassigned code. **Guarantee:** it is treated as an error alert, so the client must close the connection (`errorClose`).\n\n```lean\n/-- Logical implication on Bool. -/\ndef imply (a b : Bool) : Bool := !a || b\n\ndef S (x : AlertReceive) : Bool :=\n  -- 1. close_notify: no delivery of data after it (MUST ignore later data)\n  imply (x.description == .closeNotify) (x.reaction != .keepsReading) &&\n  -- 2. user_canceled: no mandatory reaction (SHOULD continue reading only)\n  imply (x.description == .userCanceled) true &&\n  -- 3. Section 6.2 error alerts: treated as fatal, close the connection\n  imply (x.description == .listedError) (x.reaction == .errorClose) &&\n  -- 4. unknown alert codes: treated as error alerts, close the connection\n  imply (x.description == .unknownCode) (x.reaction == .errorClose)\n```",
+ "input_tokens": 5948,
+ "output_tokens": 3850,
+ "cost_usd": 0.0021087299999999996,
+ "seconds": 17.81
+}

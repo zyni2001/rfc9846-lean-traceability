@@ -1,0 +1,15 @@
+{
+ "key": "518de74edf28da2cd654956c",
+ "purpose": "stage_c:HelloExtensions:exceptions:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4425,
+ "text": "**Rules a client must satisfy in an initial ClientHello (RFC 9846):**\n\n1. **supported_versions is REQUIRED** in every ClientHello (§9.2). Exceptions: none stated. Encoded as `x.supportedVersions = true`.\n2. **signature_algorithms and supported_groups MUST both be present if pre_shared_key is absent** (§9.2). The scope condition is \"not containing pre_shared_key\", so this is an implication, not an unconditional requirement.\n3. **supported_groups and key_share must appear together** (§9.2, \"and vice versa\"). Empty `client_shares` is permitted, so only presence matters. Encoded as a biconditional.\n4. **psk_key_exchange_modes MUST be provided when pre_shared_key is offered** (cross-referenced PSK section). Encoded as an implication.\n5. **pre_shared_key MUST be the last extension** (cross-referenced PSK section). Encoded as `¬pskNotLast`.\n6. **No two extensions in the block may share a type** (cross-referenced extensions section). Encoded as `¬duplicateType`.\n\n**Not encoded:**\n- The `server_name` obligation (§9.2) concerns implementation capability and the field is absent from the domain.\n- The `cookie` and `signature_algorithms_cert` obligations are not visible in the ClientHello fields.\n- The \"REQUIRED for PSK key agreement\" and \"REQUIRED for DHE/ECDHE\" bullets are not encoded beyond rules 2–4, because the domain has no flag for \"PSK key agreement attempted\" or \"DHE/ECDHE attempted\".\n- The server-side abort rules (`missing_extension`, `illegal_parameter`) apply to servers, not to a client's ClientHello, so they do not affect `S`.\n- SHOULD and RECOMMENDED statements are ignored, as the task requires.\n\n```lean\ndef imp (p q : Bool) : Bool := !p || q\n\ndef S (x : HelloExtensions) : Bool :=\n  x.supportedVersions &&\n  imp (!x.preSharedKey) (x.signatureAlgorithms && x.supportedGroups) &&\n  (x.supportedGroups == x.keyShare) &&\n  imp x.preSharedKey x.pskModes &&\n  !x.pskNotLast &&\n  !x.duplicateType\n```",
+ "input_tokens": 2648,
+ "output_tokens": 5813,
+ "cost_usd": 0.0030581799999999998,
+ "seconds": 27.31
+}

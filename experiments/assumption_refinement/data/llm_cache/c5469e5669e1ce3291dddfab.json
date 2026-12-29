@@ -1,0 +1,15 @@
+{
+ "key": "c5469e5669e1ce3291dddfab",
+ "purpose": "stage_c:ClientCertificate:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6748,
+ "text": "The RFC text you pasted is from TLS 1.3, which is RFC 8446, so I formalized that text.\n\n**Rules and exceptions (client side)**\n\n- **R1, Certificate presence (§4.5.1):** The client MUST send a Certificate message if and only if the server sent a CertificateRequest. So if `requested` is true, the certificate must not be omitted. If `requested` is false, it must be omitted.\n- **R2, no suitable certificate (§4.5.1):** If a CertificateRequest was received and no suitable certificate is available, the client MUST send a Certificate with an empty `certificate_list`. So `¬suitable` requires `emptyList`.\n- **R3, Finished (§4.5.1):** The Finished message MUST be sent regardless of whether the Certificate is empty, so `sendsFinished` must be true.\n- **R4, CertificateVerify (§4.4.3):** The client MUST send CertificateVerify whenever the Certificate message is non-empty. So `nonEmptyList` requires `sendsCertificateVerify`.\n\n**Exceptions and open cases (these conform)**\n\n- A non-empty certificate list is not required when a suitable certificate exists. Sending an empty list with a suitable certificate is not prohibited, so `emptyList` is allowed when `requested` and `suitable` are both true.\n- The RFC does not prohibit or require CertificateVerify when the Certificate is empty or omitted, so those cases are unconstrained.\n- The SHOULD clauses (ordering, extraneous certificates, extension placement) are not checked.\n- The abort and alert rules are out of scope, because the domain covers only a handshake that runs to completion.\n- The rules on certificate contents, the certificate_request_context echo, and the RawPublicKey and OpenPGP restrictions do not appear in this domain's fields, so they are not encoded.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  let isOmit := x.certificate == ClientCertificate.Certificate.omitted\n  let isEmptyL := x.certificate == ClientCertificate.Certificate.emptyList\n  let isSomeL := x.certificate == ClientCertificate.Certificate.nonEmptyList\n  -- R1 and R2\n  let certOk :=\n    if x.requested then\n      (!isOmit) && (x.suitable || isEmptyL)\n    else\n      isOmit\n  -- R4\n  let cvOk := (!isSomeL) || x.sendsCertificateVerify\n  -- R3\n  let finOk := x.sendsFinished\n  certOk && cvOk && finOk\n```",
+ "input_tokens": 3266,
+ "output_tokens": 5807,
+ "cost_usd": 0.00306155,
+ "seconds": 29.0
+}

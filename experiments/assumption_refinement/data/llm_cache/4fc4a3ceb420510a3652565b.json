@@ -1,0 +1,15 @@
+{
+ "key": "4fc4a3ceb420510a3652565b",
+ "purpose": "stage_c:ClientCertificate:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16171,
+ "text": "The definition rests on these readings of the text:\n\n| Situation | Rule | Source |\n|---|---|---|\n| No CertificateRequest | No Certificate message is sent. | §4.5.1, \"if and only if\" |\n| Requested | A Certificate message is sent. | §4.5.1 |\n| Requested, no suitable certificate | The `certificate_list` is empty. | §4.5.1 |\n| Requested, suitable certificate available | Either a non-empty or an empty list conforms. No clause obliges the client to use the certificate, and §4.5.1.2 lets a client \"continue the handshake anonymously\" in the fallback-chain case. | §4.5.1, §4.5.1.2 |\n| Non-empty Certificate | CertificateVerify is required. | §4.5.2 |\n| Empty or omitted Certificate | CertificateVerify is not allowed. | §4.5.2 (inferred, see below) |\n| All cases | Finished is sent. | §4.5.1 |\n\nThe ban on CertificateVerify without a certificate is an inference, because the excerpt has no explicit \"MUST NOT\" for it. CertificateVerify proves possession of the key for the certificate just sent, and its signature is computed with that key. With no certificate, no such message can be validly formed. It also cannot \"appear immediately after the Certificate message\" if Certificate was omitted.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- §4.5.1: a Certificate message is sent if and only if the server requested it\n  let presence : Bool := x.requested == (x.certificate != .omitted)\n  -- §4.5.1: requested but nothing suitable => empty certificate_list\n  let noSuitable : Bool :=\n    !(x.requested && !x.suitable) || (x.certificate == .emptyList)\n  -- §4.5.2: CertificateVerify exactly when the client's Certificate is non-empty\n  let verify : Bool :=\n    x.sendsCertificateVerify == (x.certificate == .nonEmptyList)\n  -- §4.5.1: Finished is sent regardless\n  let finished : Bool := x.sendsFinished\n  presence && noSuitable && verify && finished\n```",
+ "input_tokens": 6287,
+ "output_tokens": 1640,
+ "cost_usd": 0.0193842,
+ "seconds": 15.17
+}

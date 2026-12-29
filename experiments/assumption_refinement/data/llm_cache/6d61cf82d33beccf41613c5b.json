@@ -1,0 +1,15 @@
+{
+ "key": "6d61cf82d33beccf41613c5b",
+ "purpose": "stage_c:SignatureCheck:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24594,
+ "text": "The RFC imposes three client-side rules on a received CertificateVerify in this situation:\n\n- **Verification (§4.5.2):** the receiver MUST verify the signature. A CertificateVerify signature is valid only for a scheme defined for handshake signatures (`modern`) that is compatible with the end-entity key (§4.3.3). The `pkcs1Sha2` and `sha1Legacy` values are \"not defined for use in signed TLS handshake messages,\" and SHA-1 \"MUST NOT be used in any signatures of CertificateVerify messages.\" So those schemes are never valid here, even if the bytes verify.\n- **Failure:** if verification fails, the receiver MUST terminate the handshake with `decrypt_error`. Under §6.2, \"terminate with an X alert\" means that if any alert is sent, it MUST be X. Sending no alert is therefore also permitted, but any other alert is not.\n- **Success:** when the signature is valid, no error condition exists, so the handshake continues and the client accepts. Aborting a valid signature would contradict the success path that the RFC defines.\n\nThe `offered` field creates no client obligation. The \"MUST be one offered\" rule in §4.5.2 binds the server, and its exception clause cannot be checked by the client. So `offered` does not affect `S`.\n\n```lean\n/-- A CertificateVerify signature is valid only if the scheme is defined for\n    handshake signatures (modern, not PKCS#1 or SHA-1), it is compatible with\n    the end-entity key, and it verifies. -/\ndef validCertificateVerify (x : SignatureCheck) : Bool :=\n  x.scheme == SignatureCheck.Scheme.modern && x.fitsKey && x.verifies\n\n/-- S x = true iff the client's reaction is permitted by the RFC for situation x.\n    Valid signature: the client MUST continue, so it must accept.\n    Invalid signature: the client MUST terminate the handshake with decrypt_error.\n    If it sends any alert, that alert MUST be decrypt_error (§6.2), so sending no\n    alert is also permitted. -/\ndef S (x : SignatureCheck) : Bool :=\n  if validCertificateVerify x then\n    x.reaction == SignatureCheck.Reaction.accepts\n  else\n    x.reaction == SignatureCheck.Reaction.abortDecryptError ||\n    x.reaction == SignatureCheck.Reaction.abortNoAlert\n```",
+ "input_tokens": 9605,
+ "output_tokens": 6964,
+ "cost_usd": 0.0037023,
+ "seconds": 33.75
+}

@@ -1,0 +1,15 @@
+{
+ "key": "686f368bfbe5252482cf8c4a",
+ "purpose": "stage_c:SecondClientHello:exceptions:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20108,
+ "text": "**Rules that apply to the second ClientHello (RFC text as provided)**\n\n1. **Unmodified except as listed (4.2.2).** The client MUST send the same ClientHello without modification, except for the listed changes. The listed changes are: replacing `key_share` when the HelloRetryRequest (HRR) supplied one; including `cookie` when the HRR supplied one; removing `early_data`; updating `pre_shared_key`; optionally changing `padding`; and future extension-allowed changes. Of these, only the key_share, cookie, and padding changes can occur here. The domain states that the first ClientHello had no early_data or pre_shared_key, and the HRR carries no future-extension data.\n   - `random`, `legacy_session_id`, and `cipher_suites` are not covered by any exception, so each MUST be unchanged.\n\n2. **key_share (4.2.8).** If the HRR contained `key_share`, the client MUST replace the list with one KeyShareEntry for the selected group, so `singleForSelected` is required. If the HRR did not contain `key_share`, no key_share modification is permitted, so `unchanged` is required.\n\n3. **cookie (4.3.2).** If the HRR contained `cookie`, the client MUST copy its contents, so `copied` is required. If it did not, the only permitted action is not including the extension, so `absent` is required. An altered cookie is never permitted.\n\n4. **padding (4.2.2).** Adding, removing, or resizing padding is optional, so `paddingChanged` never causes a violation.\n\n**Not encoded, and why**\n- SHOULD-level rules (for example, avoiding PSKs for a different hash in 4.2.4) do not count as violations.\n- The content rules for the client's key_share list (4.3.8) concern fields the domain does not describe.\n- Aborting is not a value in this domain, so the alert rules in the RFC have no effect on `S`. The domain covers only the second ClientHello that was actually sent.\n\n```lean\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == SecondClientHello.KeyShare.singleForSelected\n  else\n    x.keyShare == SecondClientHello.KeyShare.unchanged\n\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == SecondClientHello.Cookie.copied\n  else\n    x.cookie == SecondClientHello.Cookie.absent\n\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n    keyShareOk x && cookieOk x\n```",
+ "input_tokens": 7977,
+ "output_tokens": 5175,
+ "cost_usd": 0.00279209,
+ "seconds": 26.87
+}

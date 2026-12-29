@@ -1,0 +1,15 @@
+{
+ "key": "ea06dbf29501f9f954186579",
+ "purpose": "stage_c:KeyUpdateSend:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6867,
+ "text": "The RFC has three mandatory rules that constrain a client's KeyUpdate sending in this model:\n\n1. **Owed response (§4.7.3):** If the client received a KeyUpdate with `update_requested`, it MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. So if `owesResponse` holds and Application Data follows directly (`thenApplicationData`), `sends` must be `keyUpdateNotRequested`. Sending nothing, or sending `update_requested`, violates this.\n2. **No repeated request (§4.7.3):** Until a subsequent KeyUpdate arrives from the peer, the sender MUST NOT send another `update_requested`. That is a violation when `sends` is `keyUpdateRequested` and `ownRequestPending` holds.\n3. **Unsolicited KeyUpdates and abort behavior:** Sending a KeyUpdate that is not requested is permitted, and sending nothing is permitted. An endpoint that aborts sends an alert, not a KeyUpdate, so no abort behavior affects this domain.\n\nThe key-usage limits (§5.5, epoch ≤ 2^48−1) and the Finished-first rule are outside this domain, so they add no constraints here. Rule 1 applies only when Application Data directly follows, because the RFC requires the response \"prior to sending its next Application Data record.\" When no Application Data follows, the obligation is still satisfiable later, so the snapshot conforms.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  let owedResponseViolated :=\n    x.owesResponse && x.thenApplicationData && !(x.sends == .keyUpdateNotRequested)\n  let repeatedRequestViolated :=\n    x.sends == .keyUpdateRequested && x.ownRequestPending\n  !(owedResponseViolated || repeatedRequestViolated)\n```",
+ "input_tokens": 3383,
+ "output_tokens": 4160,
+ "cost_usd": 0.00223808,
+ "seconds": 21.01
+}

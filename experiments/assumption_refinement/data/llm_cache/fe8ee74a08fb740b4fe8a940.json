@@ -1,0 +1,15 @@
+{
+ "key": "fe8ee74a08fb740b4fe8a940",
+ "purpose": "stage_c:SignatureOffer:exceptions:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16657,
+ "text": "## Rules applicable to the offered list\n\n1. **Syntax bound (4.3.3):** `supported_signature_algorithms<2..2^16-2>` bounds the byte length. Each `SignatureScheme` is 2 bytes, so the entry count `n` must satisfy `2 ≤ 2n ≤ 65534`, i.e. `1 ≤ n ≤ 32767`.\n\n2. **Deprecated TLS 1.2 pairs (4.3.3):** Category 3 pairs (MD5, SHA-224, DSA) \"MUST NOT be offered or negotiated by any implementation.\" Any category 3 entry violates the RFC.\n\n3. **Legacy SHA-1 placement (4.3.3):** Category 2 entries \"MAY appear\" for backward compatibility, but \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms in SignatureSchemeList).\" So once a category 2 entry appears, every later entry must also be category 2. Otherwise a non-legacy entry follows a legacy one, which violates the rule.\n\n**Permitted or non-mandatory (conforming):**\n- Category 0 (TLS 1.3 schemes) and category 1 (RSASSA-PKCS1-v1_5 with SHA-2; RFC says these \"MAY appear\" for backward compatibility) are allowed in any position.\n- Offering category 2 at all is permitted (MAY); only its position is constrained.\n- \"Descending order of preference\" is descriptive, not a MUST.\n- The SHA-1 signing prohibition in 4.5.2 concerns signatures, not offers, so it does not apply here.\n- \"SHOULD NOT negotiate\" legacy algorithms is a SHOULD, so it is not a violation.\n- Values outside categories 0–3 are not governed by any mandatory rule in this list, so they do not cause a violation.\n\n```lean\n/-- True iff, once a legacy (category 2) entry has appeared, every later entry is also legacy. -/\ndef legacyTailOK : List Nat → Bool\n  | [] => true\n  | c :: cs => if c == 2 then cs.all (fun d => d == 2) else legacyTailOK cs\n\ndef S (x : SignatureOffer) : Bool :=\n  decide (1 ≤ x.schemes.length ∧ x.schemes.length ≤ 32767)\n    && !(x.schemes.any (fun c => c == 3))\n    && legacyTailOK x.schemes\n```",
+ "input_tokens": 7077,
+ "output_tokens": 3890,
+ "cost_usd": 0.0021403999999999998,
+ "seconds": 18.63
+}

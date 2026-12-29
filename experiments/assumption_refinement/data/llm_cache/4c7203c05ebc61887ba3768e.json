@@ -1,0 +1,15 @@
+{
+ "key": "4c7203c05ebc61887ba3768e",
+ "purpose": "stage_c:KeyShareOffer:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7061,
+ "text": "The RFC's mandatory rules for the client's initial ClientHello are:\n\n1. **Every share names a supported group, in the same order (§4.3.8).** The text says each KeyShareEntry \"MUST correspond to a group offered in the supported_groups extension and MUST appear in the same order,\" and that the shares may be \"a non-contiguous subset.\" So `shares` must be a subsequence of `supported`. This also rules out offering shares for unlisted groups.\n2. **No duplicate groups.** \"Clients MUST NOT offer multiple KeyShareEntry values for the same group.\" So `shares` must be duplicate-free.\n3. **Syntax bounds.** `supported_groups` is `NamedGroup named_group_list<2..2^16-1>`, so the list has between 1 and 32767 groups. `client_shares<0..2^16-1>` has a byte length of at most 65535, and each KeyShareEntry takes at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of key_exchange). So `shares.length * 5 ≤ 65535`.\n\nBehaviors the RFC permits, which `S` must accept: an empty `client_shares` (the text says clients \"MAY send an empty client_shares list\"), omitting the most-preferred groups, and skipping groups in any non-contiguous way. The key_exchange values' independent generation and key reuse are not visible in this domain, so they are not encoded. The domain covers only the initial ClientHello, so the HelloRetryRequest and ServerHello rules do not apply. The client also does not abort in this situation, so the abort rules do not enter the check.\n\n```lean\n/-- Duplicate-free check for a list of groups. -/\ndef noDupNat : List Nat → Bool\n  | [] => true\n  | a :: as => !(as.contains a) && noDupNat as\n\n/-- `xs` is a subsequence of `ys` (order preserved, elements may be skipped). -/\ndef isSubseqNat : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs => if a == b then isSubseqNat as bs else isSubseqNat (a :: as) bs\n\ndef S (x : KeyShareOffer) : Bool :=\n  decide (1 ≤ x.supported.length ∧ x.supported.length ≤ 32767) &&\n  decide (x.shares.length * 5 ≤ 65535) &&\n  noDupNat x.shares &&\n  isSubseqNat x.shares x.supported\n```",
+ "input_tokens": 3448,
+ "output_tokens": 4799,
+ "cost_usd": 0.00255899,
+ "seconds": 23.83
+}

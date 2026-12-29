@@ -1,0 +1,15 @@
+{
+ "key": "fe1d7e3e6200f17ce401dc9a",
+ "purpose": "stage_c:SignatureOffer:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10117,
+ "text": "The RFC's mandatory rules on the offered list reduce to three checks:\n\n- **Length bound:** `supported_signature_algorithms<2..2^16-2>` counts bytes, and each scheme is two bytes, so the list must hold between 1 and 32767 entries.\n- **Deprecated pairs:** Category 3 (MD5, SHA-224, DSA, and unallocated legacy pairs) \"MUST NOT be offered or negotiated by any implementation,\" so any category-3 entry is a violation.\n- **Legacy ordering:** Category 2 (SHA-1) may appear \"for backward compatibility,\" but \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms).\" Once a category-2 entry appears, every later entry must also be category 2.\n\nCategory 1 entries may appear in `signature_algorithms` for backward compatibility, and they have no ordering requirement, so they conform. Preference ordering among non-legacy entries is a SHOULD-level matter, so it is not checked. The abort-alert clause does not apply, because the domain describes only the offered list.\n\n```lean\n/-- The offered list has between 1 and 32767 entries. The wire length is\n    2..2^16-2 bytes, and each SignatureScheme is 2 bytes. -/\ndef lengthOK (x : SignatureOffer) : Bool :=\n  decide (1 ≤ x.schemes.length) && decide (x.schemes.length ≤ 32767)\n\n/-- No entry is category 3 (deprecated/unallocated pairs MUST NOT be offered). -/\ndef noDeprecated (x : SignatureOffer) : Bool :=\n  x.schemes.all (fun c => c != 3)\n\n/-- Once a legacy (category 2) entry has been seen, every later entry must also be\n    legacy. `seen` records whether a category-2 entry has already appeared. -/\ndef legacyLastOK : Bool → List Nat → Bool\n  | _, [] => true\n  | seen, c :: cs =>\n    if seen then (c == 2) && legacyLastOK true cs\n    else legacyLastOK (c == 2) cs\n\ndef S (x : SignatureOffer) : Bool :=\n  lengthOK x && noDeprecated x && legacyLastOK false x.schemes\n```",
+ "input_tokens": 4830,
+ "output_tokens": 3406,
+ "cost_usd": 0.00187593,
+ "seconds": 17.78
+}

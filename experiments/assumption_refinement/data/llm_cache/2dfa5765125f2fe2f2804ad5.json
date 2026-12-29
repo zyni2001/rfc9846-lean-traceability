@@ -1,0 +1,15 @@
+{
+ "key": "2dfa5765125f2fe2f2804ad5",
+ "purpose": "stage_c:KeyShareOffer:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7061,
+ "text": "The RFC's mandatory client rules for an initial ClientHello key_share come to five checks on an offer:\n\n1. **Each share matches a supported group** (\"Each KeyShareEntry value MUST correspond to a group offered in the supported_groups extension\"; \"MUST NOT offer any KeyShareEntry values for groups not listed\"). Together with the ordering rule, this means `shares` must be a subsequence of `supported`.\n2. **Same order, gaps allowed** (\"MUST appear in the same order\", \"MAY be a non-contiguous subset\"). A greedy subsequence check captures this.\n3. **No duplicate groups** (\"Clients MUST NOT offer multiple KeyShareEntry values for the same group\").\n4. **Wire bounds.** `named_group_list<2..2^16-1>` means at least one group and at most 65535 bytes, so 1 ≤ length and 2·length ≤ 65535. Each `NamedGroup` is a uint16, so every group number must be below 65536. Each `KeyShareEntry` is at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of `key_exchange`), so `client_shares<0..2^16-1>` requires 5·length ≤ 65535. Any real `key_exchange` data would only make these entries longer, so the bound is violated whatever the key data is.\n\nPermitted behaviors left as true: an empty `shares` list (the RFC says clients MAY send it), omitting the most-preferred groups, and listing shares in any order that is not a subsequence of `supported`'s order only where the RFC is silent. Key-share non-reuse and independent generation of `key_exchange` values are not visible in this domain, so they cannot affect `S`. Preference or ordering of shares is not a mandatory rule, so `S` does not check it. The SHOULD-level advice to servers is also outside the client's mandatory rules.\n\n```lean\ndef ksFitsU16 (xs : List Nat) : Bool :=\n  xs.all (fun g => decide (g < 65536))\n\ndef ksNoDup : List Nat → Bool\n  | [] => true\n  | x :: xs => !(xs.contains x) && ksNoDup xs\n\ndef ksIsSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | x :: xs, y :: ys =>\n      if x == y then ksIsSubseq xs ys else ksIsSubseq (x :: xs) ys\n\ndef S (x : KeyShareOffer) : Bool :=\n  let sup := x.«supported»\n  let sh := x.«shares»\n  decide (1 ≤ sup.length) && decide (2 * sup.length ≤ 65535) &&\n  decide (5 * sh.length ≤ 65535) &&\n  ksFitsU16 sup && ksFitsU16 sh &&\n  ksIsSubseq sh sup && ksNoDup sh\n```",
+ "input_tokens": 3450,
+ "output_tokens": 5699,
+ "cost_usd": 0.0030093900000000002,
+ "seconds": 28.24
+}

@@ -1,0 +1,15 @@
+{
+ "key": "a4d56cd80bfe6c72c4085a51",
+ "purpose": "stage_c:ServerHelloChecks:assume-guarantee:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8546,
+ "text": "**Assumptions and the client's obligations** (the situation is a TLS 1.3-only client, no PSK, a syntactically valid ServerHello with key_share, not a HelloRetryRequest, and no downgrade marker):\n\n1. **TLS 1.3 ServerHello with `legacy_version ≠ 0x0303`.** The RFC defines a TLS 1.3 ServerHello as one carrying supported_versions selecting 0x0304. For such a message the client MUST abort with `protocol_version`.\n2. **`legacy_session_id_echo` does not match.** The client MUST abort with `illegal_parameter`. This applies to any ServerHello.\n3. **`cipher_suite` was not offered.** The client MUST abort with `illegal_parameter`. This applies to any ServerHello.\n4. **TLS 1.3 ServerHello with `legacy_compression_method ≠ 0`.** The client MUST abort with `illegal_parameter`.\n5. **Key_share group not among the groups the client sent a share for.** The client MUST abort with `illegal_parameter`. This comes from the key_share rule in Section 4.2.8, which is outside the excerpt but is covered by the `groupShared` field, so I included it.\n\nWhere a trigger holds, the reaction must be exactly the named alert. Any other reaction, including an abort with a different alert or with no alert, violates the rule. Where no trigger holds, the client is not constrained by these rules, so any reaction conforms. An absent or other `supported_versions` value does not make the message a TLS 1.3 ServerHello, so rules 1 and 4 do not apply to it. If two triggers hold at once (for example rules 1 and 4), no single reaction satisfies both, so `S` is `false`.\n\n```lean\n/-- Material implication on Bool: `p → q`. -/\ndef rfcImpl (p q : Bool) : Bool := !p || q\n\ndef S (x : ServerHelloChecks) : Bool :=\n  let tls13 : Bool := x.version == ServerHelloChecks.Version.tls13\n  let legacyNot0303 : Bool := x.legacyVersion != ServerHelloChecks.LegacyVersion.v0303\n  let abortsPV : Bool := x.reaction == ServerHelloChecks.Reaction.abortProtocolVersion\n  let abortIP : Bool := x.reaction == ServerHelloChecks.Reaction.abortIllegalParameter\n  rfcImpl (tls13 && legacyNot0303) abortsPV &&\n  rfcImpl (!x.echoMatches) abortIP &&\n  rfcImpl (!x.suiteOffered) abortIP &&\n  rfcImpl (tls13 && !x.compressionZero) abortIP &&\n  rfcImpl (!x.groupShared) abortIP\n```",
+ "input_tokens": 4148,
+ "output_tokens": 10092,
+ "cost_usd": 0.0058754,
+ "seconds": 45.59
+}

@@ -1,0 +1,15 @@
+{
+ "key": "4775af7cd759563c7874a959",
+ "purpose": "stage_c:KeyUpdateReceive:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6206,
+ "text": "The RFC requires three things, depending on the message:\n\n- **Syntax bound:** `KeyUpdate` is a one-byte struct, so a body of length 0 or 2 is malformed. The RFC defines `decode_error` as the alert for an incorrect message length, so an abort with that alert is the only conforming reaction.\n- **Invalid `request_update` (any value other than 0 or 1):** the client \"MUST terminate the connection with an `illegal_parameter` alert\", so `abortIllegalParameter` is the only conforming reaction.\n- **Valid one-byte body:** the client \"MUST update its receiving keys\" and must not abort.\n  - `update_not_requested` (0): the RFC imposes no response obligation, so both `updatesNoResponse` and `updatesOwesResponse` conform.\n  - `update_requested` (1): the client \"MUST send a KeyUpdate of its own\" before its next Application Data record, so only `updatesOwesResponse` conforms.\n\n```lean\n/-- Mandatory-rule relation for a client's reaction to a KeyUpdate received after the server's Finished (RFC 9846 §4.7.3). -/\ndef S (x : KeyUpdateReceive) : Bool :=\n  -- Syntax bound: KeyUpdate is exactly one byte. Otherwise the message fails to decode,\n  -- and decode_error is the alert the RFC defines for an incorrect message length.\n  if !(x.bodyLength == .one) then\n    x.reaction == .abortDecodeError\n  -- update_not_requested (0): the receiver MUST update its receiving keys; no response is mandated.\n  else if x.firstByte == .b0 then\n    x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n  -- update_requested (1): the receiver MUST update its receiving keys and MUST owe a KeyUpdate in reply.\n  else if x.firstByte == .b1 then\n    x.reaction == .updatesOwesResponse\n  -- any other value: the receiver MUST terminate with illegal_parameter.\n  else\n    x.reaction == .abortIllegalParameter\n```\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  if !(x.bodyLength == .one) then\n    x.reaction == .abortDecodeError\n  else if x.firstByte == .b0 then\n    x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n  else if x.firstByte == .b1 then\n    x.reaction == .updatesOwesResponse\n  else\n    x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 3165,
+ "output_tokens": 8963,
+ "cost_usd": 0.0051143000000000004,
+ "seconds": 41.88
+}

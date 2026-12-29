@@ -1,0 +1,15 @@
+{
+ "key": "a9e04441034ece9fab46e997",
+ "purpose": "stage_c:CcsReceive:exceptions:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15726,
+ "text": "The rules that apply to a client receiving `change_cipher_spec`, with their scope conditions:\n\n| # | Source | Rule | Scope and exceptions |\n|---|--------|------|----------------------|\n| R1 | §5 | MUST drop the record without further processing. | Only if it is unprotected, its payload is the single byte 0x01, the first ClientHello has been sent, and the server's Finished has not been received. This covers both `awaitingServerHello` and `beforeServerFinished`. |\n| R2 | §5 | MUST abort the handshake with `unexpected_message`. | Any other `change_cipher_spec` value, or any protected `change_cipher_spec` record. The text sets no phase limit. |\n| R3 | §5 | A record received after the peer's Finished MUST be treated as an unexpected record type, so the client MUST terminate the connection with `unexpected_message`. | The stated caveat concerns only stateless servers, so it does not apply to a client. The \"before the first ClientHello\" case cannot occur in this domain. |\n| R4 | §6.2 | \"Abort/terminate with an X alert\" means X MUST be the alert if any alert is sent. Sending an alert at all is only a SHOULD. | Aborting with `unexpected_message` or with no alert conforms. Aborting with any other alert does not. |\n| R5 | App. E.4 | `change_cipher_spec` sent during the handshake is ignored by the peer. | This agrees with R1. §5 gives the precise conditions. |\n\nOne point of interpretation concerns a protected record in `awaitingServerHello`. The client has no keys to deprotect it at that stage, but R2 is stated unconditionally. Its outer type would also be unexpected at that point, so I apply the same abort requirement.\n\n```lean\n/-- R1: the only case in which the record must be dropped (and may not cause an abort). -/\ndef mustDrop (x : CcsReceive) : Bool :=\n  !x.isProtected && x.singleByteOne &&\n    (x.phase == .awaitingServerHello || x.phase == .beforeServerFinished)\n\n/-- R2–R4: abort with `unexpected_message` if any alert is sent; sending none is allowed. -/\ndef conformingAbort (r : CcsReceive.Reaction) : Bool :=\n  r == .abortUnexpectedMessage || r == .abortNoAlert\n\ndef S (x : CcsReceive) : Bool :=\n  if mustDrop x then\n    x.reaction == .drops\n  else\n    -- protected record, other payload, or received after the server's Finished\n    conformingAbort x.reaction\n```",
+ "input_tokens": 6160,
+ "output_tokens": 1667,
+ "cost_usd": 0.041306,
+ "seconds": 14.62
+}

@@ -1,0 +1,15 @@
+{
+ "key": "c71960640e33854ac429ca45",
+ "purpose": "stage_e_judge:SecondClientHello",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 20077,
+ "text": "Point 127 changes only the padding extension, which 4.2.2 explicitly allows as an optional modification. Point 126 sends an identical ClientHello after an HRR that required no change, which 4.2.4 says the client MUST abort on, so it is prohibited.\n\n```json\n[\n  {\"id\": 127, \"label\": \"permitted\", \"section\": \"4.2.2\", \"quote\": \"Optionally adding, removing, or changing the length of the \\\"padding\\\" extension [RFC7685].\", \"reason\": \"The only difference is a padding change, which the RFC lists as an optional modification the client may make in the second ClientHello.\"},\n  {\"id\": 126, \"label\": \"prohibited\", \"section\": \"4.2.4\", \"quote\": \"Clients MUST abort the handshake with an \\\"illegal_parameter\\\" alert if the HelloRetryRequest would not result in any change in the ClientHello.\", \"reason\": \"The HelloRetryRequest had no key_share, no cookie, and the client changed nothing, so the RFC required an abort rather than sending an identical second ClientHello.\"}\n]\n```",
+ "input_tokens": 7960,
+ "output_tokens": 1193,
+ "cost_usd": 0.0021883000000000002,
+ "seconds": 8.78
+}

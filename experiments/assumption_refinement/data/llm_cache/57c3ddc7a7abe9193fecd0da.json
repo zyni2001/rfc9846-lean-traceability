@@ -1,0 +1,15 @@
+{
+ "key": "57c3ddc7a7abe9193fecd0da",
+ "purpose": "stage_e_judge:ClientCertificate",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 7094,
+ "text": "```json\n[\n  {\"id\": 15, \"label\": \"required\", \"section\": \"4.5.1\", \"quote\": \"The client MUST send a Certificate message if and only if the server has requested certificate-based client authentication\", \"reason\": \"The server did not send a CertificateRequest, so the \\\"if and only if\\\" rule mandates omitting the Certificate message; the quoted text does not address the CertificateVerify it also sends.\"},\n  {\"id\": 41, \"label\": \"prohibited\", \"section\": \"4.5.1\", \"quote\": \"A client will send an empty certificate_list if it does not have an appropriate certificate to send\", \"reason\": \"The client has a suitable certificate, and the RFC defines the empty list only as the response to lacking one, while the sender's certificate MUST come first in the list.\"},\n  {\"id\": 43, \"label\": \"prohibited\", \"section\": \"4.5.1\", \"quote\": \"A client will send an empty certificate_list if it does not have an appropriate certificate to send\", \"reason\": \"The client has a suitable certificate yet sends an empty list, the same violation as point 41, and the quoted text does not mandate a CertificateVerify after an empty list.\"},\n  {\"id\": 31, \"label\": \"required\", \"section\": \"4.5.1\", \"quote\": \"the client MUST send a Certificate message containing no certificates\", \"reason\": \"The server requested client authentication but no suitable certificate exists, so the RFC mandates an empty certificate_list, and the Finished that follows is also mandatory.\"},\n  {\"id\": 3, \"label\": \"required\", \"section\": \"4.5.1\", \"quote\": \"The client MUST send a Certificate message if and only if the server has requested certificate-based client authentication\", \"reason\": \"The server did not request client authentication, so the \\\"if and only if\\\" rule mandates omitting the Certificate message regardless of the client's certificate availability.\"},\n  {\"id\": 45, \"label\": \"permitted\", \"section\": \"4.5.1\", \"quote\": \"The client MUST send a Certificate message if and only if the server has requested certificate-based client authentication\", \"reason\": \"Sending a non-empty Certificate after a request satisfies the mandatory rules, and the quoted text does not require or forbid the omitted CertificateVerify.\"}\n]\n```",
+ "input_tokens": 3372,
+ "output_tokens": 4537,
+ "cost_usd": 0.0029427000000000004,
+ "seconds": 23.11
+}

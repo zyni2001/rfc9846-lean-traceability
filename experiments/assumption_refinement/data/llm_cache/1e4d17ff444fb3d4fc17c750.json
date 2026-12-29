@@ -1,0 +1,15 @@
+{
+ "key": "1e4d17ff444fb3d4fc17c750",
+ "purpose": "stage_c:ProtectedRecord:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 21243,
+ "text": "**Permitted reactions, by situation:**\n\n1. **Zero-length Handshake or Alert content** (§5.4): the receiver MUST terminate with `unexpected_message`. Per §6.2, \"terminate with an X alert\" means the endpoint MUST send X if it sends any alert. So the permitted reactions are `abortUnexpectedMessage` and `abortNoAlert`.\n2. **Inner plaintext over 2^14 + 1 octets** (content + 1 type octet + padding; §5.4, §6.2): the record is an overflow. Permitted reactions are `abortRecordOverflow` and `abortNoAlert`.\n3. **Both conditions at once:** the reaction must satisfy both terminations, so only `abortNoAlert` is permitted.\n4. **No error condition:** the RFC defines fatal alerts only for detected errors (§6.2), and the record layer passes valid content on. So `accepts` is the only conforming reaction. Zero-length application data and unrecognized or CCS content types are not errors.\n\nThe domain has no value for an all-zero cleartext (no non-zero octet to find), so that rule cannot be encoded.\n\n```lean\n/-- `r` is a permitted way to terminate the connection with alert `a`:\n    the endpoint must not accept, and if it sends any alert it must send `a` (RFC 9846 §6.2). -/\ndef mayTerminateWith (r : ProtectedRecord.Reaction) (a : ProtectedRecord.Reaction) : Bool :=\n  r == a || r == ProtectedRecord.Reaction.abortNoAlert\n\ndef S (x : ProtectedRecord) : Bool :=\n  let zeroLen : Bool :=\n    x.contentLength == 0 &&\n      (x.type == ProtectedRecord.Type_.handshake || x.type == ProtectedRecord.Type_.alert)\n  -- full TLSInnerPlaintext = content + 1 type octet + padding must not exceed 2^14 + 1\n  let overflow : Bool := decide (x.contentLength + x.paddingLength + 1 > 16385)\n  if zeroLen || overflow then\n    (!zeroLen || mayTerminateWith x.reaction ProtectedRecord.Reaction.abortUnexpectedMessage) &&\n    (!overflow || mayTerminateWith x.reaction ProtectedRecord.Reaction.abortRecordOverflow)\n  else\n    x.reaction == ProtectedRecord.Reaction.accepts\n```",
+ "input_tokens": 8222,
+ "output_tokens": 10115,
+ "cost_usd": 0.00526454,
+ "seconds": 49.75
+}

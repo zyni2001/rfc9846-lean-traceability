@@ -1,0 +1,15 @@
+{
+ "key": "3eb6712f2a845da0727df354",
+ "purpose": "stage_c:CompatibilityMode:assume-guarantee:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 9750,
+ "text": "**Assumptions and client obligations**\n\nThe domain has no field for early-data offers, so the CCS rule assumes the client does not offer early data, as the structure comment says.\n\n1. **A1: compatibility mode, no cached pre-TLS 1.3 session.** The client MUST generate a new 32-byte value, so `sessionId` must be `fresh32`. An `otherNonEmpty` value is not a newly generated 32-byte value, so it violates the rule.\n2. **A2: compatibility mode, with or without a cached session.** `legacy_session_id` MUST be non-empty. The SHOULD to echo a cached value is not mandatory, so any non-empty value conforms.\n3. **A3: not compatibility mode.** The \"Otherwise\" clause says the field MUST be a zero-length list. I read this literally, so a non-compatibility client that echoes a cached value violates the MUST even though the SHOULD would favor echoing.\n4. **A4: compatibility mode, client not offering early data.** Appendix D.4 says the client sends a dummy `change_cipher_spec` immediately before its second flight. I treat this declarative sentence as a requirement and use `sendsCcs = true` as the guarantee.\n\nEach pair is an implication, and `S` is their conjunction.\n\n```lean\ndef imp (a b : Bool) : Bool := !a || b\n\ndef S (x : CompatibilityMode) : Bool :=\n  imp (x.compatMode && !x.hasCachedOldSession) (x.sessionId == .fresh32) &&\n  imp x.compatMode (!(x.sessionId == .empty)) &&\n  imp (!x.compatMode) (x.sessionId == .empty) &&\n  imp x.compatMode x.sendsCcs\n```",
+ "input_tokens": 4368,
+ "output_tokens": 7540,
+ "cost_usd": 0.00393869,
+ "seconds": 36.72
+}

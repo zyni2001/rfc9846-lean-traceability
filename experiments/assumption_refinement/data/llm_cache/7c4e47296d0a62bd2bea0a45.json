@@ -1,0 +1,15 @@
+{
+ "key": "7c4e47296d0a62bd2bea0a45",
+ "purpose": "stage_c:AlertReceive:weaken-strengthen:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15168,
+ "text": "The definition checks only the rules that bind the client on receipt. The alert's `level` is ignored, since TLS 1.3 makes severity implicit in the alert type and the receiver may ignore the field.\n\n- **`close_notify`**: §6.1 says data received after it MUST be ignored, so `keepsReading` (which delivers data) is prohibited. `endOfData` is the SHOULD behavior. Closing as failed departs only from that SHOULD, so it conforms.\n- **`user_canceled`**: It is a §6.1 closure alert, not a §6.2 error alert, so it is not forced into error handling. The client SHOULD keep reading until `close_notify`, which `keepsReading` satisfies and the other reactions depart from only by a SHOULD. The only MUST-level limit on indicating end-of-data without `close_notify` applies when the application allows data after closure, a condition this domain does not model, so no reaction is excluded.\n- **Listed §6.2 alerts and unknown codes**: §6.2 says these MUST be treated as error alerts regardless of level, and §6.2 also requires an immediate close with no further data. The only conforming reaction is `errorClose`.\n\nDraft-and-revise: the first draft required `keepsReading` for `user_canceled`, which rejected the permitted `endOfData` and `errorClose`, so I weakened it to accept any reaction. The first draft also let `errorClose` through for `close_notify` only by accident, which is a permitted SHOULD departure, so I kept it. Finally, the first draft let `listedError` and `unknownCode` pass with `keepsReading`, which violates the no-further-data MUST, so I strengthened both to require `errorClose`.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify => !(x.reaction == .keepsReading)\n  | .userCanceled => true\n  | .listedError => x.reaction == .errorClose\n  | .unknownCode => x.reaction == .errorClose\n```",
+ "input_tokens": 5956,
+ "output_tokens": 4983,
+ "cost_usd": 0.0026753099999999998,
+ "seconds": 23.48
+}

@@ -1,0 +1,15 @@
+{
+ "key": "475c2fea028bc37ef1d3b173",
+ "purpose": "stage_c:HelloAfterRetry:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22599,
+ "text": "**Reasoning**\n\n- **Cipher suite.** RFC 8446 §4.2.3 says that a ServerHello whose cipher suite differs from the HelloRetryRequest's must cause the client to abort with `illegal_parameter`. So `suiteMatches = false` is a mandatory-abort situation.\n- **Group.** §4.2.8 says that when the HelloRetryRequest carried `key_share`, the ServerHello's group must equal `selected_group`, or the client aborts with `illegal_parameter`. When it carried no `key_share`, the field definition still requires `server_share` to be in a group the client offered. That is an unconditional statement, so `groupMatches = false` is also a mandatory-abort situation in both cases.\n- **Alerts.** §6.2 says that \"abort the handshake with an X alert\" means the client MUST send X if it sends any alert. Sending no alert is therefore compliant. Sending `illegal_parameter` is compliant. Sending a different alert is not. Continuing is not compliant.\n- **Valid case.** When the suite and group both match, the RFC imposes no mandatory rule on the client's reaction. Each of the four reactions is permitted, so `S` returns `true`.\n- The `retryHadKeyShare` flag does not change the verdict, because the group requirement is mandatory in both branches.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then true\n  else x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter\n    || x.reaction == HelloAfterRetry.Reaction.abortNoAlert\n```",
+ "input_tokens": 8812,
+ "output_tokens": 8551,
+ "cost_usd": 0.004488819999999999,
+ "seconds": 41.84
+}

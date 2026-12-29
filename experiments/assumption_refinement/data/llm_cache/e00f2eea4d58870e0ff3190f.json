@@ -1,0 +1,15 @@
+{
+ "key": "e00f2eea4d58870e0ff3190f",
+ "purpose": "stage_c:SecondClientHello:exceptions:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10198,
+ "text": "## Rules for the second ClientHello (RFC 9846 §4.2.2, with cross-references)\n\nUnder §4.2.2, the client MUST send the same ClientHello without modification, except for the listed modifications. Each listed modification is an exception to that rule, and each is tied to a condition in the HelloRetryRequest (HRR). Everything else must be unchanged.\n\n1. **random** (MUST be unchanged). Random is not in the exception list, so `sameRandom` must be true.\n2. **legacy_session_id** (MUST be unchanged). It is not in the exception list, so `sameSessionId` must be true.\n3. **cipher_suites** (MUST be unchanged). The PSK-related exception only permits removing PSKs, not cipher suites, so `sameSuites` must be true.\n4. **key_share.**\n   - If the HRR contained a key_share, the client MUST replace the list with a single KeyShareEntry for the selected group. Keeping the list unchanged or changing it otherwise is a violation. This is mandatory under §4.2.8, which the §4.2.2 exception refers to.\n   - If the HRR contained no key_share, the list MUST be unchanged. Adding a single entry or any other change is not permitted.\n5. **cookie.**\n   - If the HRR contained a cookie, the client MUST include a cookie copied from the HRR (§4.2.2, Cookie). Altering it or omitting it violates the rule.\n   - If the HRR contained no cookie, the client MUST NOT send one, because the exception list only allows including a cookie that was provided.\n6. **padding** (optional). Adding, removing, or resizing it is explicitly permitted, so `paddingChanged` never causes a violation.\n7. **Other exceptions** (early_data removal, PSK updates, future extensions). The domain has no early_data or pre_shared_key in the first ClientHello, and no other extension is involved, so these impose no constraint here.\n\nBehavior the RFC permits or leaves open conforms. The domain has no alert or abort value, so the abort-alert rules do not apply to `S`.\n\n```lean\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare = true then\n    x.keyShare == .singleForSelected\n  else\n    x.keyShare == .unchanged\n\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie = true then\n    x.cookie == .copied\n  else\n    x.cookie == .absent\n\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n    keyShareOk x && cookieOk x\n```",
+ "input_tokens": 4528,
+ "output_tokens": 5308,
+ "cost_usd": 0.00282353,
+ "seconds": 26.73
+}

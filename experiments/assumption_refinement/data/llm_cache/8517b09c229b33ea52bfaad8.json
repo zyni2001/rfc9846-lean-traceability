@@ -1,0 +1,15 @@
+{
+ "key": "8517b09c229b33ea52bfaad8",
+ "purpose": "stage_c:CcsReceive:weaken-strengthen:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4521,
+ "text": "The governing text is the change_cipher_spec paragraph in Section 5, plus the general unexpected-record rule.\n\n- **In the window** (after the first ClientHello is sent and before the peer's Finished is received, i.e. `awaitingServerHello` or `beforeServerFinished`): a record that is unprotected and has the single byte 0x01 MUST be dropped. Any other change_cipher_spec, including a protected one, MUST cause an abort with `unexpected_message`.\n- **Outside the window** (`afterServerFinished`): the record is an unexpected record type. The RFC says an unexpected record type MUST terminate the connection with an `unexpected_message` alert.\n\nEach case has exactly one conforming reaction, so `S` checks that the observed reaction equals the required one. The `drops` case is mandatory, not merely permitted, so an abort there violates the RFC. The `abortNoAlert` and `abortOtherAlert` reactions are rejected because the RFC names the `unexpected_message` alert explicitly for these cases. The RFC's alert-sending guidance is general (a SHOULD-level rule), and the explicit MUST here takes precedence over it.\n\nI checked the definition against both directions of the method. No permitted behavior is rejected: the only permitted behavior in these situations is the one the RFC mandates. No prohibited behavior is accepted: every reaction other than the required one returns `false`.\n\n```lean\ndef ccsRequired (x : CcsReceive) : CcsReceive.Reaction :=\n  match x.phase with\n  | .afterServerFinished => .abortUnexpectedMessage\n  | _ =>\n    if !x.isProtected && x.singleByteOne then .drops\n    else .abortUnexpectedMessage\n\ndef S (x : CcsReceive) : Bool :=\n  x.reaction == ccsRequired x\n```",
+ "input_tokens": 2519,
+ "output_tokens": 5473,
+ "cost_usd": 0.0032401,
+ "seconds": 27.24
+}

@@ -1,0 +1,135 @@
+detector,declaration,module,line,classification,reason,basis
+fixed-constant,Spec.Tlsrecord.maxPlaintextLength,tls.Records.Protection,38,Explicit RFC requirement,§5.1 limits plaintext fragments to 2^14 bytes.,model-judged
+fixed-constant,Spec.Tlsrecord.lastSequenceNumber,tls.Records.Protection,119,Implementation-specific choice,RFC forbids wrapping; stopping one record early is OpenSSL's choice.,model-judged
+structure-invariant,Spec.TlsConn.Config,tls.Config,33,RFC-derived constraint,"named_group_list has a two-byte minimum, so one group is required.",model-judged
+structure-invariant,Spec.TlsConn.Config,tls.Config,33,Implementation-specific choice,The supported group set is the client's profile.,model-judged
+structure-invariant,Spec.TlsConn.Config,tls.Config,33,Implementation-specific choice,RFC permits empty client_shares to request HelloRetryRequest.,model-judged
+structure-invariant,Spec.TlsConn.Config,tls.Config,33,Explicit RFC requirement,Shares follow supported_groups order. Sublist alone permits duplicates if groups repeats.,model-judged
+structure-invariant,Spec.TlsConn.Config,tls.Config,33,RFC-derived constraint,"supported_signature_algorithms has a two-byte minimum, so must be nonempty.",model-judged
+structure-invariant,Spec.TlsConn.Config,tls.Config,33,Implementation-specific choice,The supported signature schemes are the client's profile.,model-judged
+structure-invariant,Spec.TlsConn.Config,tls.Config,33,Environmental assumption,Application-supplied trust anchors are assumed to be parseable certificates.,model-judged
+structure-invariant,Spec.TlsConn.Config,tls.Config,33,RFC-derived constraint,"server_name HostName, defined in RFC 6066, has minimum length one.",model-judged
+structure-invariant,Spec.TlsConn.Config,tls.Config,33,Implementation-specific choice,DNS-style cap; the server_name encoding itself allows longer HostName.,model-judged
+structure-invariant,Spec.Tlsext.Vec,tls.Wire.Presentation,96,Explicit RFC requirement,Presentation language: vector encodings must meet the declared floor.,model-judged
+structure-invariant,Spec.Tlsext.Vec,tls.Wire.Presentation,96,Explicit RFC requirement,Presentation language: vector encodings must not exceed the declared ceiling.,model-judged
+fixed-constant,Spec.Tls13.labelFinished,tls.KeySchedule,146,Explicit RFC requirement,"RFC specifies the ""finished"" label for finished_key.",model-judged
+fixed-constant,Spec.Tls13.labelKey,tls.KeySchedule,144,Explicit RFC requirement,"§7.3 specifies the ""key"" label.",model-judged
+hypothesis,Spec.Tls13.expandLabel,tls.KeySchedule,115,RFC-derived constraint,"HkdfLabel.label is declared opaque<7..255>, including the prefix.",model-judged
+hypothesis,Spec.Tls13.expandLabel,tls.KeySchedule,115,RFC-derived constraint,HkdfLabel.context is declared opaque<0..255>.,model-judged
+hypothesis,Spec.Tls13.expandLabel,tls.KeySchedule,115,RFC-derived constraint,"HKDF-Expand, from RFC 5869, limits output to 255 hash lengths.",model-judged
+fixed-constant,Spec.Tlsrecord.maxCiphertextLength,tls.Records.Protection,40,Explicit RFC requirement,§5.2 limits encrypted records to 2^14+256 bytes.,model-judged
+fixed-constant,Spec.Tls13.tls13Prefix,tls.KeySchedule,101,Explicit RFC requirement,"§7.1 specifies the ""tls13 "" label prefix.",model-judged
+fixed-constant,Spec.Tls13.labelIv,tls.KeySchedule,145,Explicit RFC requirement,"§7.3 specifies the ""iv"" label.",model-judged
+hypothesis,Spec.Tlsrecord.unprotect,tls.Records.Protection,181,RFC-derived constraint,§5.3 requires iv_length of at least 8 bytes.,model-judged
+fixed-constant,Spec.TlsConn.cipherSuites,tls.Messages.ClientHello,50,Implementation-specific choice,"Suite selection and preference order follow OpenSSL, within §9.1.",model-judged
+hypothesis,Spec.Tlsrecord.protect,tls.Records.Protection,168,RFC-derived constraint,§5.3 requires iv_length of at least 8 bytes.,model-judged
+hypothesis,Spec.Tls13.deriveSecret,tls.KeySchedule,132,RFC-derived constraint,Derive-Secret labels must fit HkdfLabel's opaque<7..255> field.,model-judged
+fixed-constant,Spec.Tls13.labelCHsTraffic,tls.KeySchedule,139,Explicit RFC requirement,"§7.1 specifies the ""c hs traffic"" label.",model-judged
+fixed-constant,Spec.Tls13.labelTrafficUpd,tls.KeySchedule,143,Explicit RFC requirement,"§7.2 specifies the ""traffic upd"" label.",model-judged
+fixed-constant,Spec.Tls13.labelDerived,tls.KeySchedule,138,Explicit RFC requirement,"§7.1 specifies the ""derived"" label.",model-judged
+structure-invariant,Spec.Tls13.Suite,tls.KeySchedule,52,RFC-derived constraint,Transcript hashes must fit the context field of at most 255 bytes.,model-judged
+structure-invariant,Spec.Tls13.Suite,tls.KeySchedule,52,RFC-derived constraint,"Traffic keys come from HKDF-Expand, bounded by 255 hash lengths.",model-judged
+structure-invariant,Spec.Tls13.Suite,tls.KeySchedule,52,RFC-derived constraint,"Traffic IVs come from HKDF-Expand, bounded by 255 hash lengths.",model-judged
+hypothesis,Spec.Tlsrecord.perRecordNonce,tls.Records.Protection,110,RFC-derived constraint,"§5.3 pads a 64-bit sequence number to iv_length, at least 8.",model-judged
+hypothesis,Spec.Tlsrecord.sealRecord,tls.Records.Protection,157,RFC-derived constraint,Nonce construction requires the §5.3 minimum IV length of 8.,model-judged
+hypothesis,Spec.Tlsext.opaqueOf,tls.Wire.Presentation,155,RFC-derived constraint,Opaque vector construction must satisfy presentation-language length bounds.,model-judged
+absent-alternative,Spec.Tlsext.CipherSuite.TLS_AES_128_CCM_8_SHA256,tls.Wire,259,Implementation-specific choice,CCM_8 suite is optional; RFC does not require offering it.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.ecdsa_sha1,tls.Wire,371,Implementation-specific choice,Offering SHA-1 for certificates is optional; handshake signing with it is forbidden.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.ed448,tls.Wire,347,Implementation-specific choice,Ed448 support is optional; used here to check key compatibility.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.ecdsa_secp384r1_sha384,tls.Wire,341,Unsupported assumption,"Claim looks false: listed in supportedSignatureAlgorithms, so apparently offered.",model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.rsa_pss_pss_sha384,tls.Wire,368,Implementation-specific choice,Offering RSASSA-PSS-key schemes is optional.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.certificate_expired,tls.Wire,510,Unsupported assumption,"certificateAlert uses it, so it is apparently sent; verify detector.",model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.post_handshake_auth,tls.Wire,120,Implementation-specific choice,Post-handshake client authentication is opt-in.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.slhdsa_sha2_128f,tls.Wire,356,Implementation-specific choice,SLH-DSA schemes are optional to offer.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.external_id_hash,tls.Wire,124,Implementation-specific choice,external_id_hash is an optional extension for other protocols.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.slhdsa_sha2_128s,tls.Wire,355,Implementation-specific choice,SLH-DSA schemes are optional to offer.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.mldsa87,tls.Wire,354,Implementation-specific choice,ML-DSA schemes are optional to offer.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.signature_algorithms_cert,tls.Wire,121,Implementation-specific choice,May be omitted when certificate and handshake signature policies match.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.supported_ekt_ciphers,tls.Wire,112,Implementation-specific choice,SRTP EKT is optional and application-specific.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.slhdsa_sha2_192s,tls.Wire,357,Implementation-specific choice,SLH-DSA schemes are optional to offer.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.encrypted_client_hello,tls.Wire,129,Implementation-specific choice,Encrypted ClientHello is an optional extension.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.transparency_info,tls.Wire,123,Implementation-specific choice,Certificate Transparency signalling is optional.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.user_canceled,tls.Wire,518,Implementation-specific choice,Client need not cancel handshakes with user_canceled.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.ecdsa_secp256r1_sha256,tls.Wire,340,Unsupported assumption,Contradicts mandatory support; supportedSignatureAlgorithms apparently offers it.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.missing_extension,tls.Wire,519,Unsupported assumption,RFC requires this alert in cases; checks apparently raise it.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.ticket_request,tls.Wire,127,Implementation-specific choice,ticket_request is an optional extension.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.illegal_parameter,tls.Wire,512,Unsupported assumption,RFC mandates this alert often; many checks apparently raise it.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.next_protocol_negotiation,tls.Wire,140,Implementation-specific choice,NPN is a non-required legacy extension.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.padding,tls.Wire,108,Implementation-specific choice,ClientHello padding is optional.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.handshake_failure,tls.Wire,506,Unsupported assumption,"verifyServerSignature uses it, apparently as an outgoing alert; verify.",model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.early_data,tls.Wire,114,Implementation-specific choice,0-RTT early data is optional.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.rsa_pss_pss_sha256,tls.Wire,367,Implementation-specific choice,Offering RSASSA-PSS-key schemes is optional.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.slhdsa_shake_192f,tls.Wire,364,Implementation-specific choice,SLH-DSA schemes are optional to offer.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.slhdsa_sha2_256s,tls.Wire,359,Implementation-specific choice,SLH-DSA schemes are optional to offer.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.rsa_pkcs1_sha512,tls.Wire,339,Unsupported assumption,"Claim looks false: listed in supportedSignatureAlgorithms, so apparently offered.",model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.slhdsa_sha2_192f,tls.Wire,358,Implementation-specific choice,SLH-DSA schemes are optional to offer.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.rsa_pkcs1_sha1,tls.Wire,370,Implementation-specific choice,Offering SHA-1 for certificates is optional; handshake signing forbidden.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.ec_point_formats,tls.Wire,133,Implementation-specific choice,ec_point_formats serves only earlier TLS versions; omission is permitted.,model-judged
+absent-alternative,Spec.Tlsext.CipherSuite.TLS_AES_128_CCM_SHA256,tls.Wire,258,Implementation-specific choice,AES_128_CCM suite is optional to offer.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.certificate_unknown,tls.Wire,511,unclassified,,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.rsa_pss_rsae_sha512,tls.Wire,345,Implementation-specific choice,"SHA-512 PSS is optional; supportedSignatureAlgorithms use suggests detector error, verify.",model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.application_layer_protocol_negotiation,tls.Wire,105,Implementation-specific choice,ALPN offering is application-optional; offeredProtocols use suggests verifying detector.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.use_srtp,tls.Wire,103,Implementation-specific choice,use_srtp serves DTLS-SRTP; this TLS client need not offer it.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.sm2sig_sm3,tls.Wire,351,Implementation-specific choice,SM2 signature support is optional.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.heartbeat,tls.Wire,104,Implementation-specific choice,Heartbeat is an optional extension.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.ecdsa_brainpoolP384r1tls13_sha384,tls.Wire,349,Implementation-specific choice,Brainpool schemes are optional.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.slhdsa_shake_128s,tls.Wire,361,Implementation-specific choice,SLH-DSA support is optional.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.max_fragment_length,tls.Wire,132,Implementation-specific choice,Client need not offer legacy max_fragment_length.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.mldsa65,tls.Wire,353,Implementation-specific choice,ML-DSA support is optional.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.external_session_id,tls.Wire,125,Implementation-specific choice,"external_session_id is optional, used by other protocols.",model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.rsa_pss_rsae_sha256,tls.Wire,343,Unsupported assumption,§9.1 mandates this scheme; absence contradicts it. Likely detector false positive.,model-judged
+absent-alternative,Spec.Tlsext.HandshakeType.certificate_verify,tls.Wire,72,Environmental assumption,"Assumes no client credential; with one, client must send CertificateVerify.",model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.unexpected_message,tls.Wire,503,Unsupported assumption,RFC requires this alert in cases; listed checks suggest false positive.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.pre_shared_key,tls.Wire,113,Implementation-specific choice,PSK resumption and external PSKs are optional.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.slhdsa_shake_128f,tls.Wire,362,Implementation-specific choice,SLH-DSA support is optional.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.unsupported_extension,tls.Wire,520,Unsupported assumption,RFC requires alert for unsolicited extensions; likely detector false positive.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.bad_certificate,tls.Wire,507,Unsupported assumption,Nothing supports never sending it; certificate checks use it. Verify.,model-judged
+absent-alternative,Spec.Tlsext.HandshakeType.new_session_ticket,tls.Wire,68,RFC-derived constraint,NewSessionTicket is sent only by servers.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.renegotiation_info,tls.Wire,141,Implementation-specific choice,TLS 1.2 renegotiation extension; unnecessary for a TLS 1.3-only offer.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.srp,tls.Wire,134,Implementation-specific choice,SRP is a legacy optional extension.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.decode_error,tls.Wire,514,Unsupported assumption,RFC requires decode_error for malformed messages; likely detector false positive.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.slhdsa_shake_192s,tls.Wire,363,Implementation-specific choice,SLH-DSA support is optional.,model-judged
+absent-alternative,Spec.Tlsext.HandshakeType.server_hello,tls.Wire,67,RFC-derived constraint,ServerHello is sent only by servers.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.ed25519,tls.Wire,346,Implementation-specific choice,Ed25519 is optional; supportedSignatureAlgorithms use warrants checking detector.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.signed_certificate_timestamp,tls.Wire,135,Implementation-specific choice,Requesting certificate transparency timestamps is optional.,model-judged
+absent-alternative,Spec.Tlsext.HandshakeType.message_hash,tls.Wire,75,RFC-derived constraint,"message_hash is synthetic transcript input, never transmitted (§4.4.1).",model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.rsa_pss_pss_sha512,tls.Wire,369,Implementation-specific choice,RSASSA-PSS-key schemes are not mandatory.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.rsa_pkcs1_sha256,tls.Wire,337,Explicit RFC requirement,Forbidden in CertificateVerify only; §9.1 still requires certificate support. Verify offer.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.ecdsa_secp521r1_sha512,tls.Wire,342,Implementation-specific choice,P-521 signatures are optional.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.oid_filters,tls.Wire,119,RFC-derived constraint,oid_filters belongs only in server's CertificateRequest.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.record_overflow,tls.Wire,505,Unsupported assumption,RFC requires record_overflow for oversized records; likely detector false positive.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.rsa_pkcs1_sha384,tls.Wire,338,Explicit RFC requirement,PKCS#1 forbidden in CertificateVerify; advertising for certificates remains allowed.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.client_certificate_type,tls.Wire,106,Implementation-specific choice,Alternative client certificate types are optional.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.status_request,tls.Wire,100,Implementation-specific choice,OCSP stapling request is optional.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.cryptopro,tls.Wire,144,Implementation-specific choice,Non-standard CryptoPro extension; nothing requires a client to send it.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.compress_certificate,tls.Wire,109,Implementation-specific choice,Certificate compression (RFC 8879) is optional; omitting it is permitted.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.bad_record_mac,tls.Wire,504,Explicit RFC requirement,§5.2 mandates bad_record_mac on deprotection failure; verify 'never sent' claim.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.slhdsa_shake_256s,tls.Wire,365,Implementation-specific choice,SLH-DSA support is optional; advertised schemes are the client's choice.,model-judged
+absent-alternative,Spec.Tlsext.HandshakeType.encrypted_extensions,tls.Wire,69,RFC-derived constraint,EncryptedExtensions is a server message; clients never send it.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.certificate_authorities,tls.Wire,118,Implementation-specific choice,Sending certificate_authorities in ClientHello is optional.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.unknown_ca,tls.Wire,513,RFC-derived constraint,§6.2 defines unknown_ca for untrusted chains; verify 'never sent' claim.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.delegated_credential,tls.Wire,111,Implementation-specific choice,Delegated credentials (RFC 9345) are optional.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.slhdsa_sha2_256f,tls.Wire,360,Implementation-specific choice,SLH-DSA support is optional; advertised schemes are the client's choice.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.ecdsa_brainpoolP512r1tls13_sha512,tls.Wire,350,Implementation-specific choice,"Brainpool schemes are optional, not mandatory-to-implement.",model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.certificate_revoked,tls.Wire,509,RFC-derived constraint,§6.2 defines certificate_revoked for revoked certificates; verify 'never sent' claim.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.mldsa44,tls.Wire,352,Implementation-specific choice,ML-DSA support is optional; advertised schemes are the client's choice.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.protocol_version,tls.Wire,516,Explicit RFC requirement,RFC mandates protocol_version for unacceptable versions; verify 'never sent' claim.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.rsa_pss_rsae_sha384,tls.Wire,344,Implementation-specific choice,"SHA-384 RSAE is optional; configurable via supported list, so check detector.",model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.server_certificate_type,tls.Wire,107,Implementation-specific choice,server_certificate_type (RFC 7250) is optional.,model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.unsupported_certificate,tls.Wire,508,RFC-derived constraint,§6.2 defines unsupported_certificate for unsupported types; verify 'never sent' claim.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.quic_transport_parameters,tls.Wire,126,Implementation-specific choice,"Non-QUIC profile omits it; RFC 9001, not 9846, governs.",model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.record_size_limit,tls.Wire,110,Implementation-specific choice,record_size_limit (RFC 8449) is optional.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.slhdsa_shake_256f,tls.Wire,366,Implementation-specific choice,SLH-DSA support is optional; advertised schemes are the client's choice.,model-judged
+absent-alternative,Spec.Tlsext.ExtensionType.ech_outer_extensions,tls.Wire,128,Implementation-specific choice,"Only used with ECH, which is optional.",model-judged
+absent-alternative,Spec.Tlsext.AlertDescription.decrypt_error,tls.Wire,515,Explicit RFC requirement,Failed Finished or CertificateVerify requires decrypt_error; verify 'never sent' claim.,model-judged
+absent-alternative,Spec.Tlsext.SignatureScheme.ecdsa_brainpoolP256r1tls13_sha256,tls.Wire,348,Implementation-specific choice,"Brainpool schemes are optional, not mandatory-to-implement.",model-judged
+absent-alternative,Spec.Tlsext.HandshakeType.certificate_request,tls.Wire,71,RFC-derived constraint,CertificateRequest is sent only by servers.,model-judged
+shared-field,Spec.TlsConn.Config.anchors,tls.Config,42,Environmental assumption,"Application supplies trust anchors, checked at setup and used in validation.",model-judged
+shared-field,Spec.TlsConn.Config.host,tls.Config,44,Environmental assumption,Application supplies server identity for both SNI and certificate matching.,model-judged
+interface-alternative,Spec.TlsConn.Call.bioRead,tls.Calls,15,Implementation-specific choice,BIO_read is OpenSSL API modelling; RFC defines no application interface.,model-judged
+interface-alternative,Spec.TlsConn.Call.writeEx,tls.Calls,21,Implementation-specific choice,SSL_write_ex API shape is not fixed by the RFC.,model-judged
+interface-alternative,Spec.TlsConn.Call.connect,tls.Calls,17,Implementation-specific choice,SSL_connect API shape is not fixed by the RFC.,model-judged
+interface-alternative,Spec.TlsConn.Call.getError,tls.Calls,25,Implementation-specific choice,SSL_get_error is purely OpenSSL API behaviour.,model-judged
+interface-alternative,Spec.TlsConn.Call.shutdown,tls.Calls,23,Implementation-specific choice,"RFC requires close_notify semantics, not this SSL_shutdown interface.",model-judged
+interface-alternative,Spec.TlsConn.Call.readEx,tls.Calls,19,Implementation-specific choice,SSL_read_ex API shape is not fixed by the RFC.,model-judged
+interface-alternative,Spec.TlsConn.Call.bioWrite,tls.Calls,13,Implementation-specific choice,BIO_write transport modelling is outside the RFC.,model-judged

@@ -1,0 +1,15 @@
+{
+ "key": "da7450e5d75ebce2f8c58b0a",
+ "purpose": "stage_c:KeyUpdateReceive:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15761,
+ "text": "The definition below follows these readings:\n\n- **Wrong body length (0 or 2 bytes).** The message cannot be parsed, so §6 requires termination with `decode_error`. This applies whatever the first byte is, because a malformed message has no validly parsed `request_update` field.\n- **One byte, but not 0 or 1 (including 255).** §4.7.3 requires termination with `illegal_parameter`.\n- **Aborting without an alert.** §6.2 says \"terminate the connection with an X alert\" means X must be sent *if any alert is sent*. So `abortNoAlert` conforms in both error cases, and a different alert does not.\n- **`update_not_requested` (0).** The client must update its receiving keys. It may also decide to send its own KeyUpdate, since either peer can send one at any time after Finished. Both update reactions therefore conform.\n- **`update_requested` (1).** The client must update its keys and owes a KeyUpdate in response.\n\n**One limitation of the domain:** §4.7.3 forbids the response if sending it would push the client's sending epoch past 2^48−1. In that case, updating without owing a response would be correct. `KeyUpdateReceive` has no field for the epoch, so I assume the client is below that limit.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength with\n  | .one =>\n    match x.firstByte with\n    -- update_not_requested: MUST update receiving keys; sending an own KeyUpdate is permitted\n    | .b0 =>\n      x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n    -- update_requested: MUST update receiving keys and MUST respond\n    | .b1 =>\n      x.reaction == .updatesOwesResponse\n    -- any other value: terminate; if an alert is sent, it MUST be illegal_parameter\n    | .b2 | .b255 =>\n      x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  -- unparseable length: terminate; if an alert is sent, it MUST be decode_error\n  | .zero | .two =>\n    x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6220,
+ "output_tokens": 2027,
+ "cost_usd": 0.045146000000000006,
+ "seconds": 16.91
+}

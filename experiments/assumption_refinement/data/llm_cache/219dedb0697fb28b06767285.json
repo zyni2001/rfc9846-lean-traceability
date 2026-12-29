@@ -1,0 +1,15 @@
+{
+ "key": "219dedb0697fb28b06767285",
+ "purpose": "stage_e_refine:KeyUpdateReceive",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7146,
+ "text": "**Checking the counterexample against the RFC text**\n\nThe counterexample does not hold. The RFC defines `KeyUpdate` as a one-byte struct, `struct { KeyUpdateRequest request_update; } KeyUpdate;`. The \"any other value ... MUST terminate the connection with an illegal_parameter alert\" rule applies to the `request_update` field of a message that parses as that struct. A two-byte body does not parse as a KeyUpdate, so the field-value rule never applies to it.\n\nThe RFC's alert definitions cover this case. `decode_error` is for a message whose length was incorrect, and the RFC requires an alert on any fatal error, so a body of length zero or two must abort with `decode_error`. The first byte is meaningless in that case, so the previous rule was wrong only in suggesting that a two-byte body is judged by its first byte.\n\nThe rule behind the counterexample is that a KeyUpdate body must be exactly one byte. Any other length is a decode error, regardless of the byte values. Only a one-byte body is subject to the value rules:\n- `b0` (update_not_requested): the receiver must update its receiving keys. It need not respond, so either `updatesNoResponse` or `updatesOwesResponse` conforms.\n- `b1` (update_requested): the receiver must update its receiving keys and owe a KeyUpdate reply, so only `updatesOwesResponse` conforms.\n- `b2` and `b255` (other values): the receiver must terminate with `illegal_parameter`.\n\n`abortNoAlert` and `abortOtherAlert` never conform, because a fatal error requires the appropriate alert.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  if x.bodyLength == .one then\n    match x.firstByte with\n    | .b0 => x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n    | .b1 => x.reaction == .updatesOwesResponse\n    | .b2 => x.reaction == .abortIllegalParameter\n    | .b255 => x.reaction == .abortIllegalParameter\n  else\n    x.reaction == .abortDecodeError\n```",
+ "input_tokens": 3550,
+ "output_tokens": 8741,
+ "cost_usd": 0.0050803,
+ "seconds": 40.6
+}

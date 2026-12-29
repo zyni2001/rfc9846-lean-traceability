@@ -1,0 +1,15 @@
+{
+ "key": "f5c942fd9d138907d292d113",
+ "purpose": "stage_c:KeyShareOffer:exceptions:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 12010,
+ "text": "The formalization rests on these RFC 9846 rules for a client's ClientHello key_share offer:\n\n1. **§4.3.8 (client_shares order and membership):** Each KeyShareEntry MUST correspond to a group in `supported_groups` and MUST appear in the same order. The shares may be a non-contiguous subset and may omit the most preferred groups. So `shares` must be an order-preserving subsequence of `supported`. An empty `client_shares` is explicitly permitted (MAY), so `[]` is allowed.\n2. **§4.3.8 (no duplicate shares):** Clients MUST NOT offer multiple KeyShareEntry values for the same group, so `shares` has no duplicates. The rule \"MUST NOT offer shares for groups not listed in `supported_groups`\" is already covered by rule 1.\n3. **§4.3.7 (no duplicate supported groups):** `named_group_list` MUST NOT contain duplicate entries, so `supported` has no duplicates.\n4. **§4.3.7 syntax:** `named_group_list<2..2^16-1>` is a byte length. Each NamedGroup is 2 bytes, so the list has between 1 and 32767 entries.\n5. **§4.3.7 syntax:** NamedGroup is a uint16, so every group value must be below 65536.\n6. **§4.3.8 syntax:** `key_exchange<1..2^16-1>` has at least 1 byte, so each KeyShareEntry is at least 5 bytes (2 for the group, 2 for the length, 1 for the data). `client_shares<0..2^16-1>` is at most 65535 bytes, so `5 * shares.length ≤ 65535`.\n7. **§9.2 pairing:** `supported_groups` and `key_share` must appear together. The domain always sends both, so this holds by construction.\n\nNot encoded, because the domain cannot observe them or the RFC imposes no client MUST: independent generation of key_exchange values, no key-share reuse across connections, the SHOULD-level ordering of `supported_groups`, the reserved code point 0xFFFF, and the \"MAY abort with illegal_parameter\" rules, which apply to receivers and do not restrict the client's offer.\n\n```lean\ndef ksAllGroups (l : List Nat) : Bool :=\n  l.all (fun g => decide (g < 65536))\n\ndef ksNoDup : List Nat → Bool\n  | [] => true\n  | a :: xs => !(xs.contains a) && ksNoDup xs\n\ndef ksSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: xs, b :: ys => if a == b then ksSubseq xs ys else ksSubseq (a :: xs) ys\n\ndef S (x : KeyShareOffer) : Bool :=\n  decide (1 ≤ x.«supported».length) &&\n  decide (x.«supported».length ≤ 32767) &&\n  ksAllGroups x.«supported» &&\n  ksNoDup x.«supported» &&\n  decide (5 * x.«shares».length ≤ 65535) &&\n  ksAllGroups x.«shares» &&\n  ksNoDup x.«shares» &&\n  ksSubseq x.«shares» x.«supported»\n```",
+ "input_tokens": 5353,
+ "output_tokens": 9356,
+ "cost_usd": 0.004857299999999999,
+ "seconds": 43.99
+}

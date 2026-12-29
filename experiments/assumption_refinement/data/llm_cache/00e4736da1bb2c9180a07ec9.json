@@ -1,0 +1,15 @@
+{
+ "key": "00e4736da1bb2c9180a07ec9",
+ "purpose": "stage_c:SignatureOffer:policy-split:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16652,
+ "text": "The RFC imposes three mandatory constraints on what a client sends in `signature_algorithms`, plus a syntax bound:\n\n1. **Syntax bound:** `supported_signature_algorithms<2..2^16-2>` bounds the vector's octet length. Each entry is two octets, so the entry count must be between 1 and 32767.\n2. **Deprecated pairs:** MD5, SHA-224, and DSA pairs (category 3) \"MUST NOT be offered or negotiated by any implementation.\"\n3. **Legacy placement:** clients offering SHA-1 schemes (category 2) \"MUST list them as the lowest priority (listed after all other algorithms).\" So once a legacy entry appears, every later entry must also be legacy.\n\nCategories 0 and 1 are unrestricted. Offering legacy SHA-1 at the tail is allowed, since the RFC permits it for backward compatibility, and the \"SHOULD NOT negotiate\" wording is not a mandatory rule. Preference ordering beyond the legacy tail is not mandated. Whether the client sends the extension at all is outside this domain, because the value only exists when the extension is sent. The RFC also says nothing about categories outside 0–3, so I leave those open.\n\n```lean\n/-- The SignatureSchemeList vector is bounded by octet length 2..2^16-2.\n    Each SignatureScheme is two octets, so the entry count is in 1..32767. -/\ndef schemeCountOK (l : List Nat) : Bool :=\n  decide (1 ≤ l.length) && decide (l.length ≤ 32767)\n\n/-- Category 3 (MD5, SHA-224, DSA pairs) MUST NOT be offered. -/\ndef noDeprecatedPairs (l : List Nat) : Bool :=\n  l.all (fun c => c != 3)\n\n/-- Legacy (category 2) entries MUST be listed after all other entries.\n    The Bool flag records whether a legacy entry has already been seen. -/\ndef legacyAtTail : Bool → List Nat → Bool\n  | _, [] => true\n  | true, c :: cs => (c == 2) && legacyAtTail true cs\n  | false, c :: cs => legacyAtTail (c == 2) cs\n\ndef S (x : SignatureOffer) : Bool :=\n  schemeCountOK x.schemes && noDeprecatedPairs x.schemes && legacyAtTail false x.schemes\n```",
+ "input_tokens": 7085,
+ "output_tokens": 4575,
+ "cost_usd": 0.0024845,
+ "seconds": 23.18
+}

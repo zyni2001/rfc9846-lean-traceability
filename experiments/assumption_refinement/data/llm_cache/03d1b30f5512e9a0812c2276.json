@@ -1,0 +1,15 @@
+{
+ "key": "03d1b30f5512e9a0812c2276",
+ "purpose": "stage_c:HelloExtensions:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4425,
+ "text": "## Rules and exceptions\n\n1. **supported_versions is REQUIRED for all ClientHello (§9.2).** The domain describes a ClientHello attempting TLS 1.3, so this requires `supportedVersions = true`. Scope: all ClientHello messages.\n\n2. **Two extensions of the same type MUST NOT appear in one extension block (§4.2).** Violated when `duplicateType`.\n\n3. **pre_shared_key MUST be the last extension (§4.2.11).** Violated when `preSharedKey && pskNotLast`.\n\n4. **A client MUST provide psk_key_exchange_modes if it offers pre_shared_key (§4.2.9, §4.2.11).** Violated when `preSharedKey && !pskModes`. This is the PSK-key-agreement requirement in §9.2.\n\n5. **For a ClientHello attempting TLS 1.3 without pre_shared_key, it MUST contain signature_algorithms and supported_groups (§9.2).** Exception: when `preSharedKey` is present, this does not apply.\n\n6. **supported_groups and key_share MUST appear together (§9.2).** Either one present without the other is a violation. An empty key_share list is permitted, so `keyShare = true` with an empty list is not modeled as a violation.\n\n**Not modeled:** The cookie, signature_algorithms_cert, and server_name rules in §9.2 concern extensions that are not fields of `HelloExtensions`. The §9.2 abort rule (missing_extension) applies to servers and does not constrain client behavior. The SHOULD-level rules are excluded.\n\n```lean\ndef supportedVersionsRequired (x : HelloExtensions) : Bool :=\n  x.supportedVersions\n\ndef noDuplicateExtensionTypes (x : HelloExtensions) : Bool :=\n  !x.duplicateType\n\ndef preSharedKeyIsLast (x : HelloExtensions) : Bool :=\n  !(x.preSharedKey && x.pskNotLast)\n\ndef pskModesWhenPreSharedKey (x : HelloExtensions) : Bool :=\n  !x.preSharedKey || x.pskModes\n\ndef sigAlgsAndGroupsWithoutPsk (x : HelloExtensions) : Bool :=\n  x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)\n\ndef groupsAndKeyShareTogether (x : HelloExtensions) : Bool :=\n  (!x.supportedGroups || x.keyShare) && (!x.keyShare || x.supportedGroups)\n\ndef S (x : HelloExtensions) : Bool :=\n  supportedVersionsRequired x &&\n  noDuplicateExtensionTypes x &&\n  preSharedKeyIsLast x &&\n  pskModesWhenPreSharedKey x &&\n  sigAlgsAndGroupsWithoutPsk x &&\n  groupsAndKeyShareTogether x\n```",
+ "input_tokens": 2650,
+ "output_tokens": 5141,
+ "cost_usd": 0.00272258,
+ "seconds": 23.93
+}

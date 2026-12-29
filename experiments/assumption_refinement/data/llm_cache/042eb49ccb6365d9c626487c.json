@@ -1,0 +1,15 @@
+{
+ "key": "042eb49ccb6365d9c626487c",
+ "purpose": "stage_c:HelloAfterRetry:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22599,
+ "text": "The relation depends on two mandatory checks that apply to the ServerHello after a valid HelloRetryRequest.\n\n**Cipher suite.** RFC 8446 §4.1.3 says a client that receives a cipher suite that was not offered MUST abort with `illegal_parameter`. §4.2.4 adds that the client MUST check the ServerHello's suite against the HelloRetryRequest's suite and otherwise abort with `illegal_parameter`. So `suiteMatches = false` requires an abort.\n\n**Group.** §4.2.3 says that when the HelloRetryRequest contained a `key_share`, the client MUST check that the ServerHello's selected group equals the HelloRetryRequest's group and otherwise abort with `illegal_parameter`. §4.2.8 says the `server_share` MUST be in the same group as one of the client's shares, and that the server MUST NOT send a share for a group not in `supported_groups`. The domain already encodes both cases in `groupMatches`, so the same rule applies to each. A mismatch means the ServerHello violates a stated bound, so the client must not continue. I treat that as requiring an `illegal_parameter` abort.\n\n**Alerts.** §6.2 defines \"abort the handshake with an X alert\" as: the implementation MUST send X if it sends any alert. It does not require sending an alert. So aborting silently (`abortNoAlert`) is a permitted way to satisfy the rule, and sending `illegal_parameter` is also permitted. Sending any other alert violates the rule.\n\n**Permitted behavior.**\n- Suite or group mismatch: continue is forbidden. Abort with `illegal_parameter` or abort with no alert are both permitted. Abort with any other alert is forbidden.\n- No mismatch: the RFC mandates nothing against continuing, and it does not forbid other aborts for reasons outside these rules, so every reaction conforms.\n- `retryHadKeyShare` does not change the rule, because `groupMatches` already carries the case-specific meaning.\n\n```lean\ndef mustAbortOnMismatch (x : HelloAfterRetry) : Bool :=\n  !x.«suiteMatches» || !x.«groupMatches»\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if mustAbortOnMismatch x then\n    x.«reaction» == .abortIllegalParameter || x.«reaction» == .abortNoAlert\n  else\n    true\n```",
+ "input_tokens": 8808,
+ "output_tokens": 5159,
+ "cost_usd": 0.00279202,
+ "seconds": 26.12
+}

@@ -1,0 +1,15 @@
+{
+ "key": "13c33f2fa600b5245b1bdd6b",
+ "purpose": "stage_c:CcsReceive:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4423,
+ "text": "The RFC gives three mandatory cases for a change_cipher_spec record:\n\n1. **Before the peer's Finished** (phases `awaitingServerHello` and `beforeServerFinished`, since the first ClientHello has already been sent): an unencrypted record whose payload is the single byte 0x01 MUST be dropped \"without further processing.\" Any other reaction violates this.\n2. **Same window, any other record** (a protected record, or a payload other than 0x01): the client MUST abort the handshake with `unexpected_message`. Dropping it, or aborting with a different alert or no alert, violates this.\n3. **After the peer's Finished** (`afterServerFinished`): the record MUST be treated as an unexpected record type, so the client MUST terminate with `unexpected_message`. This applies whatever the record's protection or payload.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  match x.phase with\n  | .afterServerFinished => x.reaction == .abortUnexpectedMessage\n  | _ =>\n    if !x.isProtected && x.singleByteOne then\n      x.reaction == .drops\n    else\n      x.reaction == .abortUnexpectedMessage\n```",
+ "input_tokens": 2488,
+ "output_tokens": 4067,
+ "cost_usd": 0.00218339,
+ "seconds": 20.89
+}

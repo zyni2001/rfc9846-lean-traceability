@@ -1,0 +1,15 @@
+{
+ "key": "62427d5dccd8a947d89e5bf9",
+ "purpose": "stage_c:AlertReceive:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5553,
+ "text": "The RFC's mandatory receive rules sort the cases by description:\n\n- **Error alerts** (`listedError`, `userCanceled`, `unknownCode`): Section 6 says alerts listed in 6.2 \"MUST be treated as error alerts when received regardless of the AlertLevel,\" and \"Unknown Alert types MUST be treated as error alerts.\" `userCanceled` is in the 6.2 list. Error handling requires that no further data be sent or received, so only `errorClose` conforms. The level field is ignored.\n- **`closeNotify`**: The RFC says the implementation SHOULD indicate end-of-data, which is non-mandatory, so `endOfData` and `errorClose` both conform. It also says \"Any data received after a closure alert is ignored,\" so continuing to read and deliver data (`keepsReading`) violates a mandatory rule.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | AlertReceive.Description.closeNotify =>\n      !(x.reaction == AlertReceive.Reaction.keepsReading)\n  | _ =>\n      x.reaction == AlertReceive.Reaction.errorClose\n```",
+ "input_tokens": 2941,
+ "output_tokens": 5310,
+ "cost_usd": 0.00281018,
+ "seconds": 25.4
+}

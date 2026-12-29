@@ -1,0 +1,15 @@
+{
+ "key": "4e3acc94ecc63ca7a77ae89c",
+ "purpose": "stage_c:SignatureOffer:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16681,
+ "text": "The relation has four parts, each taken from the RFC text:\n\n- **Category 0 (TLS 1.3 handshake schemes):** Permitted in any position. Section 4.3.3 says the values are listed in descending order of preference, but that is descriptive, not a mandatory ordering rule.\n- **Category 1 (RSASSA-PKCS1-v1_5 with SHA-2):** Permitted. Section 4.3.3 says these \"MAY appear in `signature_algorithms`... for backward compatibility with TLS 1.2.\"\n- **Category 2 (SHA-1 legacy):** Offering is permitted, since \"MAY appear\" is not a prohibition. The client MUST list these as the lowest priority, so no non-legacy entry may follow a legacy entry. \"Endpoints SHOULD NOT negotiate these\" is a SHOULD and does not forbid the offer.\n- **Category 3 (MD5, SHA-224, DSA pairs):** Forbidden. Section 4.3.3 says these \"MUST NOT be offered or negotiated by any implementation.\"\n- **Length:** The bound `<2..2^16-2>` is a TLS presentation-language byte length. Each SignatureScheme is 2 bytes, so the list holds between 1 and 32767 entries.\n\nThe domain describes only the extension, so the abort-alert rules in the RFC do not apply to `S`.\n\n```lean\n/-- After the first legacy (category 2) entry, every later entry must also be legacy.\n    This encodes \"Clients offering these values MUST list them as the lowest priority\". -/\ndef legacyAfterFirstIsLegacy : List Nat → Bool\n  | [] => true\n  | c :: cs => if c == 2 then cs.all (fun d => d == 2) else legacyAfterFirstIsLegacy cs\n\n/-- `S x = true` exactly when the client's signature_algorithms offer violates no mandatory\n    rule of RFC 9846: the list length meets the `<2..2^16-2>` byte bound (1 to 32767 entries),\n    no category-3 scheme is offered, and legacy SHA-1 schemes come last. -/\ndef S (x : SignatureOffer) : Bool :=\n  let n := x.schemes.length\n  decide (1 ≤ n) && decide (n ≤ 32767) &&\n    !(x.schemes.any (fun c => c == 3)) &&\n    legacyAfterFirstIsLegacy x.schemes\n```",
+ "input_tokens": 7085,
+ "output_tokens": 5652,
+ "cost_usd": 0.00302205,
+ "seconds": 28.84
+}

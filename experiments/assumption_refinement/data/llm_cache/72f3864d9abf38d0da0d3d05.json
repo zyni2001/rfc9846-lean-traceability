@@ -1,0 +1,15 @@
+{
+ "key": "72f3864d9abf38d0da0d3d05",
+ "purpose": "stage_c:ClientCertificate:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6772,
+ "text": "The RFC's mandatory rules for the client's authentication flight are:\n\n- **Certificate presence:** The client MUST send a Certificate message if and only if the server sent a CertificateRequest. If it was not requested, the message is omitted.\n- **Requested, no suitable certificate:** The client MUST send a Certificate with an empty `certificate_list`.\n- **Requested, suitable certificate:** The RFC says the sender's certificate MUST come first in the list, and it describes an empty list only as the response to having no appropriate certificate. I therefore treat a non-empty list as required in this case.\n- **CertificateVerify:** It accompanies a non-empty certificate list. I read the RFC's CertificateVerify rule (Section 4.4.3, not in the excerpt) as making it required exactly when a non-empty list is sent. Please check that against the full text.\n- **Finished:** The client MUST send Finished regardless of whether the Certificate message is empty.\n\nThe abort-related rules do not apply, because the situation is a handshake that runs to completion.\n\n```lean\ndef certificateRuleOk (x : ClientCertificate) : Bool :=\n  if x.requested then\n    if x.suitable then\n      x.certificate == ClientCertificate.Certificate.nonEmptyList\n    else\n      x.certificate == ClientCertificate.Certificate.emptyList\n  else\n    x.certificate == ClientCertificate.Certificate.omitted\n\ndef certificateVerifyRuleOk (x : ClientCertificate) : Bool :=\n  x.sendsCertificateVerify == (x.certificate == ClientCertificate.Certificate.nonEmptyList)\n\ndef finishedRuleOk (x : ClientCertificate) : Bool :=\n  x.sendsFinished\n\ndef S (x : ClientCertificate) : Bool :=\n  certificateRuleOk x && certificateVerifyRuleOk x && finishedRuleOk x\n```",
+ "input_tokens": 3270,
+ "output_tokens": 3850,
+ "cost_usd": 0.0020829,
+ "seconds": 19.94
+}

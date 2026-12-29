@@ -1,0 +1,15 @@
+{
+ "key": "103f575c33e56fea7c6e8013",
+ "purpose": "stage_c:KeyShareOffer:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7061,
+ "text": "The client may send an empty `client_shares` list (`MAY`). Otherwise each share must be in `supported`, the shares must appear in `supported`'s order as a non-contiguous subset, and no group may repeat (`MUST`/`MUST NOT`). The two wire-format length bounds are also mandatory syntax, so they are included. Each `NamedGroup` is 2 bytes, so `named_group_list<2..2^16-1>` requires 1 to 32767 groups. Each `KeyShareEntry` is at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of `key_exchange`), so `client_shares` can hold at most 13107 entries.\n\nThe subsequence check uses greedy matching: scan `supported` in order and consume the next pending share whenever it matches. This also implies that every offered group is listed in `supported`.\n\nThe RFC's other client rules, that `key_exchange` values are generated independently and that key shares are not reused, concern values the domain does not contain, so they cannot be encoded here. The abort rules in the RFC apply to HelloRetryRequest and ServerHello processing, not to the client's offer, so they do not affect `S`.\n\n```lean\ndef ksStep (pend : List Nat) (y : Nat) : List Nat :=\n  match pend with\n  | x :: xs => if x == y then xs else pend\n  | [] => []\n\ndef ksSubseq (sh sup : List Nat) : Bool :=\n  (sup.foldl ksStep sh).isEmpty\n\ndef ksNoDup : List Nat → Bool\n  | [] => true\n  | x :: xs => !(xs.contains x) && ksNoDup xs\n\ndef S (x : KeyShareOffer) : Bool :=\n  -- supported_groups: named_group_list<2..2^16-1>, each NamedGroup is 2 bytes\n  (decide (2 ≤ 2 * x.«supported».length) && decide (2 * x.«supported».length ≤ 65535)) &&\n  -- client_shares<0..2^16-1>, each KeyShareEntry is at least 5 bytes\n  decide (5 * x.«shares».length ≤ 65535) &&\n  -- shares appear in supported_groups order, as a non-contiguous subset\n  ksSubseq x.«shares» x.«supported» &&\n  -- no two KeyShareEntry values for the same group\n  ksNoDup x.«shares»\n```",
+ "input_tokens": 3441,
+ "output_tokens": 6639,
+ "cost_usd": 0.004007500000000001,
+ "seconds": 32.92
+}

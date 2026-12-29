@@ -1,0 +1,15 @@
+{
+ "key": "aa5bdefeb8d4000e92c340d4",
+ "purpose": "stage_c:KeyUpdateSend:exceptions:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5727,
+ "text": "**Mandatory rules that apply to the client's sending in this domain**\n\n1. **Owed response (§4.7.3).** If the receiver got a KeyUpdate with `update_requested`, it MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. Violated when `owesResponse`, `thenApplicationData`, and `sends` is not `keyUpdateNotRequested`. Sending `keyUpdateRequested` does not satisfy this, because the required message is specifically `update_not_requested`. Nothing is required if no Application Data follows, so the rule is conditional on `thenApplicationData`.\n2. **No repeated request (§4.7.3).** Until a subsequent KeyUpdate arrives from the peer, the sender MUST NOT send another KeyUpdate with `update_requested`. Violated when `ownRequestPending` and `sends` is `keyUpdateRequested`. Simultaneous crossing requests are covered by this same rule.\n3. **Epoch limit (2^48−1) and the \"ignore the flag\" SHOULD.** These depend on key usage counts, which the domain places far away, so they cannot be violated here.\n\n**Rules that are not violated by the fields given**\n\n- Sending a KeyUpdate and then using the next-generation keys, and encrypting KeyUpdates with the old keys, are not modeled by these fields. Behavior that is not represented cannot violate the formalization.\n- Receiving-side rules (the pre-Finished `unexpected_message` abort, the old-key-before-new-key check, and `illegal_parameter`) concern received messages, so they are outside `S`.\n- Aborting sends an alert, which is not a KeyUpdate, and it is not Application Data. Therefore an abort with `thenApplicationData = false` does not violate the owed-response rule.\n- Sending an unsolicited `update_not_requested` KeyUpdate, or an `update_requested` KeyUpdate when no request is pending, is permitted.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- Rule 1: an owed update_not_requested must precede the next Application Data record.\n  let owedResponseViolated :=\n    x.owesResponse && x.thenApplicationData &&\n      !(x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested)\n  -- Rule 2: no second update_requested while our own request is unanswered.\n  let repeatedRequestViolated :=\n    x.ownRequestPending && (x.sends == KeyUpdateSend.Sends.keyUpdateRequested)\n  !(owedResponseViolated || repeatedRequestViolated)\n```",
+ "input_tokens": 2971,
+ "output_tokens": 6051,
+ "cost_usd": 0.00317946,
+ "seconds": 29.8
+}

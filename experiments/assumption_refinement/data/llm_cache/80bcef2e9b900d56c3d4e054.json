@@ -1,0 +1,15 @@
+{
+ "key": "80bcef2e9b900d56c3d4e054",
+ "purpose": "stage_c:SecondClientHello:policy-split:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20103,
+ "text": "The RFC's mandatory rules for the second ClientHello, as they apply to this domain:\n\n- **Same ClientHello except for listed changes.** The random, legacy_session_id, and cipher_suites are not on the list of permitted modifications, so they must be unchanged.\n- **key_share.** If the HelloRetryRequest carried key_share, the client MUST replace the list with a single entry for the selected group. Otherwise, no key_share change is permitted.\n- **cookie.** If the HelloRetryRequest carried a cookie, the client MUST copy its contents exactly. Otherwise, no cookie may be sent.\n- **No-change abort.** The client MUST abort with `illegal_parameter` if the HelloRetryRequest would not change the ClientHello. Here that means the HelloRetryRequest carried neither key_share nor cookie. Sending a second ClientHello in that case violates the rule. I read this as a property of the HelloRetryRequest, so an optional padding change does not cure it.\n\nLeft open, so unconstrained: padding (optional), the SHOULD-level PSK and cipher-suite advice, and the abort alert, since the domain has no field for it.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  let keyShareOk :=\n    if x.retryHasKeyShare then x.keyShare == .singleForSelected\n    else x.keyShare == .unchanged\n  let cookieOk :=\n    if x.retryHasCookie then x.cookie == .copied\n    else x.cookie == .absent\n  let hrrForcesChange := x.retryHasKeyShare || x.retryHasCookie\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyShareOk && cookieOk && hrrForcesChange\n```",
+ "input_tokens": 7977,
+ "output_tokens": 6084,
+ "cost_usd": 0.00324659,
+ "seconds": 29.15
+}

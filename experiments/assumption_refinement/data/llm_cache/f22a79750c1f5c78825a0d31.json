@@ -1,0 +1,15 @@
+{
+ "key": "f22a79750c1f5c78825a0d31",
+ "purpose": "stage_c:ClientCertificate:assume-guarantee:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16264,
+ "text": "**Triggering situations and the client's guarantees** (RFC 9846 §4.5.1, §4.5.2, §4.4.2)\n\n1. **Server requested client authentication** (`requested = true`). The client MUST send a Certificate message, so `certificate ≠ omitted`.\n2. **Server did not request it** (`requested = false`). The client MUST NOT send a Certificate message, so `certificate = omitted`.\n3. **Requested but no suitable certificate** (`requested ∧ ¬suitable`). The client MUST send a Certificate message with an empty `certificate_list`, so `certificate = emptyList`.\n4. **Client sends a non-empty Certificate.** §4.5.2 says clients MUST send CertificateVerify whenever the Certificate message is non-empty, so `certificate = nonEmptyList` implies `sendsCertificateVerify`.\n5. **Client sends CertificateVerify.** It MUST appear immediately after the Certificate message and its signature is made with the key of the certificate sent in that message. So `sendsCertificateVerify` implies `certificate = nonEmptyList`.\n6. **Always.** A Finished message MUST be sent regardless of whether the Certificate message is empty, so `sendsFinished = true`.\n\nThe RFC leaves open whether a client with a suitable certificate sends it, so the definition does not require `nonEmptyList` in that case. The flight is defined as a handshake that runs to completion, so the abort-alert rules do not apply here.\n\n```lean\ndef rfcImp (p q : Bool) : Bool := !p || q\n\ndef S (x : ClientCertificate) : Bool :=\n  rfcImp x.requested (!(x.certificate == ClientCertificate.Certificate.omitted)) &&\n  rfcImp (!x.requested) (x.certificate == ClientCertificate.Certificate.omitted) &&\n  rfcImp (x.requested && !x.suitable)\n    (x.certificate == ClientCertificate.Certificate.emptyList) &&\n  rfcImp (x.certificate == ClientCertificate.Certificate.nonEmptyList)\n    x.sendsCertificateVerify &&\n  rfcImp x.sendsCertificateVerify\n    (x.certificate == ClientCertificate.Certificate.nonEmptyList) &&\n  x.sendsFinished\n```",
+ "input_tokens": 6367,
+ "output_tokens": 4047,
+ "cost_usd": 0.0032967000000000005,
+ "seconds": 20.81
+}

@@ -1,0 +1,15 @@
+{
+ "key": "772013afa343f59cd88707e4",
+ "purpose": "stage_c:AlertReceive:assume-guarantee:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15163,
+ "text": "**Assumptions and guarantees**\n\n1. **A `close_notify` is received** (closure alert). The level is ignored in TLS 1.3, so any level is covered. Data received after a closure alert MUST be ignored, so the client must not keep delivering data. Guarantee: `reaction ≠ keepsReading`. Ending the data (`endOfData`) is the SHOULD behavior, and closing as failed (`errorClose`) departs only from a SHOULD, so both conform.\n\n2. **A `user_canceled` is received** (closure alert, Section 6.1). The RFC's specific rule is that the receiver SHOULD keep reading until `close_notify`, so `keepsReading` is the recommended behavior. Any other reaction only departs from a SHOULD. No MUST constrains the reaction, so this case imposes nothing.\n\n3. **A listed Section 6.2 alert is received, at any level.** It MUST be treated as an error alert regardless of level. Error alerts MUST NOT allow any further data to be sent or received, so the reaction must be `errorClose`.\n\n4. **An unassigned alert code is received, at any level.** Unknown alerts MUST be treated as error alerts, so the reaction must be `errorClose`.\n\nThe conjunction of these implications gives `S`.\n\n```lean\ndef imp (p q : Bool) : Bool := !p || q\n\ndef S (x : AlertReceive) : Bool :=\n  imp (x.description == .closeNotify) (x.reaction != .keepsReading) &&\n  imp (x.description == .listedError || x.description == .unknownCode)\n      (x.reaction == .errorClose)\n```",
+ "input_tokens": 5949,
+ "output_tokens": 7098,
+ "cost_usd": 0.00373293,
+ "seconds": 31.62
+}

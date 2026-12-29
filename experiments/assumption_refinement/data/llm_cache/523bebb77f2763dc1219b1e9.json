@@ -1,0 +1,15 @@
+{
+ "key": "523bebb77f2763dc1219b1e9",
+ "purpose": "stage_c:KeyUpdateSend:exceptions:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6958,
+ "text": "**Rules that constrain what a client sends (RFC 9846, §4.7.3, with cross-references):**\n\n1. **Owed response (§4.7.3).** If the client received a KeyUpdate with `update_requested` and has not sent a KeyUpdate since, it MUST send a KeyUpdate with `update_not_requested` before its next Application Data record. So if `owesResponse` and `thenApplicationData`, then `sends` must be `keyUpdateNotRequested`. Exception: §4.7.3 says a sender MUST NOT send its own KeyUpdate if that would exceed the epoch limit 2^48-1, and SHOULD instead ignore the flag. The domain states that key usage limits are far away, so this exception never applies here. Sending no KeyUpdate and then Application Data is not an abort, because Application Data follows directly.\n\n2. **No repeated request (§4.7.3).** Until the peer's subsequent KeyUpdate arrives, the client MUST NOT send another KeyUpdate with `update_requested`. So if `ownRequestPending` then `sends` must not be `keyUpdateRequested`.\n\n**Rules that do not constrain this client's sends in this domain:**\n- Receiver-side rules (updating receiving keys, rejecting KeyUpdate before Finished, `illegal_parameter` for other values, enforcing old-key receipt before new-key messages, not enforcing the epoch limit): the client is sending here, and the domain has no received-message or invalid-value state.\n- Sending the next traffic under new keys and encrypting KeyUpdate under old keys: the domain does not record which keys are used, so these cannot be violated in it.\n- Limits in §5.5 (close or update before the limit; no key update for early data): excluded by the domain.\n- The \"SHOULD ignore\" fallback and all SHOULD/RECOMMENDED behavior: non-mandatory, so they conform.\n- Sending a KeyUpdate at all when no obligation exists: permitted by \"either peer may send\", so it conforms.\n- The domain's `sends` has only three values, so no out-of-range KeyUpdate can be expressed.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- §4.7.3: owed response => KeyUpdate(update_not_requested) before next Application Data\n  let r1ok : Bool :=\n    !(x.owesResponse && x.thenApplicationData) ||\n      x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested\n  -- §4.7.3: while own update_requested is pending, MUST NOT send another update_requested\n  let r2ok : Bool :=\n    !x.ownRequestPending ||\n      x.sends != KeyUpdateSend.Sends.keyUpdateRequested\n  r1ok && r2ok\n```",
+ "input_tokens": 3411,
+ "output_tokens": 5907,
+ "cost_usd": 0.0031124300000000002,
+ "seconds": 30.45
+}

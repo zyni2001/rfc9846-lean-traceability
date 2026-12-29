@@ -1,0 +1,15 @@
+{
+ "key": "6108ff77f477aef305c2c777",
+ "purpose": "stage_c:CcsReceive:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15635,
+ "text": "The RFC gives three rules for a change_cipher_spec record received by a client that has sent its first ClientHello:\n\n1. **Drop window.** Before the peer's Finished arrives, an unencrypted record whose payload is the single byte 0x01 is a dummy. The client MUST drop it without further processing. This covers the `awaitingServerHello` and `beforeServerFinished` phases.\n2. **Abort inside the window.** In the same window, any other CCS value, or any protected CCS record, MUST abort the handshake with `unexpected_message`.\n3. **Abort outside the window.** After the peer's Finished, the record is an unexpected record type, so the client MUST terminate with `unexpected_message`. Section 6.2 says that \"terminate with an X alert\" requires alert X only if the client sends an alert at all. Sending no alert is therefore also conforming, and a different alert is not.\n\nSo the conforming reactions are `drops` when the dummy condition holds, and `abortUnexpectedMessage` or `abortNoAlert` otherwise.\n\n```lean\ndef inWindow (p : CcsReceive.Phase) : Bool :=\n  p == .awaitingServerHello || p == .beforeServerFinished\n\ndef legalDummyCcs (x : CcsReceive) : Bool :=\n  inWindow x.phase && !x.isProtected && x.singleByteOne\n\ndef S (x : CcsReceive) : Bool :=\n  if legalDummyCcs x then\n    x.reaction == .drops\n  else\n    x.reaction == .abortUnexpectedMessage || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6193,
+ "output_tokens": 2742,
+ "cost_usd": 0.0026094,
+ "seconds": 15.76
+}

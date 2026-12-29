@@ -1,0 +1,15 @@
+{
+ "key": "47b2ae29abda45fbcf49ac4d",
+ "purpose": "stage_c:AlertReceive:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5553,
+ "text": "The relevant mandatory rules are:\n\n- **Error alerts** (Section 6): \"MUST NOT allow any further data to be sent or received on the connection.\" Reacting by continuing to read or by treating the alert as end-of-data violates this, so only `errorClose` conforms.\n- **Listed alerts** (Section 6.2): \"MUST be treated as error alerts when received regardless of the AlertLevel.\" This covers `listedError`. `user_canceled` is also listed in Section 6.2, so `userCanceled` is treated the same way, whatever its level.\n- **Unknown alert types**: \"MUST be treated as error alerts.\" This covers `unknownCode`.\n- **close_notify** (Section 6): the receiver \"SHOULD indicate end-of-data.\" That is a SHOULD, so departing from it conforms, and `errorClose` is allowed. Section 6.1 also states unconditionally that \"Any data received after a closure alert is ignored.\" A `keepsReading` reaction delivers data after the alert, which violates that, so it is excluded.\n- **AlertLevel**: Section 6 says \"the 'level' field can safely be ignored,\" so no level value is constrained. The `level` field does not appear in the predicate.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify => x.reaction != .keepsReading\n  | _ => x.reaction == .errorClose\n```",
+ "input_tokens": 2938,
+ "output_tokens": 4191,
+ "cost_usd": 0.0022500800000000002,
+ "seconds": 22.04
+}

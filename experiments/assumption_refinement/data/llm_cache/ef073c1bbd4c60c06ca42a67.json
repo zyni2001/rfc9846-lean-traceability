@@ -1,0 +1,15 @@
+{
+ "key": "ef073c1bbd4c60c06ca42a67",
+ "purpose": "stage_e_refine:KeyUpdateReceive",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7557,
+ "text": "The two counterexamples need different outcomes:\n\n- **Two-byte body, first byte 2 (`request_update` = 2):** This one is correct. Section 4.7.3 says any `request_update` value other than 0 or 1 MUST produce an \"illegal_parameter\" termination. The first byte of the body is the `request_update` field whatever the body length, so that rule applies here. The old rule, which mapped every two-byte body to `decode_error`, was wrong.\n- **Zero-length body, first byte 1:** This one is wrong. An empty body has no `request_update` field, and the domain says `firstByte` is meaningless when the body is empty. \"Any other value\" cannot apply, so the mandated alert is `decode_error`, because the message length is incorrect (Section 6.2). The counterexample reads the `b1` as if it were the value 255, which is not what the record says.\n\nThe corrected rule has two parts:\n\n1. The `request_update` value, taken from the first byte, must be 0 or 1. Any other value requires \"illegal_parameter\", whatever the body length.\n2. The body must be exactly one byte, the KeyUpdate syntax bound. A body of any other length requires `decode_error`, unless rule 1 already applies. Rule 1 takes precedence because its alert is named specifically.\n\nFor a valid one-byte body, `update_requested` (1) requires updating the receive keys and owing a response. `update_not_requested` (0) requires updating the receive keys. Owing a response is permitted, but not required, because the RFC does not forbid sending a KeyUpdate. Both reactions are allowed for 0, as in the previous definition.\n\n```lean\ndef isValidRequestUpdate (f : FirstByte) : Bool :=\n  f == .b0 || f == .b1\n\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength with\n  | .zero => x.reaction == .abortDecodeError\n  | .one =>\n    if isValidRequestUpdate x.firstByte then\n      if x.firstByte == .b1 then\n        x.reaction == .updatesOwesResponse\n      else\n        x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n    else\n      x.reaction == .abortIllegalParameter\n  | .two =>\n    if isValidRequestUpdate x.firstByte then\n      x.reaction == .abortDecodeError\n    else\n      x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 3688,
+ "output_tokens": 8971,
+ "cost_usd": 0.0052229,
+ "seconds": 43.57
+}

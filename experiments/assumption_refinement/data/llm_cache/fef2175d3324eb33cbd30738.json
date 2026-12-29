@@ -1,0 +1,15 @@
+{
+ "key": "fef2175d3324eb33cbd30738",
+ "purpose": "stage_c:CcsReceive:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4514,
+ "text": "**Rules and exceptions, from the quoted Section 5 and its cross-references:**\n\n1. **Drop rule.** An unencrypted change_cipher_spec record whose payload is the single byte 0x01 MUST be dropped without further processing, but only before the peer's Finished has been received. Phases `awaitingServerHello` and `beforeServerFinished` are in that window. Phase `afterServerFinished` is not.\n2. **Other CCS values.** Any other change_cipher_spec value MUST cause an abort with `unexpected_message`. This covers an unencrypted record whose payload is not 0x01.\n3. **Protected CCS.** A protected change_cipher_spec record MUST cause an abort with `unexpected_message`, in any phase.\n4. **After the peer's Finished.** A change_cipher_spec record received after the peer's Finished MUST be treated as an unexpected record type. An unexpected record type MUST terminate the connection with `unexpected_message`. This applies to a valid 0x01 record too.\n5. **Aborting.** A required abort with a named alert means the endpoint sends that alert. Dropping, aborting with another alert, or aborting with no alert does not satisfy it. The RFC's general alert guidance does not override these specific MUSTs.\n\n**Resulting case analysis:**\n- Only the case \"unprotected, payload 0x01, phase is not `afterServerFinished`\" requires `drops`.\n- Every other case requires `abortUnexpectedMessage`.\n- No case leaves the behavior open, so `S` is an exact equality test on the reaction, selected by the window condition.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  let inWindow : Bool :=\n    !x.isProtected && x.singleByteOne && !(x.phase == .afterServerFinished)\n  if inWindow then\n    x.reaction == .drops\n  else\n    x.reaction == .abortUnexpectedMessage\n```",
+ "input_tokens": 2509,
+ "output_tokens": 6787,
+ "cost_usd": 0.00354284,
+ "seconds": 31.74
+}

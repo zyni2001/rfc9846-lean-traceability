@@ -1,0 +1,15 @@
+{
+ "key": "e74342fac321a9008005d656",
+ "purpose": "stage_c:AlertReceive:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15070,
+ "text": "The level never changes the outcome. The description and reaction alone decide conformance.\n\n| Description | `endOfData` | `keepsReading` | `errorClose` |\n|---|---|---|---|\n| `close_notify` | conforms | **violates** | conforms |\n| `user_canceled` | conforms | conforms | conforms |\n| Section 6.2 alert | **violates** | **violates** | conforms |\n| Unknown code | **violates** | **violates** | conforms |\n\n- **`close_notify`:** delivering later data breaks \"Any data received after a closure alert has been received MUST be ignored.\" Indicating end-of-data is only a SHOULD, and no mandatory rule forbids closing as failed.\n- **`user_canceled`:** continuing to read is a SHOULD, so the other two reactions also conform. I read this specific instruction as taking precedence over the general rule about data after a closure alert, even though the alert is listed under Closure Alerts.\n- **Error and unknown alerts:** these MUST be treated as error alerts whatever their level, and no further data may be sent or received.\n- **Level:** \"Fatal\" in TLS 1.3 follows from the alert type, so a closure alert marked `fatal` does not become an error alert.\n- **Undefined level:** this is a judgement call. I rely on \"the level field can safely be ignored\" rather than applying the general invalid-enum rule, which would require `illegal_parameter` for every such alert. Closing as failed still conforms under either reading.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  -- Closure alert: data after it MUST be ignored. End-of-data is only a SHOULD.\n  -- The level field can be ignored.\n  | .closeNotify => !(x.reaction == .keepsReading)\n  -- Continuing to read is a SHOULD. No mandatory rule forbids the other reactions.\n  | .userCanceled => true\n  -- Section 6.2 alerts MUST be treated as error alerts regardless of level.\n  | .listedError => x.reaction == .errorClose\n  -- Unknown alert types MUST be treated as error alerts.\n  | .unknownCode => x.reaction == .errorClose\n```",
+ "input_tokens": 5864,
+ "output_tokens": 2469,
+ "cost_usd": 0.0276007,
+ "seconds": 18.7
+}

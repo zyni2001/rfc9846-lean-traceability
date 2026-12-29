@@ -1,0 +1,15 @@
+{
+ "key": "fbe6146ab8bea9c62f543222",
+ "purpose": "stage_c:AlertReceive:assume-guarantee:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5646,
+ "text": "**Assumptions and guarantees**\n\n1. **Received `close_notify`.** The RFC says the implementation SHOULD indicate end-of-data. That is a SHOULD, so departing from it still conforms. No other rule is mandatory for this alert, so every reaction conforms.\n\n2. **Received error alert.** An alert listed in Section 6.2, `user_canceled` (which is listed there), or an unassigned code is an error alert. The RFC says such an alert MUST be treated as an error alert regardless of its level, and that the endpoint MUST NOT allow any further data to be sent or received. So `keepsReading` and `endOfData` violate the RFC, and the only conforming reaction is `errorClose`.\n\n3. **Level.** The RFC says the level \"can safely be ignored\" in TLS 1.3 and that error treatment applies regardless of level. The level therefore never changes the verdict.\n\nThe quoted text is from Section 6 of TLS 1.3, which is RFC 8446. I formalized the text you supplied.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  let isCloseNotify := x.description == .closeNotify\n  let isErrorAlert :=\n    x.description == .userCanceled ||\n    x.description == .listedError ||\n    x.description == .unknownCode\n  -- Assumption 1: received close_notify. Only a SHOULD applies, so any reaction conforms.\n  (!isCloseNotify || (true : Bool)) &&\n  -- Assumption 2: received error alert. It MUST be treated as an error alert, so the client must errorClose.\n  (!isErrorAlert || x.reaction == .errorClose)\n```",
+ "input_tokens": 2963,
+ "output_tokens": 4636,
+ "cost_usd": 0.0029104000000000005,
+ "seconds": 23.83
+}

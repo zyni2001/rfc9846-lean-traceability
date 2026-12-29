@@ -1,0 +1,15 @@
+{
+ "key": "77097eb945d4ddedfbbcd340",
+ "purpose": "coverage:KeyUpdateSend",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You map protocol requirements to finite behavioral models. You are strict.",
+ "prompt_chars": 6775,
+ "text": "The domain can decide two requirements.\n\n- **R-4.7.3-8:** the point `owesResponse = true`, `thenApplicationData = true`, with `sends` set to anything other than `keyUpdateNotRequested`, violates it.\n- **R-4.7.3-10:** the point `ownRequestPending = true`, `sends = keyUpdateRequested` violates it.\n\nThe rest are left out for these reasons:\n\n- **Permissions** (R-4.7-1, R-4.7.3-1): no behavior in the domain can violate them.\n- **Unmodeled properties:** the domain has no fields for keys, encryption, content type, Finished ordering, received messages or wire encoding, epoch limits or early data.\n- **Usage limits** (R-5.5-1): the domain assumes they are far away.\n- **Coalescing and crossing** (R-4.7.3-9, R-4.7.3-12): the domain doesn't count received KeyUpdates or key generations, or represent messages crossing in flight.\n\n```json\n{\"covered\": [\"R-4.7.3-8\", \"R-4.7.3-10\"]}\n```",
+ "input_tokens": 3640,
+ "output_tokens": 877,
+ "cost_usd": 0.023326,
+ "seconds": 9.13
+}

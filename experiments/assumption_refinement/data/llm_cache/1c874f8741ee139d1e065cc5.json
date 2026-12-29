@@ -1,0 +1,15 @@
+{
+ "key": "1c874f8741ee139d1e065cc5",
+ "purpose": "stage_c:SignatureCheck:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6529,
+ "text": "The rules that bind the client here are the receiver's rules for a server CertificateVerify:\n\n- **Verification and validity.** The client MUST verify the signature. The signature is valid only if it verifies under the end-entity key and the scheme is compatible with that key. SHA-1 schemes are not valid in CertificateVerify. RFC 8446 §4.2.3 also says the RSASSA-PKCS1-v1_5 schemes are not defined for signed handshake messages, so I treat them as invalid here too. That leaves the TLS 1.3 handshake scheme (`modern`).\n- **Failure reaction.** If verification fails, the client MUST terminate the handshake with a `decrypt_error` alert. Any other reaction, including no alert, violates this.\n- **Not constrained by this clause.** The \"offered\" rule (the server MUST use an offered scheme unless no valid chain exists) binds the server, not the client's receiving behavior, so `offered` does not affect `S`. The RFC also imposes no mandatory rule to reject a valid signature, so a valid signature conforms with any reaction.\n\nSo `S x` is true exactly when the signature is valid, or when the client aborts with `decrypt_error`.\n\n```lean\ndef validCertVerify (x : SignatureCheck) : Bool :=\n  x.«scheme» == .modern && x.«fitsKey» && x.«verifies»\n\ndef S (x : SignatureCheck) : Bool :=\n  validCertVerify x || x.«reaction» == .abortDecryptError\n```",
+ "input_tokens": 3270,
+ "output_tokens": 6453,
+ "cost_usd": 0.0033845900000000003,
+ "seconds": 32.5
+}

@@ -1,0 +1,15 @@
+{
+ "key": "9a64cdc96461294ac902daf4",
+ "purpose": "stage_c:KeyUpdateSend:policy-split:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5722,
+ "text": "The mandatory sending rules in RFC 9846 §4.7.3 that this domain can express are these:\n\n1. **Owed response before application data.** After receiving a KeyUpdate with `update_requested`, the client MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. So if `owesResponse` holds and `thenApplicationData` holds, `sends` must be `keyUpdateNotRequested`. Sending nothing, or sending `update_requested`, violates this.\n2. **No second request while one is pending.** After sending `update_requested`, the client MUST NOT send another `update_requested` until the peer's KeyUpdate arrives. This is `ownRequestPending && sends = keyUpdateRequested`.\n\nEverything else is left open:\n- Sending an unsolicited KeyUpdate, either kind, is permitted.\n- The \"send all traffic with the next keys\" and \"encrypt with old keys\" rules, and the epoch limit, concern keys or limits the domain does not model. The domain says key usage limits are far away.\n- The RFC's abort text allows an endpoint that terminates the connection to send an alert instead of a KeyUpdate. That is compatible with `sends = nothing`, but the domain has no abort state, and an abort does not permit application data afterwards. So aborting does not remove violation 1.\n- The `ownRequestPending` and `owesResponse` flags are both inputs to the rules above. The domain does not track the \"cross in flight\" case beyond these flags, so it adds no rule.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- MUST respond with update_not_requested before the next Application Data record\n  let respondedBeforeData : Bool :=\n    if x.owesResponse && x.thenApplicationData then\n      x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested\n    else\n      true\n  -- MUST NOT send update_requested while its own request is pending\n  let noSecondRequest : Bool :=\n    if x.ownRequestPending then\n      x.sends != KeyUpdateSend.Sends.keyUpdateRequested\n    else\n      true\n  respondedBeforeData && noSecondRequest\n```",
+ "input_tokens": 2975,
+ "output_tokens": 4891,
+ "cost_usd": 0.0030403,
+ "seconds": 25.97
+}

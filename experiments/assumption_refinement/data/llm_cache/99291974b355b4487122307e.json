@@ -1,0 +1,15 @@
+{
+ "key": "99291974b355b4487122307e",
+ "purpose": "stage_c:HelloAfterRetry:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5214,
+ "text": "**Rules that apply.** The relation depends only on the cipher suite and key-share group checks; `retryHadKeyShare` is already folded into `groupMatches`.\n\n- **Cipher suite.** RFC 8446 §4.2.4 says that on receiving the ServerHello, the client \"MUST check that the cipher suite supplied in the ServerHello is the same as that in the HelloRetryRequest and otherwise abort the handshake with an 'illegal_parameter' alert.\" So if `suiteMatches` is false, the only conforming reaction is `abortIllegalParameter`.\n- **Key-share group.** The ServerHello's group must be the HelloRetryRequest's `selected_group` when the HRR carried a `key_share`. When it did not, the group must be one the client sent a share for. Otherwise the client must abort with `illegal_parameter` (RFC 8446 §4.2.8). So if `groupMatches` is false, the only conforming reaction is `abortIllegalParameter`.\n- **Matching case.** If both checks pass, the RFC's mandatory rules in this text are not violated by any reaction. The text does not require a particular reaction here, so every reaction conforms.\n- **Alert wording.** Where the RFC says \"abort ... with an 'illegal_parameter' alert\", an abort with no alert or with a different alert does not satisfy the rule. Behavior that is merely SHOULD-level does not count as a violation.\n\n**Permitted behaviors by situation:**\n\n| suiteMatches | groupMatches | Permitted reactions |\n|---|---|---|\n| true | true | continues, abortIllegalParameter, abortOtherAlert, abortNoAlert |\n| false | any | abortIllegalParameter only |\n| any | false | abortIllegalParameter only |\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then\n    true\n  else\n    x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter\n```",
+ "input_tokens": 2868,
+ "output_tokens": 5916,
+ "cost_usd": 0.00311188,
+ "seconds": 29.51
+}

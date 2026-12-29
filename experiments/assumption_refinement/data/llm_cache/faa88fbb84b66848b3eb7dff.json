@@ -1,0 +1,15 @@
+{
+ "key": "faa88fbb84b66848b3eb7dff",
+ "purpose": "stage_c:SignatureCheck:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24594,
+ "text": "`S` treats the RFC as a relation: in each situation, several reactions can conform.\n\n**Situations where the client must not accept:**\n\n| Condition | Basis in the text | Permitted reactions |\n|---|---|---|\n| Signature does not verify | §4.5.2: terminate with `decrypt_error` | `decrypt_error`, or no alert |\n| SHA-1 scheme, RSASSA-PKCS1-v1_5 scheme, or scheme incompatible with the key | §4.5.2 and §4.3.3 make these invalid; §6 requires `illegal_parameter` for a semantically invalid message | `illegal_parameter`, or no alert |\n| Both of the above | Either error may be reported | `decrypt_error`, `illegal_parameter`, or no alert |\n\nAborting without an alert is always allowed, because \"with an X alert\" only requires X if an alert is sent at all (§6.2).\n\n**Interpretive choices**, where the text is not explicit:\n- **Scheme not offered:** accepting it is treated as conforming. The offering rule in §4.5.2 binds the server and has an exception that `SignatureCheck` cannot express. The text states no separate client duty to reject.\n- **Forbidden or incompatible schemes:** reading these as \"semantically invalid\" under §6 is my inference. §4.5.2 does not name an alert for them.\n- **Valid message:** no rule obliges the client to continue, so it may still abort, for example for local policy, with any alert.\n\n```lean\nnamespace SignatureCheckSpec\n\n/-- The algorithm field is one that may not appear in this CertificateVerify:\n    SHA-1 (MUST NOT be used), RSASSA-PKCS1-v1_5 (not defined for signed\n    handshake messages), or incompatible with the end-entity key.\n    `offered` is deliberately not included: the server rule has an exception,\n    and no rule requires the client to reject on that ground. -/\ndef invalidScheme (x : SignatureCheck) : Bool :=\n  x.scheme != .modern || !x.fitsKey\n\nend SignatureCheckSpec\n\ndef S (x : SignatureCheck) : Bool :=\n  let bad := SignatureCheckSpec.invalidScheme x\n  match x.reaction with\n  -- Accept only a valid scheme whose signature verifies.\n  | .accepts => !bad && x.verifies\n  -- Terminating without any alert never violates an alert rule.\n  | .abortNoAlert => true\n  -- Correct for a failed verification; also open for a wholly valid message.\n  | .abortDecryptError => !x.verifies || !bad\n  -- Correct for an invalid scheme; also open for a wholly valid message.\n  -- Wrong if the only error is a failed verification.\n  | .abortIllegalParameter => bad || x.verifies\n  -- Any other alert is open only when no rule prescribes a particular one.\n  | .abortOtherAlert => !bad && x.verifies\n```",
+ "input_tokens": 9550,
+ "output_tokens": 4214,
+ "cost_usd": 0.08033599999999999,
+ "seconds": 31.31
+}

@@ -1,0 +1,15 @@
+{
+ "key": "30b006a049727e7e99287f2c",
+ "purpose": "stage_c:AlertReceive:policy-split:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5639,
+ "text": "The RFC's receiving-side mandatory rules are:\n\n- **Error alerts** (every alert listed in Section 6.2, and every unassigned code) MUST be treated as error alerts whatever their AlertLevel. Upon receiving one, the client MUST NOT allow any further data to be sent or received. Ending in orderly end-of-data or continuing to read both break this, so `errorClose` is the only conforming reaction. The SHOULD to indicate an error to the application is not mandatory and is not encoded.\n- **close_notify** is an orderly closure of one direction. The only receiving rule is a SHOULD (indicate end-of-data), so every reaction conforms.\n- **AlertLevel** is ignored in TLS 1.3 (\"can safely be ignored\"), so `level` does not affect the verdict.\n\nI treat `user_canceled` as a Section 6.2 alert, as in RFC 8446, so the error rule applies to it. The RFC's \"generally a warning\" note does not override the \"regardless of AlertLevel\" rule. The sending rules (fatal level, decode_error, illegal_parameter) govern what an endpoint sends, not how it reacts to a received alert, so they are not part of `S`.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  x.description == .closeNotify || x.reaction == .errorClose\n```",
+ "input_tokens": 2958,
+ "output_tokens": 4700,
+ "cost_usd": 0.0029414000000000003,
+ "seconds": 23.3
+}

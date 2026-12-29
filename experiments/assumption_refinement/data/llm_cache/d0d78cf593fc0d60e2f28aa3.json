@@ -1,0 +1,15 @@
+{
+ "key": "d0d78cf593fc0d60e2f28aa3",
+ "purpose": "stage_c:CompatibilityMode:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 9772,
+ "text": "The relation depends on `compatMode`, and the `legacy_session_id` rules depend on `hasCachedOldSession` as well.\n\n**Permitted behaviors (mandatory rules only)**\n\n*Compatibility mode (`compatMode = true`):*\n- `legacy_session_id` MUST be non-empty (§4.1.2). If the client is not offering a pre-1.3 session, it MUST generate a new 32-byte value. So the permitted values are `fresh32`, or `cachedValue` when a cached session exists. `empty` and `otherNonEmpty` violate the rule. `cachedValue` with no cached session is not possible to send, so it is rejected.\n- A dummy `change_cipher_spec` is sent before the second flight (Appendix D.4, client not offering early data). I read this as mandatory in compatibility mode.\n\n*Not compatibility mode:*\n- `legacy_session_id` is zero-length (\"Otherwise, MUST be zero-length\"). A cached session ID is the exception: the client SHOULD send it, and any departure from that SHOULD conforms. So with a cached session, every value is permitted. Without one, only `empty` is permitted.\n- The dummy CCS is part of compatibility mode, so I treat sending it outside that mode as a violation.\n\nAssumptions: I read \"Otherwise\" as \"not in compatibility mode and no cached session ID,\" and I treat the dummy CCS as a MUST in compatibility mode and a prohibition outside it. The abort clause does not affect these fields, so it does not change the relation.\n\n```lean\ndef sessionIdOkCompat (x : CompatibilityMode) : Bool :=\n  x.sessionId == CompatibilityMode.SessionId.fresh32 ||\n    (x.sessionId == CompatibilityMode.SessionId.cachedValue && x.hasCachedOldSession)\n\ndef sessionIdOkPlain (x : CompatibilityMode) : Bool :=\n  x.sessionId == CompatibilityMode.SessionId.empty || x.hasCachedOldSession\n\ndef S (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    sessionIdOkCompat x && x.sendsCcs\n  else\n    sessionIdOkPlain x && !x.sendsCcs\n```",
+ "input_tokens": 4370,
+ "output_tokens": 9448,
+ "cost_usd": 0.0055978,
+ "seconds": 44.29
+}

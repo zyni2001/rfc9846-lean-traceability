@@ -1,0 +1,15 @@
+{
+ "key": "870d946de11098a4016d53b5",
+ "purpose": "stage_c:SignatureOffer:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16566,
+ "text": "The RFC's mandatory rules on the client's `signature_algorithms` list reduce to three checks:\n\n1. **Syntax bound.** `SignatureSchemeList` is `<2..2^16-2>` octets. Each scheme is two octets, so the list must hold between 1 and 32767 entries.\n2. **Deprecated pairs.** Section 4.3.3 says the TLS 1.2 pairs MD5, SHA-224, and DSA, which RFC 9846 leaves unallocated, \"MUST NOT be offered or negotiated by any implementation.\" Category 3 is therefore forbidden.\n3. **Legacy SHA-1 placement.** Category 2 values MAY appear for backward compatibility. A client offering them \"MUST list them as the lowest priority (listed after all other algorithms in SignatureSchemeList).\" Once a category 2 entry appears, every later entry must also be category 2.\n\nCategory 1 (RSASSA-PKCS1-v1_5 with SHA-2) MAY appear in these extensions, and category 0 is unconstrained. The RFC's \"descending order of preference\" sentence is descriptive rather than a MUST, so it is not checked. The rule that a client MUST send this extension when it wants certificate authentication is already satisfied by the domain's definition of the value.\n\n```lean\ndef sigAfterLegacyOk : List Nat → Bool\n  | [] => true\n  | c :: cs => if c == 2 then cs.all (fun d => d == 2) else sigAfterLegacyOk cs\n\ndef sigNoDeprecated (xs : List Nat) : Bool :=\n  !xs.any (fun c => c == 3)\n\ndef S (x : SignatureOffer) : Bool :=\n  decide (2 ≤ 2 * x.schemes.length) &&\n  decide (2 * x.schemes.length ≤ 2 ^ 16 - 2) &&\n  sigNoDeprecated x.schemes &&\n  sigAfterLegacyOk x.schemes\n```",
+ "input_tokens": 7053,
+ "output_tokens": 3199,
+ "cost_usd": 0.0030099000000000002,
+ "seconds": 17.08
+}

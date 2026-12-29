@@ -1,0 +1,15 @@
+{
+ "key": "62a23c5426d1d28ec74bcbe8",
+ "purpose": "stage_c:CcsReceive:exceptions:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4514,
+ "text": "The quoted text is RFC 8446 §5 (TLS 1.3), not RFC 9846, so I formalized it as written. The mandatory rules are:\n\n1. **Drop (window):** An unencrypted change_cipher_spec record whose payload is the single byte 0x01, received before the peer's Finished, MUST be dropped without further processing.\n2. **Abort on other values (window):** Any other change_cipher_spec value received in that window MUST abort the handshake with `unexpected_message`.\n3. **Abort on protected records (window):** A protected change_cipher_spec record MUST abort with `unexpected_message`.\n4. **After the peer's Finished:** A change_cipher_spec record received after it MUST be treated as an unexpected record type. An unexpected record type MUST terminate the connection with `unexpected_message`, so the reaction is an abort with that alert.\n5. **Alert choice:** Every abort required above names `unexpected_message`. Aborting with a different alert or with no alert violates the rule.\n\nThe domain assumes the first ClientHello has already been sent, so all three phases fall inside the permitted window. Only the `afterServerFinished` phase is outside it. Within the window, the drop is required only when the record is unprotected and carries 0x01. Every other case must abort.\n\n```lean\ndef requiredReaction (x : CcsReceive) : CcsReceive.Reaction :=\n  if x.phase == CcsReceive.Phase.afterServerFinished then\n    CcsReceive.Reaction.abortUnexpectedMessage\n  else if x.isProtected || !(x.singleByteOne) then\n    CcsReceive.Reaction.abortUnexpectedMessage\n  else\n    CcsReceive.Reaction.drops\n\ndef S (x : CcsReceive) : Bool :=\n  x.reaction == requiredReaction x\n```",
+ "input_tokens": 2514,
+ "output_tokens": 5312,
+ "cost_usd": 0.00280634,
+ "seconds": 25.92
+}

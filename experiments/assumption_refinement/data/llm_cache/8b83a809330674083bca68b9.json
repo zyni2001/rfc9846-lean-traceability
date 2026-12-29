@@ -1,0 +1,15 @@
+{
+ "key": "8b83a809330674083bca68b9",
+ "purpose": "stage_c:ClientCertificate:weaken-strengthen:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16269,
+ "text": "The RFC's mandatory rules for the client's authentication flight reduce to four checks:\n\n1. **Certificate presence (§4.5.1):** The client MUST send a Certificate message if and only if the server sent a CertificateRequest. So `requested` requires a non-omitted certificate, and `¬requested` requires an omitted one.\n2. **No suitable certificate (§4.5.1):** If a CertificateRequest was received but no suitable certificate is available, the client MUST send an empty `certificate_list`, so `nonEmptyList` is rejected. Sending an empty list when a suitable certificate exists is not rejected, because the RFC permits anonymous continuation (§4.5.1.2, \"MAY ... continue the handshake anonymously\").\n3. **CertificateVerify (§4.5.2):** The client MUST send CertificateVerify whenever the Certificate is non-empty. It is also prohibited otherwise, because its signature requires the private key of the end-entity certificate sent in the previous message, and an empty or absent Certificate provides none.\n4. **Finished (§4.5.1):** A Finished message MUST be sent regardless of whether the Certificate is empty. The domain already assumes the handshake runs to completion, so `sendsFinished` must be true.\n\nSHOULD/RECOMMENDED guidance, such as the \"MAY use a fallback chain\" choice and the ordering of extensions, is not encoded. The alert-related text does not apply, because the domain is a handshake that completes.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- §4.5.1: Certificate MUST be sent iff the server requested it\n  let certPresence :=\n    if x.requested then x.certificate != .omitted\n    else x.certificate == .omitted\n  -- §4.5.1: with a request but no suitable certificate, the list MUST be empty\n  let noSuitable :=\n    if x.requested && !x.suitable then x.certificate != .nonEmptyList\n    else true\n  -- §4.5.2: CertificateVerify MUST be sent when the Certificate is non-empty,\n  -- and it needs the end-entity key, so it must not be sent otherwise\n  let certVerify :=\n    if x.certificate == .nonEmptyList then x.sendsCertificateVerify == true\n    else x.sendsCertificateVerify == false\n  -- §4.5.1: Finished MUST be sent regardless of the Certificate\n  let finished := x.sendsFinished == true\n  certPresence && noSuitable && certVerify && finished\n```",
+ "input_tokens": 6372,
+ "output_tokens": 5156,
+ "cost_usd": 0.00276616,
+ "seconds": 24.64
+}

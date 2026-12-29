@@ -1,0 +1,15 @@
+{
+ "key": "d84c37bac9220077e5ebcbf1",
+ "purpose": "stage_c:KeyUpdateSend:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5636,
+ "text": "The RFC imposes two mandatory rules on the client's KeyUpdate behavior in this domain.\n\n1. **Owed response (§4.7.3):** After receiving a KeyUpdate with `update_requested`, the receiver MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. The domain's only time point is \"directly afterwards,\" so this is violated exactly when the client owes a response, sends Application Data next, and does not send `keyUpdateNotRequested` now. Sending nothing with no Application Data following is not a violation.\n\n2. **No repeated request (§4.7.3):** After sending `update_requested`, the sender MUST NOT send another `update_requested` until it receives a subsequent KeyUpdate from the peer. This is violated exactly when `ownRequestPending` holds and the client sends `keyUpdateRequested`.\n\nThe other clauses do not constrain this domain. Key-usage limits are excluded by the domain comment. Encrypting KeyUpdates under the old keys, switching to new keys after sending, and the abort rules concern keys, alerts, or the receiver, and none of them constrains the KeyUpdate chosen here. Sending `nothing` is always permitted, and the RFC's SHOULD on ignoring `update_requested` at the limits is not mandatory.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- RFC 8446 §4.7.3: a receiver owing a response MUST send update_not_requested\n  -- prior to its next Application Data record.\n  let owedResponseOk :=\n    !(x.owesResponse && x.thenApplicationData) || x.sends == .keyUpdateNotRequested\n  -- RFC 8446 §4.7.3: after sending update_requested, the sender MUST NOT send\n  -- another update_requested until a subsequent KeyUpdate is received from the peer.\n  let noRepeatRequestOk :=\n    !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n  owedResponseOk && noRepeatRequestOk\n```",
+ "input_tokens": 2940,
+ "output_tokens": 4274,
+ "cost_usd": 0.0022895100000000002,
+ "seconds": 22.62
+}

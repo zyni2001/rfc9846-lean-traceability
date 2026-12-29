@@ -1,0 +1,15 @@
+{
+ "key": "8c114d10cb17e258b992a2d1",
+ "purpose": "stage_c:SignatureOffer:exceptions:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10208,
+ "text": "**Rules from RFC 9846 that constrain a client's `signature_algorithms` offer:**\n\n1. **Syntax bound (§4.3.3):** `supported_signature_algorithms<2..2^16-2>` gives a byte length of 2 to 65534. Each `SignatureScheme` is 2 bytes, so the list has between 1 and 32767 entries.\n2. **Deprecated pairs (§4.3.3, TLS 1.2 note):** MD5, SHA-224, DSA, and the other unallocated legacy pairs \"MUST NOT be offered or negotiated by any implementation.\" This is category 3, with no exception.\n3. **Legacy SHA-1 ordering (§4.3.3, Legacy algorithms):** Category 2 values MAY appear for backward compatibility. A client offering them MUST list them as the lowest priority, after all other algorithms. So once a category-2 entry appears, every later entry must also be category 2. The SHOULD NOT negotiate statement is not an offer constraint.\n4. **Categories 0 and 1:** No mandatory rule restricts their position or presence. Category 1 (RSASSA-PKCS1-v1_5 with SHA-2) MAY appear for backward compatibility. Ordering by preference is not mandatory except for the legacy rule.\n5. **Out of scope:** The \"MUST send\" and \"MUST abort\" rules concern whether the extension is sent and how a server reacts. The domain only describes the extension when it is sent, so they do not apply here.\n\n`S x` is true exactly when the list is non-empty and within the length bound, contains no category 3 entry, and has no category 0 or 1 entry after the first category 2 entry.\n\n```lean\n/-- Rule 1 (syntax bound): 1 to 32767 entries, i.e. 2..2^16-2 bytes. -/\ndef sigOfferLengthOk (l : List Nat) : Bool :=\n  1 ≤ l.length && l.length ≤ 32767\n\n/-- Rule 2: category 3 (deprecated TLS 1.2 pairs) MUST NOT be offered. -/\ndef sigOfferNoDeprecated (l : List Nat) : Bool :=\n  l.all (fun c => c != 3)\n\n/-- Rule 3: once a category-2 (legacy SHA-1) entry appears, every later entry\n    is also category 2, so legacy values are at the lowest priority. -/\ndef sigOfferLegacyLast : List Nat → Bool\n  | [] => true\n  | 2 :: rest => rest.all (fun c => c == 2)\n  | _ :: rest => sigOfferLegacyLast rest\n\ndef S (x : SignatureOffer) : Bool :=\n  sigOfferLengthOk x.«schemes» &&\n  sigOfferNoDeprecated x.«schemes» &&\n  sigOfferLegacyLast x.«schemes»\n```",
+ "input_tokens": 4853,
+ "output_tokens": 3634,
+ "cost_usd": 0.00198978,
+ "seconds": 18.15
+}

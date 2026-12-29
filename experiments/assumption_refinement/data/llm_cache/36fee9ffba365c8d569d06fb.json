@@ -1,0 +1,15 @@
+{
+ "key": "36fee9ffba365c8d569d06fb",
+ "purpose": "stage_e_refine:ClientCertificate",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8503,
+ "text": "The old definition was missing a rule. It required a Certificate message whenever a CertificateRequest arrived, and it required an empty `certificate_list` when no suitable certificate existed, but it never said what the client must send when a suitable certificate does exist.\n\nThe RFC text supplies that rule through two sentences. Section 4.5.1 says \"If the server requests certificate-based client authentication but no suitable certificate is available, the client MUST send a Certificate message containing no certificates.\" The empty list is therefore the mandated response to lacking a certificate. Section 4.5.1 also says \"The sender's certificate MUST come in the first CertificateEntry in the list.\" Together these mean that when `requested` holds and `suitable` holds, the client must send a non-empty list whose first entry is its own certificate. An empty list in that case violates the MUST. This one rule covers both counterexamples, whatever their `sendsCertificateVerify` value, so I did not special-case either point.\n\nThe revised assumption/guarantee pairs are:\n\n1. `requested` → `certificate ≠ omitted`\n2. `¬requested` → `certificate = omitted`\n3. `requested ∧ ¬suitable` → `certificate = emptyList`\n4. `requested ∧ suitable` → `certificate = nonEmptyList` (new)\n5. always → `sendsFinished`\n\nI did not add a CertificateVerify rule. The excerpt does not state one, and the counterexample notes say the quoted text does not require it after an empty list.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- A1: requested → Certificate MUST be sent (not omitted)\n  (!x.requested || x.certificate != .omitted) &&\n  -- A2: not requested → Certificate MUST NOT be sent (omitted)\n  (x.requested || x.certificate == .omitted) &&\n  -- A3: requested ∧ ¬suitable → Certificate MUST contain no certificates (emptyList)\n  (!(x.requested && !x.suitable) || x.certificate == .emptyList) &&\n  -- A4: requested ∧ suitable → the sender's certificate MUST come first, so the list is non-empty\n  (!(x.requested && x.suitable) || x.certificate == .nonEmptyList) &&\n  -- A5: always → Finished MUST be sent\n  x.sendsFinished\n```",
+ "input_tokens": 3885,
+ "output_tokens": 3766,
+ "cost_usd": 0.0026598,
+ "seconds": 17.8
+}

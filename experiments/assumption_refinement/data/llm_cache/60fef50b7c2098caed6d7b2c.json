@@ -1,0 +1,15 @@
+{
+ "key": "60fef50b7c2098caed6d7b2c",
+ "purpose": "stage_c:KeyUpdateSend:assume-guarantee:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5729,
+ "text": "**Triggering situations and the client's owed guarantees**\n\n1. **A KeyUpdate with update_requested is owed a response.** The client has received such a KeyUpdate and has not sent one since (`owesResponse`). The RFC says the receiver MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. So if the client sends Application Data directly afterwards (`thenApplicationData`), it must send `keyUpdateNotRequested`. Sending nothing, or sending `keyUpdateRequested`, violates this. If no Application Data follows, the response may be deferred, so nothing is violated.\n\n2. **The client has an own request pending.** The client has sent a KeyUpdate with update_requested and has not received one since (`ownRequestPending`). The RFC says the sender MUST NOT send another KeyUpdate with update_requested until a subsequent KeyUpdate arrives. So in this situation the client must not send `keyUpdateRequested`. Sending `keyUpdateNotRequested` or nothing is allowed.\n\nTwo RFC points do not restrict this domain:\n- The key-usage limit (epoch ≤ 2^48−1) is declared far away, so the exception that forbids a sender from responding is not triggered.\n- Sending a KeyUpdate that initiates an update, when neither situation holds, is permitted, so it conforms.\n\nEach pair is an implication, and `S` is their conjunction. The `kImp` helper is material implication on `Bool`.\n\n```lean\ndef kImp (p q : Bool) : Bool := !p || q\n\ndef S (x : KeyUpdateSend) : Bool :=\n  kImp (x.owesResponse && x.thenApplicationData)\n       (x.sends == .keyUpdateNotRequested) &&\n  kImp x.ownRequestPending\n       (x.sends != .keyUpdateRequested)\n```",
+ "input_tokens": 2968,
+ "output_tokens": 3360,
+ "cost_usd": 0.00183317,
+ "seconds": 18.41
+}

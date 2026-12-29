@@ -1,0 +1,15 @@
+{
+ "key": "08cb82373f84806b5cc98944",
+ "purpose": "stage_c:KeyUpdateReceive:assume-guarantee:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6184,
+ "text": "**Assumptions and required client guarantees** (each is a mandatory rule in RFC 9846 §4.7.3 or a syntax bound):\n\n1. **Body is not exactly one byte.** `KeyUpdate` is a single-byte `enum` struct, so any other length violates the syntax bound. The client must abort. This is a fatal decoding error, so the client must not update its keys. The RFC names `decode_error` for incorrect length, but the mandatory part is the abort, so any abort reaction conforms.\n2. **One byte, first byte `b2` or `b255`.** The value is not a defined `KeyUpdateRequest`. The RFC states the client MUST terminate with `illegal_parameter`, so that is the only conforming reaction.\n3. **One byte, first byte `b1` (`update_requested`).** The client MUST update its receiving keys and MUST send its own KeyUpdate before its next Application Data, so the reaction must record an owed response.\n4. **One byte, first byte `b0` (`update_not_requested`).** The client MUST update its receiving keys. Owing a response is not required and not forbidden here, so both updating reactions conform.\n\nThe \"received before Finished\" rule does not apply, because the domain starts after the server's Finished.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  let aborted :=\n    x.reaction == .abortIllegalParameter ||\n    x.reaction == .abortDecodeError ||\n    x.reaction == .abortOtherAlert ||\n    x.reaction == .abortNoAlert\n  let updated :=\n    x.reaction == .updatesNoResponse ||\n    x.reaction == .updatesOwesResponse\n  let oneByte := x.bodyLength == .one\n  let badValue := x.firstByte == .b2 || x.firstByte == .b255\n  -- 1. malformed length: must abort\n  (!oneByte || aborted) &&\n  -- 2. undefined request_update value: must abort with illegal_parameter\n  (!(oneByte && badValue) || x.reaction == .abortIllegalParameter) &&\n  -- 3. update_requested: must update and owe a response\n  (!(oneByte && x.firstByte == .b1) || x.reaction == .updatesOwesResponse) &&\n  -- 4. update_not_requested: must update\n  (!(oneByte && x.firstByte == .b0) || updated)\n```",
+ "input_tokens": 3164,
+ "output_tokens": 8592,
+ "cost_usd": 0.00445227,
+ "seconds": 40.26
+}

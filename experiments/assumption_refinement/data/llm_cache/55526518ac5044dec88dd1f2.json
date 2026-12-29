@@ -1,0 +1,15 @@
+{
+ "key": "55526518ac5044dec88dd1f2",
+ "purpose": "stage_c:KeyUpdateSend:weaken-strengthen:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6965,
+ "text": "## Formalization\n\nThe RFC has two mandatory rules that apply to what a client sends:\n\n1. **Owed response (§4.7.3):** If the client has received `update_requested` and has not sent a KeyUpdate since, it MUST send `update_not_requested` before its next Application Data record. In the domain this means `owesResponse && thenApplicationData` requires `sends = .keyUpdateNotRequested`.\n\n2. **No repeated request (§4.7.3):** After sending `update_requested`, the client MUST NOT send another `update_requested` until it receives a KeyUpdate from the peer. In the domain this means `ownRequestPending` forbids `sends = .keyUpdateRequested`.\n\n**Refinement.** My first draft required `update_not_requested` whenever `owesResponse` was true. That rejected permitted behavior: with no Application Data directly after, the RFC only requires the response before the next Application Data record, so the requirement is weakened to apply only when `thenApplicationData` is true. The draft also accepted a prohibited case, sending `update_requested` with `ownRequestPending` set and no other condition. Rule 2 is unconditional, so the final version forbids it in every case.\n\n**Other points.**\n- Sending nothing never violates rule 1 unless Application Data follows immediately, and aborting is not a way out: an endpoint that aborts sends an alert rather than Application Data, so the situation with `thenApplicationData = true` is not an abort.\n- The key-usage limits are declared far away, so the epoch cap in §4.7.3 and the limits in §5.5 do not apply.\n- Sending `update_not_requested` is never prohibited, so it is accepted in every state.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- §4.7.3: MUST NOT send update_requested while an own request is pending\n  !(x.ownRequestPending && x.sends == .keyUpdateRequested) &&\n  -- §4.7.3: if a response is owed and Application Data follows directly,\n  -- the KeyUpdate sent now MUST be update_not_requested\n  !(x.owesResponse && x.thenApplicationData && !(x.sends == .keyUpdateNotRequested))\n```",
+ "input_tokens": 3419,
+ "output_tokens": 7362,
+ "cost_usd": 0.00383982,
+ "seconds": 36.02
+}

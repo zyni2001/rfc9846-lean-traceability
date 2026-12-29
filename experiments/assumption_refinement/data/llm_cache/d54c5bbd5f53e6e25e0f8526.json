@@ -1,0 +1,15 @@
+{
+ "key": "d54c5bbd5f53e6e25e0f8526",
+ "purpose": "stage_e_refine:HelloExtensions",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 25212,
+ "text": "The previous definition made `pskIsLast` depend only on `pskNotLast`. Section 4.3 says `pre_shared_key` MUST be the last extension in the ClientHello, so the rule is violated only when a `pre_shared_key` is present and an extension follows it. A `pskNotLast` flag without `preSharedKey` breaks no ordering rule. Both counterexamples have `preSharedKey := false`, so they fail only because of that wrong gate.\n\nThe other rules are unchanged:\n- **No duplicate types:** \"There MUST NOT be more than one extension of the same type.\"\n- **PSK needs modes:** \"A client MUST provide a \"psk_key_exchange_modes\" extension if it offers a \"pre_shared_key\" extension.\"\n- **Section 9.2, base pair:** a ClientHello attempting TLS 1.3 without `pre_shared_key` MUST contain both `signature_algorithms` and `supported_groups`.\n- **Section 9.2, groups/share pairing:** a ClientHello attempting TLS 1.3 MUST contain `key_share` if and only if it contains `supported_groups`.\n\nThe 9.2 rules apply only when `supported_versions` with 0x0304 is present, so each is gated on that field. The base-pair and pairing rules are split into separate helpers so each maps to one clause of the RFC.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- 4.3: no more than one extension of the same type in a block\n  let noDuplicates : Bool := !x.duplicateType\n  -- 4.3: pre_shared_key MUST be the last extension; the ordering is violated\n  -- only when pre_shared_key is present and some extension follows it\n  let pskIsLast : Bool := !(x.preSharedKey && x.pskNotLast)\n  -- 4.3.9: a client offering pre_shared_key MUST also send psk_key_exchange_modes\n  let pskModesPresent : Bool := !x.preSharedKey || x.pskModes\n  -- 9.2: a TLS 1.3 ClientHello without pre_shared_key MUST contain\n  -- both signature_algorithms and supported_groups\n  let baseExtensions : Bool :=\n    !x.supportedVersions || x.preSharedKey ||\n      (x.signatureAlgorithms && x.supportedGroups)\n  -- 9.2: in a TLS 1.3 ClientHello, supported_groups and key_share\n  -- MUST appear together\n  let groupsShare : Bool :=\n    !x.supportedVersions || (x.supportedGroups == x.keyShare)\n  noDuplicates && pskIsLast && pskModesPresent && baseExtensions && groupsShare\n```",
+ "input_tokens": 9720,
+ "output_tokens": 3387,
+ "cost_usd": 0.0036372999999999996,
+ "seconds": 17.39
+}

@@ -1,0 +1,15 @@
+{
+ "key": "8fadf7ad24f9692a8bde83fb",
+ "purpose": "stage_c:SecondClientHello:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10107,
+ "text": "The mandatory rules in 4.2.2 that apply here are:\n\n- **Same ClientHello:** The client MUST resend the same ClientHello except for the listed modifications. So `random`, `legacy_session_id`, and `cipher_suites` must be unchanged.\n- **key_share:** If the HelloRetryRequest had a key_share, the list is replaced by a single entry for the indicated group. Otherwise the list must not change.\n- **cookie:** If the HelloRetryRequest had a cookie, the client includes it with the received contents. Otherwise no cookie may be sent.\n- **padding:** Changing it is optional, so it adds no constraint.\n- **early_data and pre_shared_key:** The first ClientHello had neither, so no rule applies.\n\nThe domain doesn't say whether an unchanged key_share is acceptable when the HelloRetryRequest carried a key_share. I read the \"replacing the list\" modification as the required response in that case, so `unchanged` is treated as a violation there.\n\n```lean\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == SecondClientHello.KeyShare.singleForSelected\n  else\n    x.keyShare == SecondClientHello.KeyShare.unchanged\n\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == SecondClientHello.Cookie.copied\n  else\n    x.cookie == SecondClientHello.Cookie.absent\n\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyShareOk x && cookieOk x\n```",
+ "input_tokens": 4514,
+ "output_tokens": 5766,
+ "cost_usd": 0.0030544800000000005,
+ "seconds": 29.34
+}

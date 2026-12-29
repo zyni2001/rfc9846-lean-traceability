@@ -1,0 +1,15 @@
+{
+ "key": "48763b7c7a67059d7cf7d2d2",
+ "purpose": "stage_c:AlertReceive:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15070,
+ "text": "The Level field doesn't affect conformance. Section 6 says \"the 'level' field can safely be ignored\" in TLS 1.3, so every level value is treated the same.\n\nThe mandatory receiver rules are:\n\n- **close_notify:** \"Any data received after a closure alert has been received MUST be ignored.\" Continuing to read and deliver data (`keepsReading`) violates this. Ending the data stream (`endOfData`) is the SHOULD behavior, and departing from a SHOULD conforms. Closing as failed (`errorClose`) breaks no MUST, and an abort may send a fatal alert, which exempts the sender from the close_notify requirement.\n- **user_canceled:** This is a closure alert but not an error alert. Section 6.1 specifically says receivers \"SHOULD continue to read data from the peer until a close_notify is received,\" so the bullet-specific rule governs and all three reactions conform. The \"data ignored\" MUST is read as applying to the close_notify bullet.\n- **Alerts listed in Section 6.2 and unknown codes:** These \"MUST be treated as error alerts when received.\" Error handling requires the client to close immediately and not allow further data to be sent or received, so only `errorClose` conforms. `endOfData` treats the alert as an orderly end, and `keepsReading` keeps the connection open, so both violate.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  if x.description == AlertReceive.Description.closeNotify then\n    !(x.reaction == AlertReceive.Reaction.keepsReading)\n  else if x.description == AlertReceive.Description.userCanceled then\n    true\n  else\n    x.reaction == AlertReceive.Reaction.errorClose\n```",
+ "input_tokens": 5928,
+ "output_tokens": 6980,
+ "cost_usd": 0.00367467,
+ "seconds": 32.36
+}

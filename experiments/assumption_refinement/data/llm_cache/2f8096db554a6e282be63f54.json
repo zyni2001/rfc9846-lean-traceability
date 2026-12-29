@@ -1,0 +1,15 @@
+{
+ "key": "2f8096db554a6e282be63f54",
+ "purpose": "stage_c:AlertReceive:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15185,
+ "text": "The relation below reads the permitted reactions from the text as follows. The `level` field never changes which reactions are allowed.\n\n| Description | `endOfData` | `keepsReading` | `errorClose` |\n|---|---|---|---|\n| `close_notify` | permitted (the SHOULD behavior) | **forbidden**: data after a closure alert MUST be ignored (§6.1) | permitted: only departs from the SHOULD to indicate end-of-data |\n| `user_canceled` | permitted: only departs from the SHOULD to keep reading | permitted (the SHOULD behavior) | permitted: only departs from that SHOULD |\n| Listed §6.2 error | **forbidden**: MUST be treated as an error alert | **forbidden**: no further data may be sent or received | required |\n| Unknown code | **forbidden**: MUST be treated as an error alert | **forbidden** | required |\n\nInterpretive choices:\n\n- **`user_canceled` with `level = fatal`:** this does not force closure. In TLS 1.3 severity is implicit in the alert type, so \"fatal alert\" refers to the error alerts, not to the level byte.\n- **Undefined level values:** this is the least clear point. The general rule that an invalid enum MUST draw `illegal_parameter` could be read to cover them. I instead follow the more specific statement that the `level` field \"can safely be ignored\". Under the stricter reading, only `errorClose` would conform when `level = undefined`.\n- **`user_canceled` with `endOfData`:** the MUST about receiving `close_notify` before indicating end-of-data applies only to application protocols that carry data on the transport after TLS closes. The domain does not say this is the case, so it is not imposed.\n\n```lean\n/-- The relation of reactions RFC 9846 permits a client for each received alert.\n    The legacy `level` field is ignored (Section 6). -/\ndef permitted : AlertReceive.Description → AlertReceive.Reaction → Bool\n  -- close_notify: end-of-data is only a SHOULD, but later data MUST be ignored.\n  | .closeNotify,  .endOfData    => true\n  | .closeNotify,  .keepsReading => false\n  | .closeNotify,  .errorClose   => true\n  -- user_canceled: continuing to read is only a SHOULD.\n  | .userCanceled, _             => true\n  -- Listed error alerts MUST be treated as error alerts, whatever the level.\n  | .listedError,  .errorClose   => true\n  | .listedError,  _             => false\n  -- Unknown alert types MUST be treated as error alerts.\n  | .unknownCode,  .errorClose   => true\n  | .unknownCode,  _             => false\n\ndef S (x : AlertReceive) : Bool :=\n  permitted x.description x.reaction\n```",
+ "input_tokens": 5895,
+ "output_tokens": 3246,
+ "cost_usd": 0.0353777,
+ "seconds": 24.01
+}

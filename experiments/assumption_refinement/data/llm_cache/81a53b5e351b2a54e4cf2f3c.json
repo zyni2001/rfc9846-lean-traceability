@@ -1,0 +1,15 @@
+{
+ "key": "81a53b5e351b2a54e4cf2f3c",
+ "purpose": "stage_c:AlertReceive:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15070,
+ "text": "Under the RFC, the alert's `level` never affects conformance: §6 says it \"can safely be ignored,\" and §6.2 requires listed and unknown alerts to be treated as errors regardless of level. Per description:\n\n- **`closeNotify`**: §6.1 requires that data received after a closure alert \"MUST be ignored,\" so delivering further data (`keepsReading`) violates a MUST. Ending the data stream (`endOfData`, the SHOULD) and closing as failed (`errorClose`, a departure from a SHOULD) both conform.\n- **`userCanceled`**: §6.1 says receivers SHOULD keep reading until `close_notify` and MAY log. Every reaction therefore conforms, since `keepsReading` follows the SHOULD and the others depart from it.\n- **`listedError`** (all §6.2 alerts) and **`unknownCode`**: §6.2 says they MUST be treated as error alerts, and §6.2 and §6 say that after an error alert no further data may be sent or received. Only `errorClose` conforms.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify  => x.reaction != .keepsReading\n  | .userCanceled => true\n  | .listedError  => x.reaction == .errorClose\n  | .unknownCode  => x.reaction == .errorClose\n```",
+ "input_tokens": 5926,
+ "output_tokens": 6072,
+ "cost_usd": 0.00322027,
+ "seconds": 29.97
+}

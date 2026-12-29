@@ -1,0 +1,15 @@
+{
+ "key": "3292222fc8cd6e12db0d39c3",
+ "purpose": "stage_c:KeyUpdateSend:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6982,
+ "text": "The mandatory rules that bear on a single client send are these:\n\n1. **Response obligation (§4.7.3):** After receiving a KeyUpdate with `update_requested`, the client MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. Sending nothing is permitted while no Application Data follows directly. Sending `update_requested` does not discharge the obligation, so when Application Data follows directly, only `update_not_requested` conforms.\n2. **No repeated request (§4.7.3):** Until the peer's KeyUpdate arrives, the client MUST NOT send `update_requested` again. This applies only when `ownRequestPending` is true.\n3. **Everything else conforms.** Sending a KeyUpdate at all is permitted, and sending `update_not_requested` unsolicited is permitted. The epoch limit (§4.7.3, §5.5) and the key-usage limits are outside this domain. The SHOULD to ignore `update_requested` near the limits does not apply.\n\nEach situation is therefore a permitted/forbidden pair, and `S` returns `true` exactly when neither violation holds.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- Rule 1: an owed response must be update_not_requested before Application Data\n  let badResponse : Bool :=\n    x.owesResponse && x.thenApplicationData && !(x.sends == .keyUpdateNotRequested)\n  -- Rule 2: no second update_requested while our own request is pending\n  let badRepeatRequest : Bool :=\n    (x.sends == .keyUpdateRequested) && x.ownRequestPending\n  !(badResponse || badRepeatRequest)\n```",
+ "input_tokens": 3415,
+ "output_tokens": 4221,
+ "cost_usd": 0.0022692800000000003,
+ "seconds": 21.99
+}

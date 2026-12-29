@@ -1,0 +1,15 @@
+{
+ "key": "818ee6d69d67c258cd2ced7a",
+ "purpose": "stage_c_repair:RetryRequest:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 26057,
+ "text": "The previous version referenced two helpers that were never defined. This version defines them and rules on each case:\n\n- **Mandatory continuation:** when no violation applies, \"Otherwise, the client MUST ... send a second updated ClientHello\" requires `sendsSecondHello`.\n- **Named alerts:** a bad legacy_session_id_echo, a cipher suite that was not offered, a key_share that is already shared or not offered, and a HelloRetryRequest that changes nothing each require `illegal_parameter`. A second HelloRetryRequest requires `unexpected_message`.\n- **Abort without an alert:** §6.2 says \"abort with X\" means X MUST be sent only if an alert is sent, so `abortNoAlert` conforms wherever a named alert is required. When two named alerts conflict, only `abortNoAlert` conforms.\n- **Generic aborts:** \"abort the handshake\" without an alert only carries a SHOULD, so any abort conforms when no alert is named.\n- **Assumption:** the supplied text names no alert for a missing or non-offered version, so I require an abort there and accept any alert.\n\n```lean\n/-- Alerts the RFC names with \"MUST abort ... with X\" for this situation. -/\ndef mandatedAlerts (x : RetryRequest) : List RetryRequest.Reaction :=\n  let ip := RetryRequest.Reaction.abortIllegalParameter\n  let uu := RetryRequest.Reaction.abortUnexpectedMessage\n  (if x.echoMatches then [] else [ip]) ++\n  (if x.suiteOffered then [] else [ip]) ++\n  (match x.keyShare with\n    | RetryRequest.KeyShare.alreadyShared => [ip]\n    | RetryRequest.KeyShare.notOffered => [ip]\n    | _ => []) ++\n  (if x.keyShare == RetryRequest.KeyShare.absent && !x.hasCookie then [ip] else []) ++\n  (if x.secondRetry then [uu] else [])\n\n/-- The client may not continue: a named alert is mandated, or the version is not\n    TLS 1.3 (no version can be determined, or the selected version was not offered). -/\ndef mustAbort (x : RetryRequest) : Bool :=\n  x.version != RetryRequest.Version.tls13 || !(mandatedAlerts x).isEmpty\n\n/-- The reaction is an abort that meets every named alert. Sending no alert is always\n    allowed, because \"abort with X\" only requires X if an alert is sent. -/\ndef abortCompliant (x : RetryRequest) : Bool :=\n  x.reaction != RetryRequest.Reaction.sendsSecondHello &&\n    (x.reaction == RetryRequest.Reaction.abortNoAlert ||\n      (mandatedAlerts x).all (fun a => a == x.reaction))\n\ndef S (x : RetryRequest) : Bool :=\n  if mustAbort x then abortCompliant x\n  else x.reaction == RetryRequest.Reaction.sendsSecondHello\n```",
+ "input_tokens": 10098,
+ "output_tokens": 16637,
+ "cost_usd": 0.0103379,
+ "seconds": 75.52
+}

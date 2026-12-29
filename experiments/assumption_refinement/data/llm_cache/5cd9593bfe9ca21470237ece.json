@@ -1,0 +1,15 @@
+{
+ "key": "5cd9593bfe9ca21470237ece",
+ "purpose": "stage_c:HelloAfterRetry:exceptions:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5190,
+ "text": "**Rules that apply after a valid HelloRetryRequest and second ClientHello (RFC 9846 §4.2.4 and §4.2.8):**\n\n1. **Cipher suite (§4.2.4).** \"Upon receiving the ServerHello, clients MUST check that the cipher suite supplied in the ServerHello is the same as that in the HelloRetryRequest and otherwise abort the handshake with an 'illegal_parameter' alert.\" If `suiteMatches` is false, the client must abort with `illegal_parameter`. No exceptions apply.\n\n2. **Key share group (§4.2.8).** The domain's `groupMatches` field already folds in both cases: if the HelloRetryRequest had a key_share, the server's group must equal its `selected_group`; otherwise it must be a group the client sent a share for. A mismatch requires aborting with `illegal_parameter`. No exceptions apply.\n\n3. **Alert requirement.** Rules 1 and 2 name a specific alert, so the only conforming reaction on a violation is `abortIllegalParameter`. Continuing, aborting with a different alert, and aborting with no alert all violate the requirement. I read the named alert as mandatory, since the RFC attaches it to a MUST.\n\n4. **Version retention (§4.2.4).** The HelloRetryRequest's selected_version must be retained in the ServerHello. The domain has no version field, so this cannot be violated in this model and adds no constraint.\n\n5. **Permitted behavior.** When both checks pass, continuing is required by the handshake, and the RFC does not forbid aborting on otherwise valid parameters. Any reaction is therefore conforming. The SHOULD NOT about offering PSKs for other hashes concerns the ClientHello, not this reaction, and is non-mandatory anyway.\n\nSo `S x` is true exactly when the parameters both match, or the client aborts with `illegal_parameter`.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  (x.suiteMatches && x.groupMatches) ||\n    x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter\n```",
+ "input_tokens": 2863,
+ "output_tokens": 9017,
+ "cost_usd": 0.00466233,
+ "seconds": 42.71
+}

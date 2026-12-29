@@ -1,0 +1,15 @@
+{
+ "key": "720e42cb89f998776cdd6bd7",
+ "purpose": "stage_c:SecondClientHello:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20017,
+ "text": "The second ClientHello must match the first except for the modifications the RFC allows, so the mandatory rules reduce to five checks:\n\n- **Random, legacy_session_id, and cipher_suites** are not on the list of permitted changes, so each must be unchanged.\n- **key_share:** if the HelloRetryRequest carried a key_share, the client must replace the list with a single entry for the selected group. Otherwise the list must be unchanged. Any other change violates the rule.\n- **cookie:** if the HelloRetryRequest carried a cookie, the client must copy its contents. Otherwise the client must not add a cookie.\n- **padding** may be added, removed, or resized, so `paddingChanged` never causes a violation.\n- **early_data and pre_shared_key** are absent from the first ClientHello in this domain, so no rule applies to them.\n\nAbort alerts are not part of the second ClientHello's contents, so they do not affect `S`.\n\n```lean\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == .singleForSelected\n  else\n    x.keyShare == .unchanged\n\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == .copied\n  else\n    x.cookie == .absent\n\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyShareOk x && cookieOk x\n```",
+ "input_tokens": 7951,
+ "output_tokens": 3189,
+ "cost_usd": 0.00179864,
+ "seconds": 17.07
+}

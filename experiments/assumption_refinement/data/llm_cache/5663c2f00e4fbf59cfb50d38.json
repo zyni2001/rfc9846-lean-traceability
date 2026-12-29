@@ -1,0 +1,15 @@
+{
+ "key": "5663c2f00e4fbf59cfb50d38",
+ "purpose": "stage_c:SignatureOffer:exceptions:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16657,
+ "text": "**Rules that apply to the client's `signature_algorithms` list**\n\n| # | Rule | Source | Scope and exceptions | Encoding |\n|---|------|--------|----------------------|----------|\n| 1 | `supported_signature_algorithms<2..2^16-2>` | §4.3.3 syntax | The bounds are in bytes and each scheme takes 2 bytes, so the list has 1 to 32767 entries. | `lengthOk` |\n| 2 | Clients that want certificate authentication MUST send `signature_algorithms` | §4.3.3, §9.2 | The domain only covers clients that send it. An empty list is already excluded by rule 1. | covered |\n| 3 | Legacy SHA-1 schemes MUST be listed after all other algorithms | §4.3.3, \"Legacy algorithms\" | Offering them is permitted for backward compatibility. The SHOULD NOT on negotiating them is not mandatory. Several SHA-1 entries may follow one another at the end, and a list made only of SHA-1 entries satisfies the ordering. | `legacyLast` |\n| 4 | Unallocated TLS 1.2 pairs (MD5, SHA-224, DSA, etc.) MUST NOT be offered | §4.3.3, TLS 1.2 notes | Applies to \"any implementation\", with no exception. | `noDeprecated` |\n| 5 | RSASSA-PKCS1-v1_5 SHA-2 schemes MAY appear | §4.3.3 | They are not valid for CertificateVerify, but they can be offered in any position before the SHA-1 entries. | no restriction |\n\n**Rules that do not restrict this list**\n- The order of preference among non-legacy schemes is the client's choice.\n- The RFC text given here does not forbid duplicate entries.\n- The rules on CertificateVerify, key types, salt length and server alerts concern other messages or the other endpoint.\n- The mandatory-to-implement rules concern what an application supports. The categories also cannot identify specific schemes.\n\nThe domain defines only categories 0 to 3, so `S` adds no separate restriction on other numbers.\n\n```lean\n/-- `supported_signature_algorithms<2..2^16-2>`: 2 bytes per entry, so 1..32767 entries. -/\ndef lengthOk (l : List Nat) : Bool :=\n  decide (1 ≤ l.length) && decide (l.length ≤ 32767)\n\n/-- Legacy SHA-1 schemes (category 2) must come after all other algorithms:\n    from the first legacy entry onward, every entry is legacy. -/\ndef legacyLast (l : List Nat) : Bool :=\n  (l.dropWhile (fun c => c != 2)).all (fun c => c == 2)\n\n/-- Deprecated, unallocated TLS 1.2 pairs (category 3) must not be offered. -/\ndef noDeprecated (l : List Nat) : Bool :=\n  l.all (fun c => c != 3)\n\ndef S (x : SignatureOffer) : Bool :=\n  lengthOk x.schemes && legacyLast x.schemes && noDeprecated x.schemes\n```",
+ "input_tokens": 7022,
+ "output_tokens": 1903,
+ "cost_usd": 0.022076,
+ "seconds": 15.85
+}

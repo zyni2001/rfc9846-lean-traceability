@@ -1,0 +1,15 @@
+{
+ "key": "cd2dc4f260c1521f9e9c95e5",
+ "purpose": "stage_c:KeyUpdateSend:weaken-strengthen:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5734,
+ "text": "The RFC's mandatory rules that constrain a client's KeyUpdate in this domain are:\n\n1. **Owed response (4.7.3):** If the client received an `update_requested` KeyUpdate and has not sent a KeyUpdate since, it MUST send a KeyUpdate with `update_not_requested` before its next Application Data record. The obligation applies only when application data follows directly (`thenApplicationData`). Sending nothing while the response is still owed is permitted, and so is delaying the response. Sending `update_requested` in that position is not a compliant response, so it is rejected when application data follows.\n2. **No second request (4.7.3):** Until the peer sends a KeyUpdate, the client MUST NOT send another KeyUpdate with `update_requested` while its own request is pending.\n\nChecking the draft against the method:\n\n- *Permitted but rejected?* Sending nothing with a response owed and no data following is allowed, and the draft accepts it. Sending `update_not_requested` when a response is owed is also accepted.\n- *Prohibited but accepted?* Application data after an owed response without a `not_requested` KeyUpdate is rejected. A second `update_requested` while one is pending is rejected.\n- *Abort:* Under RFC 8446 an aborting endpoint sends an alert, not a KeyUpdate, so an abort is `sends = nothing`. That case violates nothing here. The domain has no alert field, so no further rule is needed.\n- *Out of scope:* The epoch limit is far away, and the rules about receiving KeyUpdates and encrypting with old keys are not expressible in this domain.\n\nThe final version is below. The `==` comparisons rely on the `DecidableEq` instance of `KeyUpdateSend.Sends`.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  let responseDue := x.owesResponse && x.thenApplicationData\n  let responseOk := !responseDue || x.sends == .keyUpdateNotRequested\n  let noSecondRequest := !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n  responseOk && noSecondRequest\n```",
+ "input_tokens": 2983,
+ "output_tokens": 7027,
+ "cost_usd": 0.0036681500000000002,
+ "seconds": 32.81
+}

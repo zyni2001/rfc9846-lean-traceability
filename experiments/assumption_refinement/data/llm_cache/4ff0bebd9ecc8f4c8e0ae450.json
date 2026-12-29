@@ -1,0 +1,15 @@
+{
+ "key": "4ff0bebd9ecc8f4c8e0ae450",
+ "purpose": "stage_c:HelloAfterRetry:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5099,
+ "text": "The mandatory rules here are the two RFC 8446 §4.2.4 checks on the ServerHello. The client MUST check that the cipher suite equals the HelloRetryRequest's suite, and otherwise abort with an \"illegal_parameter\" alert. The §4.2.8 rule on the key share group works the same way: a mismatched group must also cause an illegal_parameter abort. The RFC names the alert explicitly, so an abort with no alert or with a different alert violates the rule. The `retryHadKeyShare` field needs no separate check because `groupMatches` already encodes both cases.\n\nWhen both checks pass, the RFC imposes no mandatory rule against continuing, so `S` is true for any reaction.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if !x.suiteMatches || !x.groupMatches then\n    x.reaction == .abortIllegalParameter\n  else\n    true\n```",
+ "input_tokens": 2832,
+ "output_tokens": 5831,
+ "cost_usd": 0.0030678800000000003,
+ "seconds": 30.18
+}

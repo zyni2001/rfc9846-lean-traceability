@@ -1,0 +1,15 @@
+{
+ "key": "22f0028d63bf265952e160c2",
+ "purpose": "stage_c:CcsReceive:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15750,
+ "text": "**Permitted behaviors by situation**\n\nThe reading below uses the RFC's own definitions. Under §6.2, \"terminate the connection with an X alert\" means the client MUST send X if it sends any alert, and it may send none. A MUST-level abort therefore permits either the named alert or no alert, and forbids any other alert. \"Drop\" is permitted only where the text says so.\n\n1. **Unprotected, payload `0x01`, phase `awaitingServerHello` or `beforeServerFinished`** (§5, third paragraph): the client MUST simply drop the record. Only `drops` conforms.\n2. **Phase `afterServerFinished`, any record**: the record must be treated as an unexpected record type, so the client MUST terminate with `unexpected_message`. Permitted: `abortUnexpectedMessage` or `abortNoAlert`. Dropping and other alerts do not conform.\n3. **Protected record, or unprotected payload other than `0x01`, in an in-window phase**: the client MUST abort with `unexpected_message`. Permitted: `abortUnexpectedMessage` or `abortNoAlert`.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  let mustDrop :=\n    !x.isProtected && x.singleByteOne &&\n      (x.phase == .awaitingServerHello || x.phase == .beforeServerFinished)\n  if mustDrop then\n    x.reaction == .drops\n  else\n    x.reaction == .abortUnexpectedMessage || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6226,
+ "output_tokens": 2959,
+ "cost_usd": 0.0016671499999999998,
+ "seconds": 16.16
+}

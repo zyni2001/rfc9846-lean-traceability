@@ -1,0 +1,15 @@
+{
+ "key": "1cce093300c8111bc34acd54",
+ "purpose": "coverage:KeyShareOffer",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You map protocol requirements to finite behavioral models. You are strict.",
+ "prompt_chars": 9409,
+ "text": "These are the requirements that some point of the domain can violate:\n\n```json\n{\"covered\": [\"R-4.3.7-5\", \"R-4.3.7-9\", \"R-4.3.8-6\", \"R-4.3.8-8\", \"R-4.3.8-9\", \"R-4.3.8-15\", \"R-4.3.8-17\", \"R-4.3.8-18\"]}\n```\n\nTwo of these are judgement calls:\n- **R-4.3.8-6:** this assumes the wire order of `supported` is the client's preference order, as R-4.3.7-1 requires. Shares that are out of that order then violate it.\n- **R-4.3.8-15:** I read \"up to one share per supported group\" as an upper limit, not just a permission. Duplicate or unlisted shares break that limit.",
+ "input_tokens": 4830,
+ "output_tokens": 1399,
+ "cost_usd": 0.033306,
+ "seconds": 13.17
+}

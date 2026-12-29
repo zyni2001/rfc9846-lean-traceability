@@ -1,0 +1,15 @@
+{
+ "key": "2a306bb97406500554ab57c4",
+ "purpose": "stage_c:KeyUpdateReceive:weaken-strengthen:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6189,
+ "text": "The RFC requires three things for a KeyUpdate received after the server's Finished:\n\n- **Body shape (syntax bound):** `KeyUpdate` is a struct holding one `uint8`-sized enum, so the body must be exactly one byte. A length of 0 or 2 is malformed. The RFC's `decode_error` alert covers \"the length of the message was incorrect,\" and Section 6.2 says a condition defined as a fatal alert requires that alert to be sent. So the only conforming reaction is `abortDecodeError`.\n- **Unknown `request_update` values (MUST):** any value other than 0 or 1 requires termination with `illegal_parameter`. That gives `.b2` and `.b255` → `abortIllegalParameter` only.\n- **Valid messages:** `.b0` (update_not_requested) and `.b1` (update_requested) both require the client to update its receiving keys (MUST). For `.b1` the client must also record that it owes a KeyUpdate before its next Application Data record (MUST). For `.b0`, sending a response is not mandated, so either \"updates, no response\" or \"updates, owes response\" conforms, since either peer may send a KeyUpdate at any time.\n\nMethod check:\n- **Weakened:** the first draft required `.updatesNoResponse` for `.b0`, which rejected a permitted choice. It now accepts either update reaction.\n- **Strengthened:** the first draft allowed `abortOtherAlert` for bad values, which accepted prohibited behavior. Each malformed case now allows only its named alert.\n\nBecause the RFC mandates an alert in every abort case here, `abortNoAlert` and `abortOtherAlert` never conform. Conditions on the epoch limit and repeated `update_requested` cannot be expressed in this domain, so they are not modeled.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength, x.firstByte with\n  | .zero, _ => x.reaction == .abortDecodeError\n  | .two, _ => x.reaction == .abortDecodeError\n  | .one, .b0 =>\n      x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n  | .one, .b1 => x.reaction == .updatesOwesResponse\n  | .one, .b2 => x.reaction == .abortIllegalParameter\n  | .one, .b255 => x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 3173,
+ "output_tokens": 8938,
+ "cost_usd": 0.005103399999999999,
+ "seconds": 41.71
+}

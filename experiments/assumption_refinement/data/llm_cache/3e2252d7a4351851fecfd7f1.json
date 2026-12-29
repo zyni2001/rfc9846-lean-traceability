@@ -1,0 +1,15 @@
+{
+ "key": "3e2252d7a4351851fecfd7f1",
+ "purpose": "stage_e_judge:HelloExtensions",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 23086,
+ "text": "Both points are internally inconsistent: `preSharedKey := false` says there is no `pre_shared_key`, but `pskNotLast := true` says it is present and followed by another extension. No ClientHello can satisfy both. I have assumed `preSharedKey := false` is correct and ignored `pskNotLast`. If `pskNotLast` were the correct field, both points would be **prohibited** under the last-extension rule in §4.3.11.\n\n```json\n[\n  {\n    \"id\": 242,\n    \"label\": \"permitted\",\n    \"section\": \"4.3.11\",\n    \"quote\": \"The \\\"pre_shared_key\\\" extension MUST be the last extension in the\\n   ClientHello\",\n    \"reason\": \"With pre_shared_key absent the ordering rule does not apply, and supported_versions, signature_algorithms, supported_groups and key_share satisfy the Section 9.2 requirements for a ClientHello without a PSK.\"\n  },\n  {\n    \"id\": 246,\n    \"label\": \"permitted\",\n    \"section\": \"4.3.9\",\n    \"quote\": \"restricts both the\\n   use of PSKs offered in this ClientHello and those which the server\\n   might supply via NewSessionTicket.\",\n    \"reason\": \"Sending psk_key_exchange_modes without pre_shared_key breaks no rule, since the extension also governs future tickets, and the other extensions satisfy Section 9.2 (pskNotLast ignored as impossible).\"\n  }\n]\n```",
+ "input_tokens": 8806,
+ "output_tokens": 1441,
+ "cost_usd": 0.049629999999999994,
+ "seconds": 13.02
+}

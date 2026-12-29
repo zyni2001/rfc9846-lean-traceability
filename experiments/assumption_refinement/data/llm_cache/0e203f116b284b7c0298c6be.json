@@ -1,0 +1,15 @@
+{
+ "key": "0e203f116b284b7c0298c6be",
+ "purpose": "stage_c:RetryRequest:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 25190,
+ "text": "The rules that constrain the client, with the alert obligations from RFC 6.2:\n\n- **Mandatory abort.** The client must abort (never send a second ClientHello) when:\n  - `supported_versions` is absent, since the server MUST include it and the client cannot determine the version.\n  - The selected version is not 0x0304, since the client offered only TLS 1.3.\n  - The `legacy_session_id_echo` does not match.\n  - The cipher suite was not offered.\n  - `key_share` names a group that already had a share, or a group not in `supported_groups`.\n  - The HelloRetryRequest would not change the ClientHello. That happens when there is no cookie and the `key_share` does not name a group that was offered without a share.\n  - It is a second HelloRetryRequest in the same connection.\n- **Alert obligations.** \"Abort with an X alert\" means that if the client sends any alert, it must be X. Sending no alert only departs from a SHOULD, so it conforms. When two different alerts are required, only no alert conforms.\n- **Otherwise.** The client MUST send a second ClientHello, so `sendsSecondHello` is the only conforming reaction.\n\n```lean\ndef alertOK (r : RetryRequest.Reaction) (needIllegal needMissing needUnexpected : Bool) : Bool :=\n  match r with\n  | .sendsSecondHello => false\n  | .abortNoAlert => true\n  | .abortIllegalParameter => (!needMissing) && (!needUnexpected)\n  | .abortMissingExtension => (!needIllegal) && (!needUnexpected)\n  | .abortUnexpectedMessage => (!needIllegal) && (!needMissing)\n  | .abortOtherAlert => (!needIllegal) && (!needMissing) && (!needUnexpected)\n\ndef S (x : RetryRequest) : Bool :=\n  let noVersion := x.version == RetryRequest.Version.absent\n  let badVersion := x.version == RetryRequest.Version.other\n  let badShare := x.keyShare == RetryRequest.KeyShare.alreadyShared\n    || x.keyShare == RetryRequest.KeyShare.notOffered\n  let noChange := !x.hasCookie && x.keyShare != RetryRequest.KeyShare.offeredWithoutShare\n  let badEcho := !x.echoMatches\n  let badSuite := !x.suiteOffered\n  let second := x.secondRetry\n  let needIllegal := badEcho || badSuite || badShare || noChange\n  let needMissing := noVersion\n  let needUnexpected := second\n  let mustAbort := noVersion || badVersion || needIllegal || second\n  if mustAbort then\n    alertOK x.reaction needIllegal needMissing needUnexpected\n  else\n    x.reaction == RetryRequest.Reaction.sendsSecondHello\n```",
+ "input_tokens": 9718,
+ "output_tokens": 11656,
+ "cost_usd": 0.00604943,
+ "seconds": 52.83
+}

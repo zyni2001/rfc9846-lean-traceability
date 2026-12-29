@@ -1,0 +1,15 @@
+{
+ "key": "cab3cfbc1c8a01772f6fdb95",
+ "purpose": "stage_e_judge:KeyShareOffer",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 6670,
+ "text": "```json\n[{\"id\": 0, \"label\": \"unresolved\", \"section\": \"4.3.8\", \"quote\": \"Clients MAY send an empty client_shares list to request group selection from the server\", \"reason\": \"The quoted text explicitly permits the empty client_shares list, but it is silent on a supported_groups list with no entries, so that half of the situation is left open by the provided text (the wire-format bound on named_group_list in Section 4.2.7 is outside the quoted text and would forbid it).\"}]\n```",
+ "input_tokens": 3282,
+ "output_tokens": 1249,
+ "cost_usd": 0.00078138,
+ "seconds": 9.24
+}

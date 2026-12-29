@@ -1,0 +1,15 @@
+{
+ "key": "a2963e04efa54a45ba6c0eb8",
+ "purpose": "stage_c:KeyUpdateSend:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5751,
+ "text": "The domain has two state flags, the send choice, and whether application data follows. I checked each mandatory rule of Section 4.7.3 against those fields to find which combinations are forbidden. Everything else is permitted.\n\n**Permitted behaviors:**\n- **No obligations:** the client may send nothing, `update_not_requested`, or `update_requested`, with or without application data afterwards.\n- **Own request pending:** the client may send nothing or `update_not_requested`. It MUST NOT send `update_requested`, since the RFC forbids another request until the peer's KeyUpdate arrives.\n- **Owes a response:** if application data follows directly, the client MUST send `update_not_requested` now. If no application data follows, it may send nothing yet. Sending `update_requested` without application data after it is not forbidden by the owing rule.\n- **Both flags set:** the two rules combine. The client must not send `update_requested`, and if application data follows it must send `update_not_requested`.\n- **Aborting:** an endpoint that aborts sends an alert, which is not a KeyUpdate and not application data. The domain already excludes sending application data afterwards, so no extra rule applies.\n- **Key-usage limits:** the domain places them far away, so the epoch cap and the \"SHOULD ignore\" rule do not affect the result.\n\n**Encoded mandatory rules:**\n1. `ownRequestPending` and `sends = keyUpdateRequested` is a violation (no second request while one is pending).\n2. `owesResponse`, `thenApplicationData`, and `sends ≠ keyUpdateNotRequested` is a violation (the response must precede the next application data record).\n\n```lean\ndef KeyUpdateSend.Sends.isRequested : KeyUpdateSend.Sends → Bool\n  | .keyUpdateRequested => true\n  | _ => false\n\ndef KeyUpdateSend.Sends.isNotRequested : KeyUpdateSend.Sends → Bool\n  | .keyUpdateNotRequested => true\n  | _ => false\n\ndef S (x : KeyUpdateSend) : Bool :=\n  -- MUST NOT send update_requested while an own request is pending\n  (!(x.ownRequestPending && x.sends.isRequested)) &&\n  -- MUST send update_not_requested before the next application data if a response is owed\n  (!(x.owesResponse && x.thenApplicationData) || x.sends.isNotRequested)\n```",
+ "input_tokens": 2977,
+ "output_tokens": 5709,
+ "cost_usd": 0.00300871,
+ "seconds": 28.34
+}

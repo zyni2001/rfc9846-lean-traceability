@@ -1,0 +1,15 @@
+{
+ "key": "4412ec86dc9ad3f379558f9f",
+ "purpose": "stage_c:ProtectedRecord:assume-guarantee:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5213,
+ "text": "## Assumptions and guarantees\n\nThe RFC text is about the client receiving a protected record, so each mandatory rule becomes a triggering situation (assumption) and the behavior it requires (guarantee).\n\n1. **Zero-length Handshake or Alert.** Assumption: `type ∈ {handshake, alert}` and `contentLength = 0`. Guarantee: the client MUST terminate with `unexpected_message`.\n\n2. **No non-zero octet in the cleartext.** The scan from the end finds no content type. I model this as `type = undefined`. Assumption: `type = undefined`. Guarantee: the client MUST terminate with `unexpected_message`. If the record is also oversize, `record_overflow` is also mandatory under item 3, so the guarantee accepts either alert in that overlap. Otherwise it requires `unexpected_message`.\n\n3. **Inner plaintext exceeds 2^14 + 1 octets.** The TLSInnerPlaintext is `contentLength + 1 + paddingLength` octets (content, the type octet, and padding). Assumption: that total exceeds `2^14 + 1`. Guarantee: the client MUST terminate with `record_overflow`. The domain excludes reduced limits, so this is the only applicable limit. If the record also has no non-zero octet, `unexpected_message` is accepted in the overlap, mirroring item 2.\n\nTwo points are not encoded:\n- Zero-length Application Data is explicitly permitted, so it creates no obligation.\n- The padding-octet rule (MUST be zero) binds the sender, and the domain does not record padding bytes.\n\nThe result is the conjunction of the three implications.\n\n```lean\ndef S (x : ProtectedRecord) : Bool :=\n  let zeroHsOrAlert := (x.«type» == .handshake || x.«type» == .alert) && x.«contentLength» == 0\n  let noNonZero := x.«type» == .undefined\n  let oversize := x.«contentLength» + 1 + x.«paddingLength» > 2^14 + 1\n  -- 1. zero-length Handshake/Alert must cause unexpected_message\n  let r1 := !zeroHsOrAlert || x.«reaction» == .abortUnexpectedMessage\n  -- 2. no non-zero octet must cause unexpected_message (or record_overflow if also oversize)\n  let r2 := !noNonZero || x.«reaction» == .abortUnexpectedMessage\n            || (oversize && x.«reaction» == .abortRecordOverflow)\n  -- 3. inner plaintext above 2^14 + 1 must cause record_overflow (or unexpected_message if also no non-zero octet)\n  let r3 := !oversize || x.«reaction» == .abortRecordOverflow\n            || (noNonZero && x.«reaction» == .abortUnexpectedMessage)\n  r1 && r2 && r3\n```",
+ "input_tokens": 2788,
+ "output_tokens": 8885,
+ "cost_usd": 0.00459501,
+ "seconds": 41.82
+}

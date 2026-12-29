@@ -1,0 +1,15 @@
+{
+ "key": "759abbadded8a884d5b6442f",
+ "purpose": "stage_c:KeyShareOffer:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 12034,
+ "text": "The client rules that apply to this offer are these:\n\n- **Syntax bounds (byte lengths, per the RFC 8446 vector notation):** `named_group_list<2..2^16-1>` bounds the encoded byte length, and each NamedGroup is 2 bytes. So the list has 1 to 32767 entries. Every group value fits in a uint16. Each KeyShareEntry is at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of key_exchange), so `client_shares<0..2^16-1>` admits at most 13107 entries.\n- **supported_groups:** \"MUST NOT contain any duplicate entries,\" so `supported` has no duplicates.\n- **key_share:** \"MUST NOT offer multiple KeyShareEntry values for the same group,\" so `shares` has no duplicates. \"MUST NOT offer any KeyShareEntry values for groups not listed\" and \"MUST appear in the same order\" together mean `shares` must be a subsequence of `supported`. Non-contiguous subsets and omitted preferred groups are permitted. An empty `shares` list is permitted.\n- **Not checkable from this domain:** key_exchange generation, key-share reuse, and the SHOULD/RECOMMENDED items. These are left out.\n\n```lean\ndef ksNoDup : List Nat → Bool\n  | [] => true\n  | x :: xs => !(xs.any (fun y => y == x)) && ksNoDup xs\n\ndef ksIsSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | x :: xs, y :: ys => if x == y then ksIsSubseq xs ys else ksIsSubseq (x :: xs) ys\n\ndef S (x : KeyShareOffer) : Bool :=\n  let sup := x.«supported»\n  let shs := x.«shares»\n  decide (1 ≤ sup.length) &&\n  decide (2 * sup.length ≤ 65535) &&\n  decide (5 * shs.length ≤ 65535) &&\n  sup.all (fun g => decide (g < 65536)) &&\n  shs.all (fun g => decide (g < 65536)) &&\n  ksNoDup sup &&\n  ksNoDup shs &&\n  ksIsSubseq shs sup\n```",
+ "input_tokens": 5352,
+ "output_tokens": 5748,
+ "cost_usd": 0.00305215,
+ "seconds": 28.39
+}

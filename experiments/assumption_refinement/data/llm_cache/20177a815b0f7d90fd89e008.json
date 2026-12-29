@@ -1,0 +1,15 @@
+{
+ "key": "20177a815b0f7d90fd89e008",
+ "purpose": "stage_c:KeyShareOffer:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6946,
+ "text": "The client's mandatory rules for an initial ClientHello key_share come from Section 4.3.8. The definition checks these:\n\n- **Order and subset:** each KeyShareEntry MUST correspond to a group in `supported_groups` and MUST appear in the same order. The shares may skip groups, so `shares` must be an order-preserving subsequence of `supported`.\n- **No duplicates:** clients MUST NOT offer multiple KeyShareEntry values for the same group.\n- **No unlisted groups:** clients MUST NOT offer shares for groups absent from `supported_groups`. This follows from the subsequence check, and I also check membership explicitly.\n- **Empty list allowed:** `client_shares` MAY be empty, so no constraint applies to an empty `shares`.\n- **Syntax bounds:** `named_group_list<2..2^16-1>` gives 1 ≤ `supported.length` ≤ 32767. Each NamedGroup is a 16-bit enum. Each KeyShareEntry is at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of key_exchange), so `client_shares<0..2^16-1>` forces `5 * shares.length ≤ 65535`.\n\nThe HelloRetryRequest and ServerHello rules and the server's optional abort do not apply to a client's initial offer, so they are excluded.\n\n```lean\n-- Order-preserving (not necessarily contiguous) subsequence test.\ndef isSubseq (l1 l2 : List Nat) : Bool :=\n  match l1, l2 with\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs => if a == b then isSubseq as bs else isSubseq (a :: as) bs\ntermination_by l1.length + l2.length\n\n-- True iff no element occurs twice.\ndef allDistinct : List Nat → Bool\n  | [] => true\n  | a :: l => !(l.contains a) && allDistinct l\n\ndef S (x : KeyShareOffer) : Bool :=\n  -- supported_groups: named_group_list<2..2^16-1>, i.e. 1 ≤ length ≤ 32767\n  decide (1 ≤ x.supported.length) &&\n  decide (2 * x.supported.length ≤ 65535) &&\n  -- client_shares<0..2^16-1>, each KeyShareEntry at least 5 bytes (group + length + ≥1 byte)\n  decide (5 * x.shares.length ≤ 65535) &&\n  -- NamedGroup is enum<0..2^16-1>\n  x.supported.all (fun n => decide (n < 65536)) &&\n  x.shares.all (fun n => decide (n < 65536)) &&\n  -- every KeyShareEntry corresponds to a group in supported_groups\n  x.shares.all (fun g => x.supported.contains g) &&\n  -- same order as supported_groups, non-contiguous subset allowed\n  isSubseq x.shares x.supported &&\n  -- at most one KeyShareEntry per group\n  allDistinct x.shares\n```",
+ "input_tokens": 3417,
+ "output_tokens": 5538,
+ "cost_usd": 0.0029279900000000005,
+ "seconds": 26.03
+}

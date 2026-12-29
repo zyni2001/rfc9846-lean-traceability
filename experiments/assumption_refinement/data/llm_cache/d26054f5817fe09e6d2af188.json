@@ -1,0 +1,15 @@
+{
+ "key": "d26054f5817fe09e6d2af188",
+ "purpose": "stage_c:ClientCertificate:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16171,
+ "text": "The Boolean is a conjunction of four clauses. Each comes from a mandatory rule in the RFC:\n\n1. **Certificate presence (§4.5.1):** \"The client MUST send a Certificate message if and only if the server has requested certificate-based client authentication.\" So the message is omitted exactly when `requested` is false.\n2. **Empty list when unsuitable (§4.5.1):** \"If the server requests ... but no suitable certificate is available, the client MUST send a Certificate message containing no certificates.\" This applies only when `requested` holds and `suitable` does not. The RFC does not require a non-empty list when a suitable certificate exists, so that case is left open.\n3. **CertificateVerify (§4.5.2):** \"Clients MUST send this message whenever authenticating via a certificate (i.e., when the Certificate message is non-empty).\" The signature is computed with the key of \"the certificate sent in the previous message,\" so a CertificateVerify can exist only when a non-empty certificate was sent. I therefore treat the rule as a biconditional: the message is sent exactly when the list is non-empty.\n4. **Finished (§4.5.1):** \"A Finished message MUST be sent regardless of whether the Certificate message is empty.\"\n\nSHOULD-level advice, such as the ordering of extraneous certificates and the anonymous fallback, is not a mandatory rule and does not affect `S`.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  let c := x.certificate\n  -- Certificate sent iff requested (§4.5.1)\n  let certRule :=\n    if x.requested then c != ClientCertificate.Certificate.omitted\n    else c == ClientCertificate.Certificate.omitted\n  -- Empty certificate_list when requested but no suitable certificate (§4.5.1)\n  let emptyRule :=\n    if x.requested && !x.suitable then c == ClientCertificate.Certificate.emptyList\n    else true\n  -- CertificateVerify sent iff Certificate is non-empty (§4.5.2)\n  let cvRule := x.sendsCertificateVerify == (c == ClientCertificate.Certificate.nonEmptyList)\n  -- Finished always sent (§4.5.1)\n  let finRule := x.sendsFinished\n  certRule && emptyRule && cvRule && finRule\n```",
+ "input_tokens": 6341,
+ "output_tokens": 4098,
+ "cost_usd": 0.00223742,
+ "seconds": 20.43
+}

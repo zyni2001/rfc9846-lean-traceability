@@ -1,0 +1,15 @@
+{
+ "key": "56ef767419d386b5c3338965",
+ "purpose": "stage_e_judge:HelloExtensions",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 23279,
+ "text": "```json\n[\n  {\"id\": 246, \"label\": \"permitted\", \"section\": \"9.2\", \"quote\": \"If not containing a \\\"pre_shared_key\\\" extension, it MUST contain both a \\\"signature_algorithms\\\" extension and a \\\"supported_groups\\\" extension.\", \"reason\": \"The ClientHello has no pre_shared_key, and it includes signature_algorithms, supported_groups, and key_share, so no mandatory rule is violated, though the pskNotLast=true flag is inconsistent with preSharedKey=false and has no RFC effect.\"},\n  {\"id\": 188, \"label\": \"permitted\", \"section\": \"9.2\", \"quote\": \"If not containing a \\\"pre_shared_key\\\" extension, it MUST contain both a \\\"signature_algorithms\\\" extension and a \\\"supported_groups\\\" extension.\", \"reason\": \"Because the ClientHello contains pre_shared_key, the signature_algorithms requirement does not apply, and the absence of signature_algorithms is not a mandatory violation for PSK-based key agreement.\"},\n  {\"id\": 242, \"label\": \"permitted\", \"section\": \"9.2\", \"quote\": \"If not containing a \\\"pre_shared_key\\\" extension, it MUST contain both a \\\"signature_algorithms\\\" extension and a \\\"supported_groups\\\" extension.\", \"reason\": \"The ClientHello has no pre_shared_key and includes both signature_algorithms and supported_groups, along with key_share, so it satisfies the mandatory requirements, though the pskNotLast=true flag is inconsistent with preSharedKey=false and has no RFC effect.\"}\n]\n```",
+ "input_tokens": 8937,
+ "output_tokens": 2637,
+ "cost_usd": 0.0031057000000000003,
+ "seconds": 14.81
+}

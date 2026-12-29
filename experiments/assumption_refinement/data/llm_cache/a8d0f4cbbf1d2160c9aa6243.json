@@ -1,0 +1,15 @@
+{
+ "key": "a8d0f4cbbf1d2160c9aa6243",
+ "purpose": "stage_c:ClientCertificate:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6657,
+ "text": "The client's flight is governed by four mandatory rules, one per clause below.\n\n1. **Certificate presence (§4.5.1):** \"The client MUST send a Certificate message if and only if the server has requested certificate-based client authentication.\" So the Certificate message is sent exactly when `requested` holds.\n2. **Empty list when no suitable certificate (§4.5.1):** \"If the server requests ... but no suitable certificate is available, the client MUST send a Certificate message containing no certificates.\" When `requested` holds and `suitable` does not, the certificate must be `emptyList`. The RFC does not explicitly require sending certificates when one is suitable, so I do not impose that.\n3. **Finished (§4.5.1):** \"A Finished message MUST be sent regardless of whether the Certificate message is empty.\" So `sendsFinished` must be true.\n4. **CertificateVerify (§4.4.3):** \"Clients MUST send this message whenever authenticating via a certificate (i.e., when the Certificate message is non-empty).\" So a `nonEmptyList` certificate requires `sendsCertificateVerify`. The RFC does not prohibit sending CertificateVerify in other cases, so those cases conform.\n\nThe abort-related definitions are not relevant here, because the domain assumes the handshake runs to completion.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  let certSent : Bool := x.certificate != .omitted\n  -- MUST send Certificate iff the server requested it\n  let certMatchesRequest : Bool := x.requested == certSent\n  -- requested but no suitable certificate => MUST send an empty certificate_list\n  let emptyWhenNoSuitable : Bool :=\n    !(x.requested && !x.suitable) || x.certificate == .emptyList\n  -- Finished MUST always be sent\n  let finishedSent : Bool := x.sendsFinished\n  -- non-empty Certificate => MUST send CertificateVerify\n  let verifyWhenCertificate : Bool :=\n    !(x.certificate == .nonEmptyList) || x.sendsCertificateVerify\n  certMatchesRequest && emptyWhenNoSuitable && finishedSent && verifyWhenCertificate\n```",
+ "input_tokens": 3230,
+ "output_tokens": 4645,
+ "cost_usd": 0.0024781,
+ "seconds": 22.2
+}

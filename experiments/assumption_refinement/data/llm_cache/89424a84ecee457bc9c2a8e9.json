@@ -1,0 +1,15 @@
+{
+ "key": "89424a84ecee457bc9c2a8e9",
+ "purpose": "stage_c:CompatibilityMode:exceptions:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13397,
+ "text": "## Rules and scope\n\nOnly three passages in the excerpt bind this client-side domain.\n\n1. **legacy_session_id (§4.2.2).**\n   - *Compatibility mode:* \"this field MUST be non-empty.\" A client with no cached pre-TLS 1.3 session \"MUST generate a new 32-byte value.\" Here I read \"a newly generated 32-byte value\" as the only conforming choice when no session is cached, so `otherNonEmpty` and `cachedValue` (without a cache) violate it. The value \"need not be random,\" and \"SHOULD be unpredictable\" is a SHOULD, so it is not encoded.\n   - *Outside compatibility mode:* \"Otherwise, it MUST be set as a zero-length list.\" This MUST overrides the SHOULD to echo a cached session, so a non-compatibility client with a cache must still send `.empty`. Departing from the SHOULD is permitted, but sending the cached value here violates the MUST.\n   - *Cached session with compatibility mode:* any nonempty value satisfies the MUST, and a fresh value is a permitted departure from the SHOULD to echo the cache.\n\n2. **Dummy change_cipher_spec (App. E.4, §5).** The compatibility-mode bullets say that \"if not offering early data, the client sends a dummy change_cipher_spec record immediately before its second flight.\" The domain's `sendsCcs` only concerns non-early-data clients, so compatibility mode requires `sendsCcs = true`. Outside compatibility mode, sending the record is permitted, since either side \"can send change_cipher_spec at any time.\"\n\n3. **Abort and alert wording.** Abort and alert rules concern error handling. The domain has no alert or abort behavior, so they do not affect `S`.\n\nThe encoding below uses `if ... then ... else` on `compatMode` to separate the two session-ID regimes. Helper functions go before `S`, and `S` is the conjunction of the session-ID and CCS conditions.\n\n```lean\ndef sessionIdOk (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    (not (x.sessionId == CompatibilityMode.SessionId.empty)) &&\n    (x.hasCachedOldSession || x.sessionId == CompatibilityMode.SessionId.fresh32)\n  else\n    x.sessionId == CompatibilityMode.SessionId.empty\n\ndef ccsOk (x : CompatibilityMode) : Bool :=\n  if x.compatMode then x.sendsCcs else true\n\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdOk x && ccsOk x\n```",
+ "input_tokens": 5549,
+ "output_tokens": 5849,
+ "cost_usd": 0.00310462,
+ "seconds": 28.08
+}

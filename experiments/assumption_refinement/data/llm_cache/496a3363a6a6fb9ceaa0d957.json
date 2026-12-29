@@ -1,0 +1,15 @@
+{
+ "key": "496a3363a6a6fb9ceaa0d957",
+ "purpose": "stage_c:SignatureOffer:exceptions:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16657,
+ "text": "**Rules that bear on the client's `signature_algorithms` offer (RFC 9846 §4.3.3, §9.2):**\n\n1. **Length bound (syntax, §4.3.3):** `supported_signature_algorithms<2..2^16-2>` is a byte length. Each entry is 2 bytes, so the list must hold between 1 and 32767 entries.\n2. **Deprecated TLS 1.2 pairs, category 3 (§4.3.3, unconditional):** \"They MUST NOT be offered or negotiated by any implementation. In particular, MD5, SHA-224, and DSA MUST NOT be used.\" Any category-3 entry is a violation. No exception applies.\n3. **Legacy SHA-1, category 2 (§4.3.3):** \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms in SignatureSchemeList).\" Offering them is permitted, since the RFC says they \"MAY appear … for backward compatibility.\" The exception is ordering: every category-2 entry must follow every non-category-2 entry. So category-2 entries must form a suffix. \"SHOULD NOT negotiate\" is a SHOULD and does not make an offer non-conforming.\n4. **Category 1 (RSASSA-PKCS1-v1_5 with SHA-2):** the RFC says these \"MAY appear\" in the extension for backward compatibility. Offering them conforms, and they are not subject to the suffix rule.\n5. **Category 0 and ordering among them:** \"descending order of preference\" is descriptive. No mandatory rule constrains it, so any order conforms.\n6. **Out of scope for the offer:** the \"MUST send `signature_algorithms`\" precondition is already given by the domain. The SHA-1 ban in CertificateVerify concerns signing, not the offer. The TLS 1.2 curve and RSASSA-PSS acceptance duties concern receiving. None of these change `S`.\n\nModeling: `S x` is the conjunction of the length bound (1..32767), the absence of category 3, and the suffix condition on category 2.\n\n```lean\ndef sigEntriesCountOk (xs : List Nat) : Bool :=\n  decide (1 ≤ xs.length) && decide (xs.length ≤ 32767)\n\ndef sigNoDeprecatedPairs (xs : List Nat) : Bool :=\n  xs.all (fun c => c != 3)\n\ndef sigLegacyIsSuffix : List Nat → Bool\n  | [] => true\n  | c :: cs => if c == 2 then cs.all (fun d => d == 2) else sigLegacyIsSuffix cs\n\ndef S (x : SignatureOffer) : Bool :=\n  sigEntriesCountOk x.«schemes» &&\n  sigNoDeprecatedPairs x.«schemes» &&\n  sigLegacyIsSuffix x.«schemes»\n```",
+ "input_tokens": 7078,
+ "output_tokens": 4284,
+ "cost_usd": 0.0035574,
+ "seconds": 21.64
+}

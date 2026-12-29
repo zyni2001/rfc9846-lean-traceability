@@ -1,0 +1,15 @@
+{
+ "key": "59ada580e4f235752dc23ddf",
+ "purpose": "stage_c:SignatureCheck:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24594,
+ "text": "The relation depends on whether the server's CertificateVerify is valid under the RFC, and on what the client may send if it rejects it.\n\n**Which signatures are valid (RFC 4.5.2, 4.3.3):**\n- A signature is valid only if it verifies under the end-entity key and the scheme is defined for handshake signatures (`modern`), so `pkcs1Sha2` and `sha1Legacy` are excluded. The RFC says the RSASSA-PKCS1-v1_5 values are \"not defined for use in signed TLS handshake messages,\" and that SHA-1 schemes \"are not valid for CertificateVerify signatures.\"\n- The scheme must be compatible with the key (`fitsKey`). The RFC states this as a MUST for the sender, and an incompatible key cannot verify the signature.\n- `offered` does not affect validity. The \"MUST be offered\" rule binds the server and has an exception for chains that cannot be produced without unsupported algorithms, which the client cannot check.\n\n**Client obligations:**\n- If the signature is valid, no mandatory rule forces the client to abort, so every reaction conforms.\n- If the signature is invalid, the client MUST terminate the handshake, so `accepts` violates. The phrase \"terminate the handshake with a decrypt_error alert\" means the client MUST send `decrypt_error` if it sends any alert. Sending no alert is allowed, because Section 6.2 makes alerts a SHOULD and only requires closing the connection. So `abortDecryptError` and `abortNoAlert` conform, while `abortIllegalParameter` and `abortOtherAlert` violate.\n\n```lean\ndef validCertVerify (x : SignatureCheck) : Bool :=\n  x.scheme == .modern && x.fitsKey && x.verifies\n\ndef S (x : SignatureCheck) : Bool :=\n  if validCertVerify x then\n    true\n  else\n    x.reaction == .abortDecryptError || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 9609,
+ "output_tokens": 5430,
+ "cost_usd": 0.0029361,
+ "seconds": 27.87
+}

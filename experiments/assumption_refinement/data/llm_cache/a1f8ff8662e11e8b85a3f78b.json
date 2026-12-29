@@ -1,0 +1,15 @@
+{
+ "key": "a1f8ff8662e11e8b85a3f78b",
+ "purpose": "stage_c:ProtectedRecord:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5120,
+ "text": "RFC 9846 is not the TLS 1.3 document. TLS 1.3 is RFC 8446, and the padding text you quoted is from its Section 5.4, so I formalized that.\n\nThe mandatory client rules that apply to a deprotected server record are:\n\n1. **Record size (§5.4):** the full TLSInnerPlaintext (content, type byte, and padding) MUST NOT exceed 2^14 + 1 octets. A larger record means the client aborts with `record_overflow`.\n2. **Zero-length Handshake or Alert (§5.4):** a zero-length Handshake or Alert record is a MUST NOT to send, and on receipt the client MUST terminate with `unexpected_message`. Zero-length Application Data is permitted.\n3. **Unexpected record type (§5.1, §5.2):** a ChangeCipherSpec record inside protected traffic is an unexpected record type, so the client MUST terminate with `unexpected_message`.\n\nTwo cases are not modeled:\n- **Padding bytes:** the all-zero padding rule is a sender obligation, and the domain has no field for padding contents.\n- **All-zero cleartext:** the scan for the content type always finds the type octet in this domain, so that failure cannot be represented.\n\nI treat `undefined` as an unconstrained type, since I could not identify a mandatory reaction for it in the quoted text. If the RFC's unknown-type wording is meant to apply, that case needs a rule too.\n\nWhen the record is oversized, the overflow rule takes precedence over the other rules. The check is applied to the whole inner plaintext, so `record_overflow` is the required outcome there.\n\n```lean\ndef S (x : ProtectedRecord) : Bool :=\n  -- TLSInnerPlaintext = content || ContentType || zero padding; limit 2^14 + 1 (RFC 8446 §5.4)\n  let innerLen := x.contentLength + x.paddingLength + 1\n  let overflow : Bool := decide (innerLen > 16385)\n  -- zero-length Handshake/Alert must end in unexpected_message (RFC 8446 §5.4)\n  let zeroLenHsAlert : Bool :=\n    (x.contentLength == 0) && (x.type == .handshake || x.type == .alert)\n  -- encrypted ChangeCipherSpec is an unexpected record type (RFC 8446 §5.1/§5.2)\n  let ccs : Bool := x.type == .changeCipherSpec\n  if overflow then\n    x.reaction == .abortRecordOverflow\n  else if zeroLenHsAlert || ccs then\n    x.reaction == .abortUnexpectedMessage\n  else\n    true\n```",
+ "input_tokens": 2759,
+ "output_tokens": 6406,
+ "cost_usd": 0.0033546500000000003,
+ "seconds": 32.0
+}

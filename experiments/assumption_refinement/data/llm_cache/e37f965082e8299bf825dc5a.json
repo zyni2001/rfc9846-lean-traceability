@@ -1,0 +1,15 @@
+{
+ "key": "e37f965082e8299bf825dc5a",
+ "purpose": "stage_e_judge:SecondClientHello",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 10538,
+ "text": "Each point has the client leaving `client_shares` unchanged even though the HelloRetryRequest supplied a `key_share` extension. RFC 4.2.2 requires that list to be replaced with a single entry for the indicated group, so all four points are prohibited. The cookie handling in 560 and 561 is allowed, and the padding change in 415 and 561 is optional, but neither rescues the key_share violation.\n\n```json\n[\n  {\"id\": 414, \"label\": \"prohibited\", \"section\": \"4.2.2\", \"quote\": \"replacing the list of shares with a list containing a single KeyShareEntry from the indicated group.\", \"reason\": \"The HelloRetryRequest supplied a key_share, so the client MUST replace the share list with one entry for the indicated group, but here it is unchanged.\"},\n  {\"id\": 560, \"label\": \"prohibited\", \"section\": \"4.2.2\", \"quote\": \"replacing the list of shares with a list containing a single KeyShareEntry from the indicated group.\", \"reason\": \"Copying the cookie is required and allowed, but leaving client_shares unchanged after a key_share in the HelloRetryRequest violates the mandatory replacement.\"},\n  {\"id\": 415, \"label\": \"prohibited\", \"section\": \"4.2.2\", \"quote\": \"replacing the list of shares with a list containing a single KeyShareEntry from the indicated group.\", \"reason\": \"The padding change is optional and permitted, but the unchanged client_shares still violates the mandatory key_share replacement.\"},\n  {\"id\": 561, \"label\": \"prohibited\", \"section\": \"4.2.2\", \"quote\": \"replacing the list of shares with a list containing a single KeyShareEntry from the indicated group.\", \"reason\": \"The cookie copy and padding change are permitted, but the unchanged client_shares still violates the mandatory key_share replacement.\"}\n]\n```",
+ "input_tokens": 4667,
+ "output_tokens": 1681,
+ "cost_usd": 0.0017737,
+ "seconds": 8.64
+}

@@ -1,0 +1,15 @@
+{
+ "key": "6e4682ff9062245ea536b48d",
+ "purpose": "stage_c:ClientCertificate:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6772,
+ "text": "**Permitted behaviors, by situation** (from RFC 9846 §4.5.1, plus the CertificateVerify and Finished rules in §4.4):\n\n- **Not requested:** The client MUST NOT send a Certificate message, so `certificate` must be `omitted`.\n- **Requested, no suitable certificate:** The client MUST send a Certificate with an empty `certificate_list`, so `certificate` must be `emptyList`.\n- **Requested, suitable certificate:** The client MUST send a Certificate message, so `certificate` is `emptyList` or `nonEmptyList`. The text does not require the non-empty form here, so an empty list is left permitted.\n- **CertificateVerify:** The RFC says clients MUST send it whenever the Certificate is non-empty, and when sent it MUST follow a Certificate message. Together these make it required exactly when the Certificate is `nonEmptyList`. Sending it with an empty or omitted Certificate is therefore a violation.\n- **Finished:** The RFC says it MUST be sent regardless of whether the Certificate is empty, so `sendsFinished` must be `true`.\n\nThe RFC's ordering constraints (CertificateVerify immediately before Finished) cannot be expressed with these Boolean fields, so they are not encoded.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  let certificateOk : Bool :=\n    if x.requested then\n      if x.suitable then x.certificate != .omitted\n      else x.certificate == .emptyList\n    else x.certificate == .omitted\n  let verifyOk : Bool :=\n    x.sendsCertificateVerify == (x.certificate == .nonEmptyList)\n  certificateOk && verifyOk && x.sendsFinished\n```",
+ "input_tokens": 3270,
+ "output_tokens": 5301,
+ "cost_usd": 0.0033043000000000005,
+ "seconds": 26.24
+}

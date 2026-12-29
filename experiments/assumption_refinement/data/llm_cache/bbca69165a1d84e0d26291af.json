@@ -1,0 +1,15 @@
+{
+ "key": "bbca69165a1d84e0d26291af",
+ "purpose": "stage_c:HelloAfterRetry:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22484,
+ "text": "The definition rests on two client-side MUSTs that apply to this ServerHello:\n\n| Condition | Source | Required reaction |\n|---|---|---|\n| `cipher_suite` differs from the HelloRetryRequest's | §4.2.4 | Abort with `illegal_parameter` |\n| The HelloRetryRequest had `key_share`, and the ServerHello's group differs from `selected_group` | §4.3.8 | Abort with `illegal_parameter` |\n\n**Which reactions satisfy \"abort with `illegal_parameter`\".** Under §6.2, the client MUST send that alert *if it sends any alert*, and sending one is otherwise only a SHOULD. So aborting with no alert conforms, while aborting with a different alert or continuing does not.\n\n**When neither condition holds.** No mandatory rule in the excerpt restricts the reaction, so every reaction is marked conforming. This includes aborting an otherwise acceptable handshake.\n\n**A judgement call to check.** Suppose the HelloRetryRequest had no `key_share` and the server picks a group for which the client sent no share.\n- The server breaks the `server_share` definition in this case.\n- The client's MUST-check in §4.3.8 is explicitly limited to a HelloRetryRequest that contained `key_share`, and the excerpt gives no other client rule for this case.\n- I therefore treat the reaction as left open, including `continues`, although a real client could not derive the shared secret.\n\nIf you read the `server_share` definition as also binding the receiver, this is the case to change.\n\n```lean\n/-- §4.2.4: the ServerHello cipher suite must equal the HelloRetryRequest's.\n    §4.3.8: if the HelloRetryRequest had a key_share, the ServerHello group\n    must equal its selected_group. The §4.3.8 check does not apply otherwise. -/\ndef mustAbortIllegalParameter (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || (x.retryHadKeyShare && !x.groupMatches)\n\n/-- §6.2: \"abort with an X alert\" means X must be sent if any alert is sent;\n    sending no alert at all is therefore permitted. -/\ndef abortsAsIllegalParameter (r : HelloAfterRetry.Reaction) : Bool :=\n  r == .abortIllegalParameter || r == .abortNoAlert\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if mustAbortIllegalParameter x then\n    abortsAsIllegalParameter x.reaction\n  else\n    true\n```",
+ "input_tokens": 8726,
+ "output_tokens": 2948,
+ "cost_usd": 0.032704199999999996,
+ "seconds": 24.54
+}

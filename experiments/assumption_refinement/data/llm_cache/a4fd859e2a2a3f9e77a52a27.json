@@ -1,0 +1,15 @@
+{
+ "key": "a4fd859e2a2a3f9e77a52a27",
+ "purpose": "stage_c:SignatureCheck:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24479,
+ "text": "I treated the clauses as follows.\n\n**Accepting** is a violation when any of these holds:\n- **The signature fails to verify.** The receiver MUST verify it and terminate on failure.\n- **The scheme is SHA-1.** It MUST NOT be used in CertificateVerify.\n- **The scheme is RSASSA-PKCS1-v1_5.** These values are not defined for signed handshake messages.\n- **The scheme does not fit the certificate key.** It MUST be compatible.\n\n**A scheme the client did not offer** is not by itself a reason that acceptance is forbidden. The offer rule binds the server and has an exception (no valid chain without unsupported algorithms), and the domain cannot rule that exception out. This is the most debatable reading here.\n\n**Alerts when aborting:**\n- **No alert** always conforms, because sending an alert is only a SHOULD. \"With an X alert\" means X only if any alert is sent.\n- **Failed verification** calls for `decrypt_error`.\n- **A semantically invalid field** (SHA-1, PKCS1 or an incompatible key) calls for `illegal_parameter`.\n- **Both failures at once:** either of those two alerts is accepted.\n- **An unoffered scheme** may also be answered with `illegal_parameter`.\n\n**Aborting a message with no mandatory defect** is left open by the text, so any alert conforms.\n\n```lean\n/-- The algorithm field is one the sender was not allowed to use: not valid or not\n    defined for CertificateVerify, or incompatible with the end-entity key. -/\ndef invalidAlgorithm (x : SignatureCheck) : Bool :=\n  x.scheme != .modern || !x.fitsKey\n\ndef S (x : SignatureCheck) : Bool :=\n  -- A defect that obliges the client to terminate the handshake.\n  let mustAbort := !x.verifies || invalidAlgorithm x\n  match x.reaction with\n  | .accepts => !mustAbort\n  -- Sending the alert is only a SHOULD.\n  | .abortNoAlert => true\n  -- Correct for a failed verification; wrong if the only mandated alert is illegal_parameter.\n  | .abortDecryptError => !x.verifies || !invalidAlgorithm x\n  -- Correct for an invalid (or unoffered) algorithm field; wrong if the only\n  -- defect is a failed verification.\n  | .abortIllegalParameter => invalidAlgorithm x || !x.offered || x.verifies\n  -- Permitted only when no rule prescribes a particular alert.\n  | .abortOtherAlert => !mustAbort\n```",
+ "input_tokens": 9523,
+ "output_tokens": 3710,
+ "cost_usd": 0.075188,
+ "seconds": 27.87
+}

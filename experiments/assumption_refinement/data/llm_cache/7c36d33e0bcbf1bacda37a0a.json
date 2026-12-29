@@ -1,0 +1,15 @@
+{
+ "key": "7c36d33e0bcbf1bacda37a0a",
+ "purpose": "stage_c:KeyUpdateReceive:weaken-strengthen:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6189,
+ "text": "The rules for a post-Finished KeyUpdate split by the message's shape:\n\n- **Length other than one byte.** The message does not parse as `KeyUpdate`. The client must abort, and the alert is `decode_error`, which the RFC defines as covering an incorrect message length. Any other reaction violates a mandatory rule. This reads the 6.2 alert definitions strictly, so `illegal_parameter` is not accepted here.\n- **`request_update` = 0 (`update_not_requested`).** The client MUST update its receiving keys. Nothing requires a reply, so both `updatesNoResponse` and `updatesOwesResponse` conform. Aborting violates the update requirement.\n- **`request_update` = 1 (`update_requested`).** The client MUST update its receiving keys and MUST send its own KeyUpdate (with `update_not_requested`) before its next Application Data record. So only `updatesOwesResponse` conforms. The 2^48-1 epoch limit only restricts sending, and the situation record does not track epochs, so it does not change this.\n- **Any other value (2 or 255).** The client MUST terminate with `illegal_parameter`. Updating keys, owing a response, aborting with another alert, or aborting with no alert all violate this, so only `abortIllegalParameter` conforms.\n\nThe `SHOULD ignore update_requested` rule and the MUST NOT-send limit concern sending behavior the domain does not model, so they add no constraints here.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength, x.firstByte, x.reaction with\n  | .one, .b0, r   => r == .updatesNoResponse || r == .updatesOwesResponse\n  | .one, .b1, r   => r == .updatesOwesResponse\n  | .one, .b2, r   => r == .abortIllegalParameter\n  | .one, .b255, r => r == .abortIllegalParameter\n  | .zero, _, r    => r == .abortDecodeError\n  | .two, _, r     => r == .abortDecodeError\n```",
+ "input_tokens": 3174,
+ "output_tokens": 10261,
+ "cost_usd": 0.005287249999999999,
+ "seconds": 47.23
+}

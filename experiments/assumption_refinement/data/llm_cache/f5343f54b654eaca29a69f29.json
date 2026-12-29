@@ -1,0 +1,15 @@
+{
+ "key": "f5343f54b654eaca29a69f29",
+ "purpose": "stage_c:SecondClientHello:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10107,
+ "text": "The second ClientHello must repeat the first unchanged, except for the modifications the RFC lists. Those are:\n\n- **key_share:** if the HelloRetryRequest supplied a `key_share`, the list is replaced by a single entry for the indicated group. Otherwise the list must be unchanged. \"Other changes\" are allowed only through future extensions present in the HelloRetryRequest, and none is involved here, so they violate the rule.\n- **cookie:** if the HelloRetryRequest provided a cookie, the client includes it. The RFC says \"the same ClientHello without modification,\" so the cookie must carry the received contents. Otherwise no cookie may be added.\n- **random and legacy_session_id:** neither has a listed exception, so both must be unchanged.\n- **cipher_suites:** no listed exception, so it must be unchanged.\n- **padding:** adding, removing, or resizing is optional, so it never violates.\n- **early_data and pre_shared_key:** the domain excludes them, so they impose no constraint.\n\nThe RFC's abort rules (such as the MAY abort on unsupported extensions) govern the client's response to the server, not the content of the second ClientHello, so they add no constraint here.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  let randomOk : Bool := x.sameRandom\n  let sessionOk : Bool := x.sameSessionId\n  let suitesOk : Bool := x.sameSuites\n  let keyOk : Bool :=\n    match x.keyShare with\n    | SecondClientHello.KeyShare.unchanged => !x.retryHasKeyShare\n    | SecondClientHello.KeyShare.singleForSelected => x.retryHasKeyShare\n    | SecondClientHello.KeyShare.otherChange => false\n  let cookieOk : Bool :=\n    if x.retryHasCookie then\n      x.cookie == SecondClientHello.Cookie.copied\n    else\n      x.cookie == SecondClientHello.Cookie.absent\n  randomOk && sessionOk && suitesOk && keyOk && cookieOk\n```",
+ "input_tokens": 4505,
+ "output_tokens": 3128,
+ "cost_usd": 0.00173368,
+ "seconds": 17.17
+}

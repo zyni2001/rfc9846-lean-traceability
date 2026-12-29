@@ -1,0 +1,15 @@
+{
+ "key": "26108a89dbd40022ea4bb368",
+ "purpose": "stage_c:HelloExtensions:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4449,
+ "text": "## Permitted behaviors, by situation\n\n**1. ClientHello with `supported_versions` (0x0304).** This is the TLS 1.3 attempt. Section 9.2 says `supported_versions` is REQUIRED in every ClientHello, so `supportedVersions = true` is mandatory.\n\n**2. Duplicate extension types.** Section 4.2 says there MUST NOT be more than one extension of the same type in an extension block. So `duplicateType = false` is mandatory.\n\n**3. `pre_shared_key` present.** Section 4.2.11 says it MUST be the last extension, so `pskNotLast = false` is mandatory. Section 9.2 says `psk_key_exchange_modes` is REQUIRED for PSK key agreement, so `pskModes` must be present. `pre_shared_key` may be sent with or without `key_share`/`supported_groups`, since PSK-only (`psk_ke`) is allowed. Its `key_share` and `supported_groups` are otherwise constrained by the rules below.\n\n**4. No `pre_shared_key`.** Section 9.2 says the ClientHello MUST contain both `signature_algorithms` and `supported_groups`. `signature_algorithms` is required here because certificate authentication is the only remaining mode.\n\n**5. `supported_groups` and `key_share` together.** Section 9.2 says that if either is present, the other MUST also be present. An empty `key_share` list is permitted, so `keyShare = true` with no groups is a valid case only if `supportedGroups` is also true. Absence of both is allowed only in the PSK case from item 3.\n\n**6. Not encoded.** The `server_name` requirement has no field in `HelloExtensions`, so it cannot be expressed. The `missing_extension` abort rule applies to servers, not to a client's ClientHello, so it does not change `S`. SHOULD clauses (such as the server's `server_name` response) are non-mandatory and do not affect `S`.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  x.supportedVersions\n  && !x.duplicateType\n  && !x.pskNotLast\n  && (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups))\n  && (x.supportedGroups == x.keyShare)\n  && (!x.preSharedKey || x.pskModes)\n```",
+ "input_tokens": 2651,
+ "output_tokens": 4088,
+ "cost_usd": 0.002574,
+ "seconds": 19.54
+}

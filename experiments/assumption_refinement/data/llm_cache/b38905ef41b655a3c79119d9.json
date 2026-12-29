@@ -1,0 +1,15 @@
+{
+ "key": "b38905ef41b655a3c79119d9",
+ "purpose": "stage_c:KeyUpdateReceive:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6206,
+ "text": "**Permitted reactions, by situation** (the KeyUpdate arrives after the server's Finished, so the \"before Finished\" rule never applies):\n\n- **Body length 0 or 2:** The KeyUpdate struct is exactly one byte, so the message is malformed. The RFC's `decode_error` alert covers an incorrect length, so the client must send `decode_error` and close. Every other reaction violates a mandatory rule.\n- **Body length 1, first byte 0 (`update_not_requested`):** The client MUST update its receiving keys. It owes no response, so only `updatesNoResponse` conforms.\n- **Body length 1, first byte 1 (`update_requested`):** The client MUST update its receiving keys and MUST send its own KeyUpdate (with `update_not_requested`) before its next Application Data. Only `updatesOwesResponse` conforms. The send-limit exception needs the epoch count, which the domain does not model.\n- **Body length 1, first byte 2 or 255:** The client MUST terminate with `illegal_parameter`. Only `abortIllegalParameter` conforms.\n\nI read \"terminate the connection with an X alert\" as requiring that the fatal alert X be sent before closing, per the RFC's rule that an implementation must send the appropriate alert before closing on a fatal condition. Sending a different alert or no alert therefore violates the rule.\n\n```lean\ndef keyUpdatePermits (b : KeyUpdateReceive.BodyLength)\n    (f : KeyUpdateReceive.FirstByte) (r : KeyUpdateReceive.Reaction) : Bool :=\n  match b with\n  | .zero | .two => r == .abortDecodeError\n  | .one =>\n    match f with\n    | .b0 => r == .updatesNoResponse\n    | .b1 => r == .updatesOwesResponse\n    | .b2 | .b255 => r == .abortIllegalParameter\n\ndef S (x : KeyUpdateReceive) : Bool :=\n  keyUpdatePermits x.bodyLength x.firstByte x.reaction\n```",
+ "input_tokens": 3175,
+ "output_tokens": 6801,
+ "cost_usd": 0.00355821,
+ "seconds": 31.91
+}

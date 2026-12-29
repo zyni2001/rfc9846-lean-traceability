@@ -1,0 +1,15 @@
+{
+ "key": "af301e4563bf5664ea6bf67e",
+ "purpose": "stage_c:CcsReceive:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15635,
+ "text": "The RFC gives three cases for a change_cipher_spec record received after the first ClientHello:\n\n- **Before the peer's Finished, plain record with payload 0x01** (`awaitingServerHello` or `beforeServerFinished`, not protected, single byte 0x01): the implementation \"MUST simply drop it without further processing.\" Only `drops` conforms.\n- **Before the peer's Finished, any other record** (protected, or payload other than 0x01): the implementation \"MUST abort the handshake with an 'unexpected_message' alert.\" Under §6.2, \"abort with an X alert\" means the implementation MUST send X if it sends any alert. So sending no alert is allowed, and so is X. Any other alert does not conform, and neither does dropping the record.\n- **After the peer's Finished** (`afterServerFinished`): the record \"MUST be treated as an unexpected record type,\" and an unexpected record type requires terminating \"with an 'unexpected_message' alert.\" The same §6.2 rule applies, so `abortUnexpectedMessage` and `abortNoAlert` conform, and `drops` and `abortOtherAlert` do not.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  let abortOk : Bool :=\n    x.reaction == .abortUnexpectedMessage || x.reaction == .abortNoAlert\n  match x.phase with\n  | .afterServerFinished => abortOk\n  | .awaitingServerHello | .beforeServerFinished =>\n    if x.isProtected || !x.singleByteOne then abortOk\n    else x.reaction == .drops\n```",
+ "input_tokens": 6191,
+ "output_tokens": 2686,
+ "cost_usd": 0.0015293499999999999,
+ "seconds": 15.51
+}

@@ -1,0 +1,15 @@
+{
+ "key": "d8ae4423e1c95ef391f1ea0b",
+ "purpose": "stage_e_refine:RetryRequest",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 9968,
+ "text": "The two rule-level errors behind the counterexamples are:\n\n1. **No-change rule.** An HRR with no cookie and no key_share request changes nothing in the ClientHello, whatever its version selection. The earlier rule applied this only when the version was tls13, which missed the `absent` and `other` cases.\n2. **Precedence of the second-HRR rule.** Receiving a second HRR mandates `unexpected_message` regardless of the other checks, so it is evaluated first. The earlier code checked the legacy echo first.\n\nUnnamed aborts (suite not offered, unusable version) remain open as to alert, so any abort reaction conforms there. Aborts where the RFC names an alert conform only with that alert.\n\n```lean\ndef isAbort : RetryRequest.Reaction → Bool\n  | .sendsSecondHello => false\n  | _ => true\n\n/-- The HelloRetryRequest would leave the ClientHello unchanged: it carries no cookie and requests no key_share. -/\ndef noChange (x : RetryRequest) : Bool :=\n  x.hasCookie == false && x.keyShare == RetryRequest.KeyShare.absent\n\n/-- The alert the RFC names for this situation, if any. The second-HRR rule takes precedence over the other checks. -/\ndef requiredAlert (x : RetryRequest) : Option RetryRequest.Reaction :=\n  if x.secondRetry == true then\n    some RetryRequest.Reaction.abortUnexpectedMessage\n  else if x.echoMatches == false then\n    some RetryRequest.Reaction.abortIllegalParameter\n  else if x.keyShare == RetryRequest.KeyShare.alreadyShared\n       || x.keyShare == RetryRequest.KeyShare.notOffered then\n    some RetryRequest.Reaction.abortIllegalParameter\n  else if noChange x then\n    some RetryRequest.Reaction.abortIllegalParameter\n  else none\n\n/-- Situations in which the RFC mandates that the client abort. -/\ndef mustAbort (x : RetryRequest) : Bool :=\n  x.suiteOffered == false\n  || x.version == RetryRequest.Version.absent\n  || x.version == RetryRequest.Version.other\n  || (requiredAlert x).isSome\n\ndef S (x : RetryRequest) : Bool :=\n  match requiredAlert x with\n  | some a => x.reaction == a\n  | none =>\n    if mustAbort x then isAbort x.reaction\n    else x.reaction == RetryRequest.Reaction.sendsSecondHello\n```",
+ "input_tokens": 4678,
+ "output_tokens": 14882,
+ "cost_usd": 0.008376399999999999,
+ "seconds": 67.33
+}

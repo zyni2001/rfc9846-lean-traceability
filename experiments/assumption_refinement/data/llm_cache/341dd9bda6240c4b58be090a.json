@@ -1,0 +1,15 @@
+{
+ "key": "341dd9bda6240c4b58be090a",
+ "purpose": "stage_c:CompatibilityMode:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13306,
+ "text": "The Boolean `S` below encodes these mandatory clauses:\n\n- **legacy_session_id (4.2.2):** \"In compatibility mode, this field MUST be non-empty.\" Outside compatibility mode, \"Otherwise, it MUST be set as a zero-length list.\" The SHOULD to echo a cached ID does not override the MUST, so a non-compatibility-mode client that sends the cached value violates the rule.\n- **Fresh value (4.2.2):** \"a client not offering a pre-TLS 1.3 session MUST generate a new 32-byte value.\" So in compatibility mode without a cached session, the field must be `fresh32`. With a cached session, any non-empty value conforms, since using the cached value is only a SHOULD.\n- **Dummy change_cipher_spec (E.4):** a client in compatibility mode that does not offer early data sends the dummy record immediately before its second flight. The domain's `sendsCcs` describes exactly this case, so compatibility mode requires `sendsCcs = true`. Outside compatibility mode, sending or not sending the record is unconstrained, since Section 5 lets either side send it at any time.\n\nThe excerpt contains no abort or early-data situation, so `S` encodes no abort clause and no early-data condition.\n\n```lean\ndef S (x : CompatibilityMode) : Bool :=\n  let sidEmpty := x.sessionId == CompatibilityMode.SessionId.empty\n  let sidFresh := x.sessionId == CompatibilityMode.SessionId.fresh32\n  -- compatibility mode: non-empty ID (MUST), fresh 32-byte ID if no cached session (MUST),\n  -- and the dummy change_cipher_spec before the second flight (E.4)\n  (!x.compatMode || (!sidEmpty && (x.hasCachedOldSession || sidFresh) && x.sendsCcs)) &&\n  -- outside compatibility mode: zero-length legacy_session_id (MUST)\n  (x.compatMode || sidEmpty)\n```",
+ "input_tokens": 5526,
+ "output_tokens": 5533,
+ "cost_usd": 0.0029467699999999996,
+ "seconds": 26.94
+}

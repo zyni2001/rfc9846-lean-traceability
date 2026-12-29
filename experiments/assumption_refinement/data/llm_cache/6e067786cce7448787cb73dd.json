@@ -1,0 +1,15 @@
+{
+ "key": "6e067786cce7448787cb73dd",
+ "purpose": "stage_c:CcsReceive:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4538,
+ "text": "The RFC text gives three mandatory cases for a change_cipher_spec record that arrives after the first ClientHello:\n\n1. **Unprotected, single byte 0x01, before the server's Finished** (`awaitingServerHello` or `beforeServerFinished`): the client MUST simply drop the record. Aborting is not a permitted alternative, so only `.drops` conforms.\n2. **Unprotected, single byte 0x01, after the server's Finished**: the record is treated as an unexpected record type, so the client MUST terminate with an `unexpected_message` alert. Only `.abortUnexpectedMessage` conforms.\n3. **Protected, or any other payload** (any change_cipher_spec value other than the unprotected single byte 0x01): the client MUST abort with `unexpected_message`, in every phase. Only `.abortUnexpectedMessage` conforms.\n\nThe RFC does not permit any other reaction in these cases. It names the alert, so `.abortNoAlert` and `.abortOtherAlert` violate it. Nothing in the text makes the phase-dependent rules optional, so no other behavior is allowed.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  if x.isProtected || !x.singleByteOne then\n    -- protected, or any other change_cipher_spec value: MUST abort with unexpected_message\n    x.reaction == .abortUnexpectedMessage\n  else\n    match x.phase with\n    -- unprotected 0x01 after the peer's Finished: unexpected record type, MUST abort with unexpected_message\n    | .afterServerFinished => x.reaction == .abortUnexpectedMessage\n    -- unprotected 0x01 before the peer's Finished: MUST simply drop it\n    | _ => x.reaction == .drops\n```",
+ "input_tokens": 2516,
+ "output_tokens": 4374,
+ "cost_usd": 0.0023367900000000005,
+ "seconds": 21.81
+}

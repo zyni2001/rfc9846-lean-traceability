@@ -1,0 +1,15 @@
+{
+ "key": "6d7b313c299f7728b669354f",
+ "purpose": "stage_c:CompatibilityMode:weaken-strengthen:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 9755,
+ "text": "The ClientHello rules for `legacy_session_id` are the only mandatory requirements in this section that the domain can express:\n\n- **Compatibility mode (`compatMode = true`):** the field MUST be non-empty. A client not offering a pre-TLS 1.3 session MUST generate a new 32-byte value. So `cachedValue` requires that a cached session exists, and `fresh32` is always allowed. `otherNonEmpty` is rejected, because a client that is not resending its cached ID must send a newly generated 32-byte value, and this constructor does not guarantee that.\n- **Outside compatibility mode:** the \"Otherwise\" clause makes a zero-length field mandatory. This conflicts with the SHOULD to send a cached ID, and I resolve the conflict in favor of the MUST. A client that sends its cached ID outside compatibility mode is therefore rejected. If you read the SHOULD as overriding, change the `false` branch to accept `cachedValue` when `hasCachedOldSession` holds.\n- **`sendsCcs`:** this section imposes no mandatory requirement on the dummy change_cipher_spec, so the definition ignores it.\n\nI checked the draft against the method. It rejects no permitted behavior, since the SHOULD departures (such as a non-offering client that sends `fresh32` while holding a cached ID) are accepted. It also rejects no prohibited behavior, since every MUST here is enforced.\n\n```lean\ndef S (x : CompatibilityMode) : Bool :=\n  match x.compatMode with\n  | true =>\n    match x.sessionId with\n    | .empty => false\n    | .cachedValue => x.hasCachedOldSession\n    | .fresh32 => true\n    | .otherNonEmpty => false\n  | false =>\n    match x.sessionId with\n    | .empty => true\n    | _ => false\n```",
+ "input_tokens": 4377,
+ "output_tokens": 6535,
+ "cost_usd": 0.00343647,
+ "seconds": 30.63
+}

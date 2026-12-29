@@ -1,0 +1,15 @@
+{
+ "key": "059a8b871c040cf495f5836b",
+ "purpose": "stage_c:HelloAfterRetry:weaken-strengthen:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5197,
+ "text": "**Mandatory rules that apply to this situation:**\n\n- **Cipher suite (RFC 4.2.4):** \"Upon receiving the ServerHello, clients MUST check that the cipher suite supplied in the ServerHello is the same as that in the HelloRetryRequest and otherwise abort the handshake with an 'illegal_parameter' alert.\" A mismatch therefore requires `abortIllegalParameter`.\n- **Group (RFC 4.2.8, via the domain's `groupMatches` field):** a server share whose group does not match the required group is an `illegal_parameter` violation. The required alert is `illegal_parameter`, so a mismatch requires `abortIllegalParameter`.\n- **Matching case:** when both checks pass, the RFC imposes no mandatory continue-or-abort choice, so any reaction conforms. Continuing is permitted, and aborting is also permitted because the RFC leaves it open.\n\n**Weakening and strengthening checks:**\n- A first draft that required `continues` whenever both checks passed was too strict, since the RFC does not mandate continuing. I weakened it to allow every reaction in that case.\n- A first draft that let any abort satisfy a mismatch was too weak, since the RFC names `illegal_parameter`. I strengthened it so only `abortIllegalParameter` conforms to a mismatch.\n- `retryHadKeyShare` is already reflected in `groupMatches`, so it does not need a separate check.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if (x.groupMatches && x.suiteMatches) = true then\n    true\n  else\n    x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter\n```",
+ "input_tokens": 2870,
+ "output_tokens": 6365,
+ "cost_usd": 0.0033360200000000003,
+ "seconds": 31.7
+}

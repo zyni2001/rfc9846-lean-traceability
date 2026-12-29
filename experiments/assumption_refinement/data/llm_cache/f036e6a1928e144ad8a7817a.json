@@ -1,0 +1,15 @@
+{
+ "key": "f036e6a1928e144ad8a7817a",
+ "purpose": "stage_c:KeyShareOffer:policy-split:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 12005,
+ "text": "The RFC's client-side mandatory rules that the domain can express are:\n\n- **supported_groups syntax:** `named_group_list<2..2^16-1>` with 2-byte entries gives 1 to 32767 groups, and each group value fits in 16 bits.\n- **client_shares syntax:** each KeyShareEntry is at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of `key_exchange`), so `client_shares<0..2^16-1>` allows at most 13107 entries. Each group value fits in 16 bits.\n- **No duplicates:** \"named_group_list MUST NOT contain any duplicate entries\", and \"Clients MUST NOT offer multiple KeyShareEntry values for the same group\".\n- **Shares follow supported_groups:** each share \"MUST correspond to a group offered in supported_groups\" and \"MUST appear in the same order\". Together with the rule against groups not listed, this means `shares` is a subsequence of `supported`. A non-contiguous subset is allowed, and an empty `shares` list is allowed.\n\nLeft out, because the domain cannot express them or the RFC does not state them as client MUSTs here:\n\n- key_exchange generation and key share reuse,\n- HelloRetryRequest handling,\n- the client's conduct on information from `supported_groups` (it is not a MUST NOT in this form),\n- the server's optional checks and `illegal_parameter` aborts,\n- the SHOULD and RECOMMENDED guidance.\n\n```lean\ndef noDup : List Nat → Bool\n  | [] => true\n  | x :: xs => !(xs.contains x) && noDup xs\n\n/-- `xs` is a subsequence of `ys` (order preserved, gaps allowed). -/\ndef isSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | x :: xs, y :: ys => if x == y then isSubseq xs ys else isSubseq (x :: xs) ys\n\ndef S (x : KeyShareOffer) : Bool :=\n  -- named_group_list<2..2^16-1>: 2 bytes per group, so 1..32767 groups\n  (decide (1 ≤ x.«supported».length) && decide (x.«supported».length ≤ 32767)) &&\n  -- client_shares<0..2^16-1>: each KeyShareEntry is at least 5 bytes, so at most 13107 entries\n  decide (x.«shares».length ≤ 13107) &&\n  -- NamedGroup is a 16-bit value\n  x.«supported».all (fun g => decide (g < 65536)) &&\n  x.«shares».all (fun g => decide (g < 65536)) &&\n  -- supported_groups MUST NOT contain duplicate entries\n  noDup x.«supported» &&\n  -- each share MUST correspond to a supported group, in the same order (empty list allowed)\n  isSubseq x.«shares» x.«supported» &&\n  -- MUST NOT offer multiple KeyShareEntry values for the same group\n  noDup x.«shares»\n```",
+ "input_tokens": 5343,
+ "output_tokens": 5780,
+ "cost_usd": 0.003958400000000001,
+ "seconds": 28.73
+}

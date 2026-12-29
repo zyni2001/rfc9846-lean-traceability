@@ -1,0 +1,15 @@
+{
+ "key": "253180762deac8b3b5bb2ada",
+ "purpose": "stage_c:SignatureCheck:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6529,
+ "text": "The client-side mandatory rules for a received CertificateVerify come from the receiver paragraph: the client MUST verify the signature, and if verification fails it MUST terminate the handshake with a `decrypt_error` alert. The signature only counts as valid if it verifies, the scheme fits the end-entity key, and the scheme is not SHA-1, since the RFC says SHA-1 signatures \"are not valid for CertificateVerify signatures.\" So a SHA-1 or key-incompatible signature is treated as a failed verification, and only `abortDecryptError` conforms in that case.\n\nThe RFC gives no client-side mandate to accept a valid signature, so I treat every reaction as conforming when the signature is valid. The `offered` field is not used: the \"MUST be one offered\" rule binds the server, and the client has no mandatory rule about it.\n\n```lean\n/-- The signature is valid for the client: it verifies, the scheme fits the key,\n    and the scheme is not SHA-1 (SHA-1 is not valid for CertificateVerify). -/\ndef sigValid (x : SignatureCheck) : Bool :=\n  x.verifies && x.fitsKey && !(x.scheme == SignatureCheck.Scheme.sha1Legacy)\n\n/-- Clients MUST verify the signature; if verification fails, they MUST terminate\n    the handshake with a decrypt_error alert. Otherwise no mandatory rule is violated. -/\ndef S (x : SignatureCheck) : Bool :=\n  sigValid x || (x.reaction == SignatureCheck.Reaction.abortDecryptError)\n```\n\n```lean\ndef sigValid (x : SignatureCheck) : Bool :=\n  x.verifies && x.fitsKey && !(x.scheme == SignatureCheck.Scheme.sha1Legacy)\n\ndef S (x : SignatureCheck) : Bool :=\n  sigValid x || (x.reaction == SignatureCheck.Reaction.abortDecryptError)\n```",
+ "input_tokens": 3267,
+ "output_tokens": 6059,
+ "cost_usd": 0.0031869900000000002,
+ "seconds": 28.85
+}

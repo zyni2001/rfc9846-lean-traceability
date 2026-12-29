@@ -1,0 +1,15 @@
+{
+ "key": "dd989c151529d89268bae5db",
+ "purpose": "stage_c:CcsReceive:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15635,
+ "text": "The RFC's mandatory rules, applied to the four combinations of record shape and phase, give these outcomes:\n\n- **Unencrypted `0x01` before the peer's Finished** (`awaitingServerHello` or `beforeServerFinished`): the client MUST drop it without further processing. Any abort violates this rule.\n- **Unencrypted `0x01` after the peer's Finished** (`afterServerFinished`): the RFC says a change_cipher_spec received after the peer's Finished \"MUST be treated as an unexpected record type,\" and an unexpected record type requires terminating the connection with `unexpected_message`. Dropping violates this rule.\n- **Protected change_cipher_spec, or any other change_cipher_spec value**, in any phase: the client MUST abort the handshake with `unexpected_message`.\n\nSection 6.2 defines \"abort ... with an X alert\" as \"MUST send alert X if it sends any alert.\" An endpoint may therefore send no alert at all, so `abortNoAlert` conforms. Sending a different alert (`abortOtherAlert`) violates the rule. Because the RFC uses only mandatory language for these cases, the SHOULD in Section 6.2 about sending a fatal alert does not change the verdict.\n\nThe definition below encodes this. The first branch handles the drop case. The else branch requires an abort with `unexpected_message` or with no alert, which covers all remaining cases.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  let unencryptedOne := !x.isProtected && x.singleByteOne\n  let beforeFinished := x.phase == .awaitingServerHello || x.phase == .beforeServerFinished\n  if unencryptedOne && beforeFinished then\n    x.reaction == .drops\n  else\n    x.reaction == .abortUnexpectedMessage || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6198,
+ "output_tokens": 3865,
+ "cost_usd": 0.0021202499999999997,
+ "seconds": 18.04
+}

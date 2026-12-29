@@ -1,0 +1,15 @@
+{
+ "key": "f91afcdd41c917c53f5e9965",
+ "purpose": "stage_c:ProtectedRecord:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5235,
+ "text": "The relation depends on three mandatory rules in Section 5.4. The receiver scans for the content type, so the scan result and the length bound each constrain the reaction.\n\n1. **No non-zero octet found.** If the cleartext is all zeros, the receiver \"MUST terminate the connection with an `unexpected_message` alert.\" I read `.undefined` as this scan-failure case.\n2. **Zero-length Handshake or Alert.** Receiving these \"MUST\" be treated the same way, so the reaction must be `abortUnexpectedMessage`.\n3. **Inner size bound.** The full TLSInnerPlaintext \"MUST NOT exceed 2^14 + 1 octets,\" where the length is content + 1 type octet + padding. No extension reduces the limit here. The record layer's defined response to an oversize record is `record_overflow`, so an overlong record requires `abortRecordOverflow`.\n\nEverything else is permitted or left open. Zero-length Application Data is allowed, padding is optional, and a SHOULD or RECOMMENDED deviation conforms. Because the rules are independent, if two of them apply and demand different reactions, no reaction satisfies both, and `S` returns `false`.\n\n```lean\n/-- Inner plaintext length: content, then the type octet, then padding. -/\ndef innerLength (x : ProtectedRecord) : Nat :=\n  x.contentLength + 1 + x.paddingLength\n\n/-- Section 5.4: the receiver must terminate with `unexpected_message` when\n    (a) no non-zero octet is found in the cleartext, or\n    (b) a Handshake or Alert record has zero-length content. -/\ndef mustAbortUnexpected (x : ProtectedRecord) : Bool :=\n  (x.type == ProtectedRecord.Type_.undefined) ||\n  ((x.type == ProtectedRecord.Type_.handshake || x.type == ProtectedRecord.Type_.alert)\n    && x.contentLength == 0)\n\n/-- Section 5.4: the full TLSInnerPlaintext MUST NOT exceed 2^14 + 1 octets. -/\ndef overflowsInnerLimit (x : ProtectedRecord) : Bool :=\n  decide (innerLength x > 2 ^ 14 + 1)\n\n/-- S x = true iff the client's reaction violates no mandatory rule of RFC 9846 Section 5.4. -/\ndef S (x : ProtectedRecord) : Bool :=\n  let unexpectedOk :=\n    if mustAbortUnexpected x then\n      x.reaction == ProtectedRecord.Reaction.abortUnexpectedMessage\n    else true\n  let overflowOk :=\n    if overflowsInnerLimit x then\n      x.reaction == ProtectedRecord.Reaction.abortRecordOverflow\n    else true\n  unexpectedOk && overflowOk\n```",
+ "input_tokens": 2793,
+ "output_tokens": 9802,
+ "cost_usd": 0.005053749999999999,
+ "seconds": 47.46
+}

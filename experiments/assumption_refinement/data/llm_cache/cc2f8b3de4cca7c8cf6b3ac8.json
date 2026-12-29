@@ -1,0 +1,15 @@
+{
+ "key": "cc2f8b3de4cca7c8cf6b3ac8",
+ "purpose": "stage_c:SignatureCheck:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6644,
+ "text": "**Permitted behaviors, by situation**\n\nThe receiver rules are: verify the signature (MUST), and if verification fails, terminate the handshake with a `decrypt_error` alert (MUST). Verification is treated as successful only when the scheme is usable for CertificateVerify, the scheme fits the end-entity key, and the signature verifies.\n\n1. **Signature is valid** (scheme is a TLS 1.3 handshake-signature scheme, fits the key, and verifies). Any reaction conforms, since no mandatory rule forbids continuing or aborting for other reasons.\n2. **Scheme is `sha1Legacy`.** The RFC says SHA-1 MUST NOT be used in CertificateVerify and is \"not valid for CertificateVerify signatures,\" so verification fails even if the bits check out. The client must abort with `decrypt_error`. Accepting, or aborting with any other alert or no alert, violates the rule.\n3. **Scheme is `pkcs1Sha2`.** RSASSA-PKCS1-v1_5 schemes are defined only for certificate signatures, not for handshake messages (RFC 8446 §4.2.3, which is outside the excerpt given; I am relying on it here). Verification therefore fails, and the client must abort with `decrypt_error`.\n4. **Scheme does not fit the key, or the signature does not verify.** Verification fails. The client must abort with `decrypt_error`.\n5. **`offered` is irrelevant to the client.** The \"MUST be one offered in signature_algorithms\" rule binds the server, so the client's reaction is not constrained by that field.\n\nUnder these rules, when verification fails the only conforming reaction is `abortDecryptError`. Accepting, or aborting with `illegal_parameter`, another alert, or no alert, is a violation.\n\n```lean\ndef sigValid (x : SignatureCheck) : Bool :=\n  x.verifies && x.fitsKey && (x.scheme == SignatureCheck.Scheme.modern)\n\ndef S (x : SignatureCheck) : Bool :=\n  if sigValid x then true\n  else x.reaction == SignatureCheck.Reaction.abortDecryptError\n```",
+ "input_tokens": 3298,
+ "output_tokens": 7135,
+ "cost_usd": 0.0037254899999999997,
+ "seconds": 34.95
+}

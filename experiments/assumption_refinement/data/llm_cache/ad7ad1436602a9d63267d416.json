@@ -1,0 +1,15 @@
+{
+ "key": "ad7ad1436602a9d63267d416",
+ "purpose": "stage_c:ClientCertificate:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6657,
+ "text": "The excerpt is the client-certificate text from RFC 8446 §4.4.2 and §4.5.1. I formalize it as written, since the RFC number in the request doesn't match the text.\n\nEach clause maps to a conjunct of `S`:\n\n- **Certificate presence (§4.5.1):** The client MUST send a Certificate message if and only if the server sent a CertificateRequest. So when `requested` is false, the certificate must be `omitted`.\n- **No suitable certificate (§4.5.1):** When a CertificateRequest arrives and no suitable certificate is available, the client MUST send an empty certificate list. So when `requested` is true and `suitable` is false, the certificate must be `emptyList`.\n- **Suitable certificate:** The RFC does not require a non-empty list here, so sending either `emptyList` or `nonEmptyList` conforms.\n- **Finished (§4.5.1):** A Finished message MUST be sent regardless of whether the Certificate message is empty, so `sendsFinished` must be `true`.\n- **CertificateVerify:** The excerpt doesn't include this rule. I'm taking it from RFC 8446 §4.4.3 from memory: a client MUST send CertificateVerify whenever it authenticates with a certificate, meaning the Certificate message is non-empty. I've encoded the rule as `sendsCertificateVerify` being true exactly when the certificate is `nonEmptyList`. Check this against §4.4.3 before relying on it.\n\nNot modeled: the requirement that the end-entity certificate come first, the extension correspondence rule, and the certificate-type and RawPublicKey constraints. These depend on data the domain doesn't carry.\n\n```lean\ndef clientCertificateOk (x : ClientCertificate) : Bool :=\n  if x.requested then\n    (x.certificate != ClientCertificate.Certificate.omitted) &&\n    (x.suitable || x.certificate == ClientCertificate.Certificate.emptyList)\n  else\n    x.certificate == ClientCertificate.Certificate.omitted\n\ndef certificateVerifyOk (x : ClientCertificate) : Bool :=\n  x.sendsCertificateVerify == (x.certificate == ClientCertificate.Certificate.nonEmptyList)\n\ndef S (x : ClientCertificate) : Bool :=\n  clientCertificateOk x && certificateVerifyOk x && x.sendsFinished\n```",
+ "input_tokens": 3240,
+ "output_tokens": 3834,
+ "cost_usd": 0.0020746000000000002,
+ "seconds": 20.71
+}

@@ -1,0 +1,15 @@
+{
+ "key": "0c2d3f036365d8838d84bd68",
+ "purpose": "stage_c:SignatureOffer:policy-split:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16652,
+ "text": "The model treats `S` as the set of client offers that break none of these rules:\n\n| Rule | Source | Encoding |\n|---|---|---|\n| The list is non-empty (`<2..2^16-2>` bytes, 2 bytes per scheme). | §4.3.3, syntax | `1 ≤ length` |\n| The list fits in the extension. | §4.3, `extension_data<0..2^16-1>` | `length ≤ 32766` |\n| Unallocated deprecated TLS 1.2 pairs \"MUST NOT be offered or negotiated by any implementation\". | §4.3.3 | no category 3 |\n| Legacy SHA-1 schemes MUST be listed after all other algorithms. | §4.3.3 | after the first category 2, every entry is category 2 |\n\n**The upper bound:** the list's own bound would allow 32767 entries (65534 bytes). With its 2-byte length prefix that is 65536 bytes, which does not fit in `extension_data`. This limit comes from the `Extension` structure, which is not in the excerpt you gave. The limit on the whole ClientHello extension block depends on which other extensions are sent, so I did not encode it.\n\n**Left open:**\n- Whether to offer SHA-1 schemes at all. \"Endpoints SHOULD NOT negotiate these\" is only a SHOULD, and offering them is permitted.\n- Offering RSASSA-PKCS1-v1_5 with SHA-2 (category 1), which is allowed for backward compatibility. It may appear anywhere before the SHA-1 entries.\n- Preference order among all non-SHA-1 schemes, and repeated entries.\n- Whether the list must contain any particular scheme. The excerpt states no such requirement for the offer.\n\nCategories above 3 are not defined by your domain, so I add no rule for them. They still count as \"other algorithms\" for the SHA-1 ordering rule. I have not compiled the code.\n\n```lean\n/-- Largest number of entries that can be encoded: the 2-byte list length plus\n    2 bytes per entry must fit in `extension_data<0..2^16-1>`. -/\ndef maxSchemes : Nat := 32766\n\n/-- Legacy SHA-1 schemes (category 2) come after all other algorithms:\n    once one appears, every later entry is also category 2. -/\ndef legacyLast : List Nat → Bool\n  | [] => true\n  | c :: rest =>\n    if c == 2 then rest.all (fun d => d == 2)\n    else legacyLast rest\n\ndef S (x : SignatureOffer) : Bool :=\n  -- syntax: supported_signature_algorithms<2..2^16-2>, within the extension limit\n  decide (1 ≤ x.schemes.length) &&\n  decide (x.schemes.length ≤ maxSchemes) &&\n  -- deprecated, unallocated TLS 1.2 pairs MUST NOT be offered\n  x.schemes.all (fun c => c != 3) &&\n  -- SHA-1 schemes MUST be listed as the lowest priority\n  legacyLast x.schemes\n```",
+ "input_tokens": 7015,
+ "output_tokens": 2578,
+ "cost_usd": 0.053836,
+ "seconds": 21.23
+}

@@ -1,0 +1,15 @@
+{
+ "key": "db99da8a491ef01bad29722f",
+ "purpose": "stage_c:AlertReceive:exceptions:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5644,
+ "text": "The formalization depends on three RFC 8446 rules for a received alert:\n\n- **close_notify** (§6): the client SHOULD indicate end-of-data. That is a SHOULD, so every reaction conforms.\n- **Error alerts** (§6): an alert listed in §6.2 MUST be treated as an error alert regardless of its level. Unknown alert types MUST also be treated as error alerts. Upon receipt, the client MUST NOT allow any further data to be sent or received, and SHOULD indicate an error to the application. The only reaction that meets the MUST NOT is `errorClose`. `endOfData` treats the alert as an orderly closure, which is not error treatment. `keepsReading` allows further data.\n- **Level** (§6): \"the 'level' field can safely be ignored,\" so `level` does not affect the result.\n\nThe domain has no field for the MUST to forget secrets from failed connections, so `S` cannot check it.\n\n```lean\n/-- Rule set for a received alert (RFC 8446, Section 6):\n    1. close_notify is a closure alert. It SHOULD signal end-of-data, which is\n       not mandatory, so every reaction conforms. Exception to rule 2.\n    2. Alerts listed in Section 6.2 (including user_canceled), and unknown codes,\n       MUST be treated as error alerts whatever the level. Error treatment means\n       abortive closure, so the MUST NOT allow further data to be sent or received\n       applies: the only conforming reaction is errorClose.\n    3. The level field can safely be ignored, so it does not affect conformance.\n    4. The MUST to forget secrets from failed connections, and the SHOULDs to\n       indicate an error to the application, are not observable in this domain\n       and are not checked. -/\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify => true\n  | .userCanceled => x.reaction == .errorClose\n  | .listedError => x.reaction == .errorClose\n  | .unknownCode => x.reaction == .errorClose\n```",
+ "input_tokens": 2961,
+ "output_tokens": 5487,
+ "cost_usd": 0.00289793,
+ "seconds": 27.62
+}

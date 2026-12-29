@@ -1,0 +1,15 @@
+{
+ "key": "ae74c39417f37f30bcc73a9c",
+ "purpose": "stage_c:ServerHelloChecks:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8544,
+ "text": "**Rules that bear on this situation** (TLS 1.3 client, no PSK, not an HRR, key_share present, no downgrade marker):\n\n1. **legacy_version** (§4.1.3): a client that receives a TLS 1.3 ServerHello whose legacy_version is not 0x0303 MUST abort with `protocol_version`. *Scope:* only TLS 1.3 ServerHellos, meaning those with supported_versions selecting 0x0304.\n2. **legacy_session_id_echo**: a mismatched echo MUST abort with `illegal_parameter`.\n3. **cipher_suite**: a suite that was not offered MUST abort with `illegal_parameter`.\n4. **legacy_compression_method**: a value other than 0 in a TLS 1.3 ServerHello MUST abort with `illegal_parameter`.\n5. **key_share group** (§4.2.8): a group the client did not send a share for MUST abort with `illegal_parameter`.\n6. **supported_versions**: \"All TLS 1.3 ServerHello messages MUST contain\" the extension. A ServerHello without it is not TLS 1.3, and the client offered only TLS 1.3, so it must not continue the TLS 1.3 handshake. A selected value other than 0x0304 is likewise not a TLS 1.3 handshake that can continue. The RFC names no alert for these cases, so any alert-bearing abort conforms.\n7. **Aborting** (§6): an abort means sending a fatal alert, so an abort with no alert violates the rule whenever an abort is required.\n\n**Exceptions and scope:**\n- The downgrade-marker rule does not apply because the marker is absent. The HelloRetryRequest and PSK rules do not apply either.\n- Rules 1–5 have no exceptions. When several apply at once, I take the first in field order, so rule 1 takes precedence over the others. This is my reading, since the RFC does not state a precedence.\n- If every check passes, the RFC does not require continuing, so every reaction conforms.\n\n```lean\ndef isAlertAbort : ServerHelloChecks.Reaction → Bool\n  | .abortIllegalParameter => true\n  | .abortProtocolVersion => true\n  | .abortOtherAlert => true\n  | _ => false\n\ndef S (x : ServerHelloChecks) : Bool :=\n  match x.version with\n  | ServerHelloChecks.Version.tls13 =>\n    if !(x.legacyVersion == ServerHelloChecks.LegacyVersion.v0303) then\n      x.reaction == ServerHelloChecks.Reaction.abortProtocolVersion\n    else if !(x.echoMatches && x.suiteOffered && x.compressionZero && x.groupShared) then\n      x.reaction == ServerHelloChecks.Reaction.abortIllegalParameter\n    else\n      true\n  | _ => isAlertAbort x.reaction\n```",
+ "input_tokens": 4143,
+ "output_tokens": 15040,
+ "cost_usd": 0.00768549,
+ "seconds": 66.87
+}

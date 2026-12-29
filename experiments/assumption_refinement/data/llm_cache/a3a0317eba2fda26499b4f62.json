@@ -1,0 +1,15 @@
+{
+ "key": "a3a0317eba2fda26499b4f62",
+ "purpose": "stage_c:ProtectedRecord:exceptions:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 21219,
+ "text": "## Rules and their exceptions\n\n1. **Zero-length Handshake or Alert content (§5.4, §5.1).** A record of type `handshake` or `alert` with `contentLength = 0` must terminate the connection with `unexpected_message`. The exceptions are Application Data, where zero-length content is permitted (MAY), and any padding, which does not change the rule. The client must therefore react with `abortUnexpectedMessage`, or with no alert (see rule 3).\n\n2. **Record size limit (§5.4, §5.1, §6.2).** The full TLSInnerPlaintext (content + type byte + padding) MUST NOT exceed 2^14 + 1 octets, so `contentLength + paddingLength ≤ 2^14`. A violation requires termination with `record_overflow`. The domain already excludes a reduced limit (no `record_size_limit`), so 2^14 is the bound.\n\n3. **Termination and alert semantics (§6.2).** \"Terminate with an X alert\" means the implementation MUST send X if it sends any alert. Sending no alert is therefore allowed, which corresponds to `abortNoAlert`. Any other alert, and accepting the record, violate the rule. When two rules demand different alerts, only `abortNoAlert` satisfies both. Plain \"terminate\" carries only a SHOULD, so omitting the alert conforms.\n\n4. **Accepting.** No mandatory rule forbids passing a valid record on, so `accepts` conforms whenever no termination rule applies.\n\nNot encoded, with reasons: the zero-padding requirement and the scan for a non-zero octet are sender rules or follow from the model (the type byte is non-zero, so the all-zero case cannot arise). Alert single-message and handshake boundary/alignment rules depend on content bytes that the domain does not model. The excerpt gives no mandatory receiver rule for change_cipher_spec or unknown content types. `bad_record_mac` applies only to failed deprotection, which is excluded.\n\n```lean\ndef demandedAlerts (x : ProtectedRecord) : List ProtectedRecord.Reaction :=\n  (if (x.«type» == .handshake || x.«type» == .alert) && x.contentLength == 0 then\n     [ProtectedRecord.Reaction.abortUnexpectedMessage]\n   else [])\n  ++\n  (if x.contentLength + x.paddingLength > 16384 then\n     [ProtectedRecord.Reaction.abortRecordOverflow]\n   else [])\n\ndef S (x : ProtectedRecord) : Bool :=\n  let ds := demandedAlerts x\n  if ds.isEmpty then true\n  else if x.reaction == .abortNoAlert then true\n  else ds.all (fun d => d == x.reaction)\n```",
+ "input_tokens": 8213,
+ "output_tokens": 12128,
+ "cost_usd": 0.00627019,
+ "seconds": 57.12
+}

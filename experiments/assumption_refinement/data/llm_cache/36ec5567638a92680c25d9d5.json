@@ -1,0 +1,15 @@
+{
+ "key": "36ec5567638a92680c25d9d5",
+ "purpose": "stage_c:HelloExtensions:weaken-strengthen:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4432,
+ "text": "The rules are keyed to the RFC's definition of an attempt: a ClientHello attempts TLS 1.3 exactly when it contains `supported_versions` with 0x0304. Outside an attempt, the RFC states no mandatory rule for these fields, so those behaviors conform. Inside an attempt, the RFC requires:\n\n- Without `pre_shared_key`, both `signature_algorithms` and `supported_groups`.\n- `supported_groups` and `key_share` present together or absent together. An empty share list is still \"present,\" so the flag is enough.\n- `psk_key_exchange_modes` whenever `pre_shared_key` is used.\n- `pre_shared_key` as the last extension. The RFC states this as a client MUST, and servers must reject violations.\n- No two extensions of the same type.\n\nThose five conditions are conjoined. I checked the draft against both directions: an empty `key_share` with `supported_groups` is accepted, a PSK-only hello with no groups or signature algorithms is accepted, and the attempt-free case is accepted. The `missing_extension` alert is a server action and does not affect the client's ClientHello, so it adds nothing to `S`.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- Mandatory rules apply to a ClientHello attempting TLS 1.3,\n  -- i.e. one containing supported_versions (RFC: \"considered to be attempting\").\n  if !x.supportedVersions then true\n  else\n    -- Without pre_shared_key, signature_algorithms and supported_groups are MUSTs.\n    let sigAndGroupsWithoutPsk : Bool :=\n      x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)\n    -- supported_groups MUST be accompanied by key_share, and vice versa.\n    let groupsIffKeyShare : Bool := x.supportedGroups == x.keyShare\n    -- psk_key_exchange_modes is REQUIRED for PSK key agreement.\n    let pskNeedsModes : Bool := !x.preSharedKey || x.pskModes\n    -- pre_shared_key MUST be the last extension.\n    let pskLast : Bool := !x.pskNotLast\n    -- No two extensions in a block may share a type.\n    let noDuplicateTypes : Bool := !x.duplicateType\n    sigAndGroupsWithoutPsk && groupsIffKeyShare && pskNeedsModes && pskLast && noDuplicateTypes\n```",
+ "input_tokens": 2653,
+ "output_tokens": 5702,
+ "cost_usd": 0.0030019699999999996,
+ "seconds": 27.36
+}

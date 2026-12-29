@@ -1,0 +1,15 @@
+{
+ "key": "068373e4ef7ad97f4ac39a5f",
+ "purpose": "stage_c:HelloExtensions:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23131,
+ "text": "The client's ClientHello violates a mandatory rule exactly when one of these holds:\n\n1. **supported_versions is always required.** Section 4.3.1 says it is \"REQUIRED for all ClientHello messages,\" so `supportedVersions = false` is a violation.\n2. **Attempt requirements.** A ClientHello with supported_versions 0x0304 that lacks pre_shared_key MUST contain both signature_algorithms and supported_groups. A PSK-carrying hello is exempt.\n3. **Pairing.** supported_groups and key_share MUST appear together (\"vice versa\"). An empty key_share list is permitted, so only presence is checked.\n4. **PSK requires modes.** A client offering pre_shared_key MUST also send psk_key_exchange_modes.\n5. **pre_shared_key must be last.** The client MUST place it last, so `pskNotLast` is a violation.\n6. **No duplicate types.** \"There MUST NOT be more than one extension of the same type.\"\n\nEverything else is permitted or unrepresented. The following are not violations: omitting psk_key_exchange_modes when no PSK is offered, sending extra non-PSK extensions, and sending or omitting SHOULD-level items. The server-side abort rules and the `server_name` rule are outside this domain, since the structure has no field for server_name and the rules govern servers. Key-exchange-mode requirements such as \"REQUIRED for DHE or ECDHE\" cannot be stated because the structure does not record the key exchange used.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- supported_versions is REQUIRED in every ClientHello (4.3.1)\n  x.supportedVersions\n  -- Attempt requirements, for a ClientHello offering 0x0304 without pre_shared_key (4.3.1)\n  && (!x.supportedVersions || x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups))\n  -- supported_groups and key_share must both be present or both absent (4.3.1)\n  && (!x.supportedVersions || x.supportedGroups == x.keyShare)\n  -- A client offering pre_shared_key MUST send psk_key_exchange_modes (4.3.9)\n  && (!x.preSharedKey || x.pskModes)\n  -- pre_shared_key MUST be the last extension (4.2 / 4.3)\n  && !x.pskNotLast\n  -- No two extensions of the same type (4.2 / 4.3)\n  && !x.duplicateType\n```\n\n```lean\n```",
+ "input_tokens": 8898,
+ "output_tokens": 5551,
+ "cost_usd": 0.0029902500000000003,
+ "seconds": 26.21
+}

@@ -1,0 +1,15 @@
+{
+ "key": "fffdb99f89c65554db4f62e4",
+ "purpose": "stage_c:HelloAfterRetry:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22484,
+ "text": "The RFC imposes two mandatory checks on the ServerHello after a HelloRetryRequest:\n\n1. **Cipher suite** (Section 4.2.3): \"Upon receiving the ServerHello, clients MUST check that the cipher suite supplied in the ServerHello is the same as that in the HelloRetryRequest and otherwise abort the handshake with an 'illegal_parameter' alert.\"\n2. **Group** (Section 4.3.8): when the HelloRetryRequest had a key_share, the client MUST abort with \"illegal_parameter\" if the ServerHello's group differs from the selected_group. When it had no key_share, `server_share` must still be \"in the same group as one of the client's shares,\" and `illegal_parameter` covers a field inconsistent with other fields. I therefore treat `groupMatches` as mandatory in both cases.\n\nSection 6.2 defines \"abort the handshake with an X alert\" as: the implementation \"MUST send alert X if it sends any alert.\" So an abort that sends no alert also satisfies the rule. The two acceptable reactions are `abortIllegalParameter` and `abortNoAlert`. `continues` and `abortOtherAlert` violate the rule.\n\nWhen both checks pass, no mandatory rule is triggered, so S is true for any reaction. The RFC does not explicitly mandate continuing in that case. If you want a valid ServerHello to require `continues`, add that clause.\n\n```lean\n/-- RFC 6.2: \"abort the handshake with an X alert\" means the implementation MUST send\n    alert X if it sends any alert, so sending no alert at all is also a conforming abort. -/\ndef abortsWithIllegalParameter (r : HelloAfterRetry.Reaction) : Bool :=\n  match r with\n  | HelloAfterRetry.Reaction.abortIllegalParameter => true\n  | HelloAfterRetry.Reaction.abortNoAlert => true\n  | _ => false\n\n/-- S x = true iff the client's reaction violates no mandatory rule of RFC 9846 for this situation. -/\ndef S (x : HelloAfterRetry) : Bool :=\n  -- Mandatory abort: cipher suite mismatch (Sec. 4.2.3) or group mismatch (Sec. 4.3.8,\n  -- for both the HRR-had-key_share and no-key_share cases).\n  let mustAbort : Bool := !x.suiteMatches || !x.groupMatches\n  -- If an abort is mandatory, the reaction must be an illegal_parameter abort (or silent abort).\n  -- Otherwise no mandatory rule applies and any reaction conforms.\n  !mustAbort || abortsWithIllegalParameter x.reaction\n```",
+ "input_tokens": 8786,
+ "output_tokens": 5854,
+ "cost_usd": 0.00314082,
+ "seconds": 26.84
+}

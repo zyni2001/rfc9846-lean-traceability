@@ -1,0 +1,15 @@
+{
+ "key": "1a355ae669e8c00d4f5cf43c",
+ "purpose": "stage_c:SecondClientHello:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10222,
+ "text": "The second ClientHello must be the first one unchanged, except for the modifications the RFC lists. Those are the key_share replacement, the cookie, the PSK update, and padding. Since the first ClientHello offered no early_data or pre_shared_key, those two rules add no constraints here.\n\n**Permitted behaviors by situation:**\n\n- **Random and legacy_session_id:** Not in the list of allowed changes, so both must be unchanged.\n- **cipher_suites:** Not in the list of allowed changes, so it must be unchanged.\n- **key_share:**\n  - If the HelloRetryRequest had no key_share, the list must be unchanged.\n  - If it had a key_share, the list may be unchanged or replaced by a single entry for the indicated group. Any other change is forbidden.\n- **cookie:**\n  - If the HelloRetryRequest carried a cookie, the client must include it with the received contents. Other contents, or omission, are forbidden.\n  - If it carried no cookie, the client must not add one.\n- **padding:** Adding, removing, or resizing is optional, so it is always permitted.\n- **Aborting:** The client may abort instead of sending a second ClientHello. An abort is not a second ClientHello, so `S` does not constrain it.\n\n**Assumptions:**\n\n- The cookie-copy rule (the client MUST copy the received cookie contents) is taken from the RFC's cookie text in Section 4.2.2, which the excerpt does not quote.\n- An unchanged key_share after a HelloRetryRequest with key_share is treated as conforming. The excerpt lists replacement as a permitted change, not a required one.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n  (if x.retryHasKeyShare then\n     (x.keyShare == SecondClientHello.KeyShare.unchanged ||\n      x.keyShare == SecondClientHello.KeyShare.singleForSelected)\n   else\n     x.keyShare == SecondClientHello.KeyShare.unchanged) &&\n  (if x.retryHasCookie then\n     x.cookie == SecondClientHello.Cookie.copied\n   else\n     x.cookie == SecondClientHello.Cookie.absent)\n```",
+ "input_tokens": 4530,
+ "output_tokens": 5843,
+ "cost_usd": 0.00309048,
+ "seconds": 29.19
+}

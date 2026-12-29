@@ -1,0 +1,15 @@
+{
+ "key": "e1415f0458d25942c7f690a2",
+ "purpose": "stage_c:KeyUpdateReceive:exceptions:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15852,
+ "text": "## Rules and exceptions\n\nThe situation is a client receiving a KeyUpdate after the server's Finished, so the \"must have sent Finished first\" rule does not apply. The applicable rules are:\n\n1. **Receive update (§4.7.3):** A receiver MUST update its receiving keys on any KeyUpdate. This is the only rule for `request_update = update_not_requested` (0). No response is required.\n2. **Respond to request (§4.7.3):** For `request_update = update_requested` (1), the receiver MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. It must also update its receiving keys (rule 1). Owing a response is therefore required. Updating without recording the owed response violates this rule.\n3. **Invalid enum value (§4.7.3, §6):** Any other `request_update` value (body byte 2 or 255) MUST terminate the connection with `illegal_parameter`. The client may not update keys or respond to it.\n4. **Wrong length (§6 Note):** A body that does not match the syntax (zero bytes or two bytes, since the struct is exactly one byte) MUST terminate the connection with `decode_error`.\n5. **Alert semantics (§6.2):** \"Terminate the connection with an X alert\" means the implementation MUST send X if it sends any alert. Sending no alert is therefore permitted. Sending a different alert is forbidden. Sending any alert on a valid message is forbidden, since the KeyUpdate must be processed instead.\n6. **Permitted but not required:** Owing a KeyUpdate when `request_update = update_not_requested` is not prohibited by any rule, so it conforms. The first-byte value is irrelevant when the body is empty or two bytes long.\n\nEncoding these rules:\n\n- Body length zero or two: the reaction must be `abortDecodeError` or `abortNoAlert`.\n- Body length one, first byte `b0`: the reaction must be `updatesNoResponse` or `updatesOwesResponse`.\n- Body length one, first byte `b1`: the reaction must be `updatesOwesResponse`.\n- Body length one, first byte `b2` or `b255`: the reaction must be `abortIllegalParameter` or `abortNoAlert`.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength, x.firstByte with\n  | .zero, _ => x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n  | .two, _ => x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n  | .one, .b0 => x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n  | .one, .b1 => x.reaction == .updatesOwesResponse\n  | .one, _ => x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6309,
+ "output_tokens": 4663,
+ "cost_usd": 0.00252055,
+ "seconds": 24.07
+}

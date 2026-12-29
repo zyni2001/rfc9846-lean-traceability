@@ -1,0 +1,15 @@
+{
+ "key": "7752913a11544dc7d1d9a226",
+ "purpose": "stage_c:SignatureOffer:weaken-strengthen:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10215,
+ "text": "The mandatory rules that constrain a client's `signature_algorithms` offer are:\n\n1. **Syntax bound:** `supported_signature_algorithms<2..2^16-2>` is a byte count, so the list must hold between 1 and 32767 two-byte entries.\n2. **Category 3 is forbidden:** \"MD5, SHA-224, and DSA MUST NOT be used\" and the pairs \"MUST NOT be offered or negotiated by any implementation.\"\n3. **Legacy SHA-1 ordering:** Category 2 may appear for backward compatibility, but clients \"MUST list them as the lowest priority (listed after all other algorithms).\" So no non-legacy entry may follow a legacy entry.\n\nThe descending-preference sentence is not a MUST, and category 1 and category 0 entries are permitted. The draft rejected any category 2 entry, but the RFC allows them, so I weakened that to the ordering rule. The first draft also allowed any order, so I strengthened it to forbid a non-legacy entry after a legacy one.\n\n```lean\ndef legacyLastOK : Bool → List Nat → Bool\n  | _, [] => true\n  | seen, c :: cs =>\n      if seen && c != 2 then false\n      else legacyLastOK (seen || c == 2) cs\n\ndef S (x : SignatureOffer) : Bool :=\n  decide (1 ≤ x.schemes.length) &&\n  decide (x.schemes.length ≤ 32767) &&\n  !(x.schemes.any (fun c => c == 3)) &&\n  legacyLastOK false x.schemes\n```",
+ "input_tokens": 4866,
+ "output_tokens": 3146,
+ "cost_usd": 0.002546,
+ "seconds": 19.27
+}

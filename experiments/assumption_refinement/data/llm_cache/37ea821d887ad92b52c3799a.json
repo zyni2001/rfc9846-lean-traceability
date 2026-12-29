@@ -1,0 +1,15 @@
+{
+ "key": "37ea821d887ad92b52c3799a",
+ "purpose": "stage_c:HelloAfterRetry:exceptions:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22575,
+ "text": "**Rules that bear on this situation**\n\n1. **Cipher suite (4.2.4, 4.2.3).** The client MUST check that the ServerHello cipher suite equals the HelloRetryRequest's. If not, it MUST abort with `illegal_parameter`. There are no exceptions.\n2. **Group, when the HRR had a key_share (4.3.8).** If the HRR contained `key_share`, the client MUST verify that the ServerHello's selected group equals the HRR's `selected_group`. On failure it MUST abort with `illegal_parameter`. The scope is asymmetric key establishment. `groupMatches` is defined through `server_share`, so the situation is asymmetric. The `psk_ke` case, which has no key_share, is outside this rule.\n3. **Group, when the HRR had no key_share.** The RFC states no client-side mandatory check. The \"in the same group as one of the client's shares\" wording in `server_share` and the server rules in 4.3.8 constrain the server. Behavior here conforms regardless of `groupMatches`.\n4. **Alerts (6.2).** \"Abort with an X alert\" means the implementation MUST send X *if it sends any alert*. Sending no alert is therefore allowed. \"Abort\" with no alert named only carries a SHOULD, which does not bind. An abort outside a mandated case is not forbidden by any mandatory rule.\n\n**Consequences**\n\n- If rule 1 or rule 2 applies (`suiteMatches = false`, or `retryHadKeyShare = true` with `groupMatches = false`), the client must abort. `continues` violates the rule. `abortOtherAlert` violates it because the alert must be `illegal_parameter`. `abortIllegalParameter` and `abortNoAlert` conform.\n- Otherwise no mandatory rule is triggered, so every reaction conforms.\n\n```lean\ndef mustAbortHRR (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || (x.retryHadKeyShare && !x.groupMatches)\n\ndef S (x : HelloAfterRetry) : Bool :=\n  !mustAbortHRR x ||\n    x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter ||\n    x.reaction == HelloAfterRetry.Reaction.abortNoAlert\n```",
+ "input_tokens": 8802,
+ "output_tokens": 7394,
+ "cost_usd": 0.00390927,
+ "seconds": 36.55
+}

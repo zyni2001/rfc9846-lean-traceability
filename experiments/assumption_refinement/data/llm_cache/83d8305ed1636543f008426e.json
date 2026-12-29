@@ -1,0 +1,15 @@
+{
+ "key": "83d8305ed1636543f008426e",
+ "purpose": "stage_c:ProtectedRecord:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 21243,
+ "text": "The relation is built from these permitted behaviors per situation:\n\n- **Zero-length Handshake or Alert content** (`contentLength = 0`, type `handshake` or `alert`): the receiver MUST terminate with `unexpected_message`. Under the RFC's definition, \"terminate the connection with an X alert\" means the endpoint MUST send X if it sends any alert. So `abortUnexpectedMessage` and `abortNoAlert` conform. Accepting, or aborting with any other alert, does not.\n- **Oversized inner plaintext**: §5.4 caps the full TLSInnerPlaintext (content + padding + type) at 2^14 + 1 octets. Under the §6.2 alert definition, a record decrypted beyond that limit requires `record_overflow`. I read the cap as covering content plus padding plus the type octet, so the trigger is `contentLength + paddingLength + 1 > 16385`. Permitted reactions are `abortRecordOverflow` and `abortNoAlert`.\n- **Both conditions at once**: no single alert satisfies both mandates, so only `abortNoAlert` conforms. The conjunction below gives this result automatically.\n- **Everything else** (zero-length Application Data, `changeCipherSpec`, `undefined`, and ordinary content): the RFC either permits the behavior or leaves it open, so every reaction conforms.\n\nThe domain has no way to express the case where the whole cleartext is zero, which also requires `unexpected_message`. I have omitted that case.\n\n```lean\ndef recordOverflows (x : ProtectedRecord) : Bool :=\n  decide (16385 < x.contentLength + x.paddingLength + 1)\n\ndef zeroLengthHandshakeOrAlert (x : ProtectedRecord) : Bool :=\n  x.contentLength == 0 && (x.type == .handshake || x.type == .alert)\n\ndef S (x : ProtectedRecord) : Bool :=\n  (!recordOverflows x ||\n      (x.reaction == .abortRecordOverflow || x.reaction == .abortNoAlert)) &&\n  (!zeroLengthHandshakeOrAlert x ||\n      (x.reaction == .abortUnexpectedMessage || x.reaction == .abortNoAlert))\n```",
+ "input_tokens": 8224,
+ "output_tokens": 9804,
+ "cost_usd": 0.00510944,
+ "seconds": 46.27
+}

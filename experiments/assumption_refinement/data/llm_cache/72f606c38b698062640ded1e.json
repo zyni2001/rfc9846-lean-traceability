@@ -1,0 +1,15 @@
+{
+ "key": "72f606c38b698062640ded1e",
+ "purpose": "stage_c:CompatibilityMode:assume-guarantee:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13399,
+ "text": "**Assumptions and owed guarantees**\n\n1. **Compatibility mode, no pre-TLS 1.3 session cached.** The client MUST generate a new 32-byte `legacy_session_id` (RFC 4.2.2, E.4). Guarantee: `sessionId = fresh32`.\n2. **Compatibility mode, any session state.** The client always provides a non-empty session ID (RFC 4.2.2 \"MUST be non-empty\", E.4 \"always\"). Guarantee: `sessionId ≠ empty`. For a cached session, the RFC says the client SHOULD echo the cached value, which is not mandatory, so any non-empty value conforms.\n3. **Not in compatibility mode, no cached session.** The field \"MUST be set as a zero-length list.\" Guarantee: `sessionId = empty`. When a session is cached outside compatibility mode, the RFC only says SHOULD, so any value conforms.\n4. **Compatibility mode (client not offering early data).** E.4 states that the client sends a dummy `change_cipher_spec` record before its second flight. Guarantee: `sendsCcs = true`. Outside compatibility mode, sending or not sending CCS is permitted (Section 5 and E.4 allow either side to send it), so no constraint applies.\n\nThe domain has no early-data field, so I read the CCS rule as applying to the client the domain describes, which is the one that does not offer early data. The `legacy_version`, compression, and extension rules concern fields outside this domain, so they do not appear here.\n\n```lean\ndef S (x : CompatibilityMode) : Bool :=\n  -- 1. compat mode && no cached session  =>  sessionId = fresh32\n  (!(x.compatMode && !x.hasCachedOldSession) || x.sessionId == .fresh32) &&\n  -- 2. compat mode  =>  sessionId is non-empty\n  (!x.compatMode || x.sessionId != .empty) &&\n  -- 3. not compat mode && no cached session  =>  sessionId is empty\n  (!(!x.compatMode && !x.hasCachedOldSession) || x.sessionId == .empty) &&\n  -- 4. compat mode  =>  dummy change_cipher_spec is sent\n  (!x.compatMode || x.sendsCcs == true)\n```",
+ "input_tokens": 5556,
+ "output_tokens": 5661,
+ "cost_usd": 0.00301183,
+ "seconds": 27.09
+}

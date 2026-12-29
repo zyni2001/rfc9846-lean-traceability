@@ -1,0 +1,15 @@
+{
+ "key": "424471ccd6785317fa284222",
+ "purpose": "stage_c:AlertReceive:exceptions:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15161,
+ "text": "**Rules that bear on receipt (with exceptions and scope):**\n\n1. **Level is ignorable (§6).** \"The 'level' field can safely be ignored\" in TLS 1.3, and §6.2 defines every 6.2 alert and every unknown alert as \"universally considered fatal.\" So \"fatal\" means the alert type, not the level byte. `level` never changes `S`.\n2. **Error alerts (§6, §6.2).** Listed §6.2 alerts and unknown codes MUST be treated as error alerts regardless of level. Error handling requires that no further data be sent or received, and that the connection be closed. The only allowed reaction is `errorClose`. The \"SHOULD indicate an error to the application\" clause is non-mandatory.\n3. **close_notify (§6.1).**\n   - \"Any data received after a closure alert has been received MUST be ignored.\" So `keepsReading` (which delivers data) is forbidden.\n   - \"SHOULD indicate end-of-data\" is non-mandatory, so `endOfData` and `errorClose` both conform.\n   - Receipt creates no obligation to send a reply. The \"MUST send close_notify before closing write side\" rule is sender-side and is waived after an error alert.\n4. **user_canceled (§6.1).** The only receiver rule is \"SHOULD continue to read.\" That is non-mandatory, so every reaction conforms. The \"MUST be followed by close_notify\" rule binds the sender.\n5. **Aborting (§6.2).** \"Terminate the connection\" with no named alert only carries a SHOULD to send; \"with an X alert\" binds X only if an alert is sent. An endpoint may therefore close as failed without sending anything, so `errorClose` never violates a send rule.\n6. **Parse-failure alerts (decode_error, illegal_parameter)** are sender obligations and do not constrain the receiver reaction in this domain.\n\nSo `S x` is false exactly when an error-type alert (listed or unknown) is met with anything other than `errorClose`, or a `close_notify` is met with `keepsReading`.\n\n```lean\ndef isErrorAlert (d : AlertReceive.Description) : Bool :=\n  match d with\n  | AlertReceive.Description.listedError => true\n  | AlertReceive.Description.unknownCode => true\n  | AlertReceive.Description.closeNotify => false\n  | AlertReceive.Description.userCanceled => false\n\ndef S (x : AlertReceive) : Bool :=\n  if isErrorAlert x.description then\n    x.reaction == AlertReceive.Reaction.errorClose\n  else if x.description == AlertReceive.Description.closeNotify then\n    x.reaction != AlertReceive.Reaction.keepsReading\n  else\n    true\n```",
+ "input_tokens": 5953,
+ "output_tokens": 8581,
+ "cost_usd": 0.004475419999999999,
+ "seconds": 40.35
+}

@@ -1,0 +1,15 @@
+{
+ "key": "1b0fbe8892c26afc999d3f94",
+ "purpose": "stage_c:HelloAfterRetry:assume-guarantee:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22577,
+ "text": "**Assumptions and the guarantee the client owes**\n\n| # | Triggering situation | Client's obligation | Source |\n|---|---|---|---|\n| A1 | The ServerHello's `cipher_suite` differs from the HelloRetryRequest's. | Abort with `illegal_parameter`. | §4.2.4 |\n| A2 | The HelloRetryRequest had `key_share`, and the ServerHello's group differs from `selected_group`. | Abort with `illegal_parameter`. | §4.3.8 |\n\n**What \"abort with `illegal_parameter`\" allows.** By §6.2, the client must send that alert *if it sends any alert*. Sending the alert is only a SHOULD. So `abortIllegalParameter` and `abortNoAlert` both conform, while `abortOtherAlert` and `continues` do not. The domain's `server_share` implies asymmetric key establishment, so the condition on A2 is met.\n\n**Cases the supplied text leaves open**\n\n- **No `key_share` in the HelloRetryRequest, and the server picks a group the client sent no share for.** The server breaks its own rule here. The client's MUST check in §4.3.8 applies only when the HelloRetryRequest contained `key_share`, and the text above states no other client obligation for this case. In practice the client could not compute the shared secret, but I have not turned that into a rule. A general rule elsewhere in the RFC about semantically invalid messages could change this; it is not in the supplied text, so I have not relied on it.\n- **Everything matches.** The supplied text states no mandatory rule against the client aborting, so every reaction conforms.\n\n```lean\n/-- The reactions allowed by \"abort the handshake with an illegal_parameter alert\" (§6.2):\n    send that alert, or send no alert at all. -/\ndef abortsAsIllegalParameter (r : HelloAfterRetry.Reaction) : Bool :=\n  r == .abortIllegalParameter || r == .abortNoAlert\n\ndef S (x : HelloAfterRetry) : Bool :=\n  -- A1: cipher suite changed between HelloRetryRequest and ServerHello (§4.2.4)\n  (!(!x.suiteMatches) || abortsAsIllegalParameter x.reaction) &&\n  -- A2: HelloRetryRequest had key_share and the ServerHello group differs (§4.3.8)\n  (!(x.retryHadKeyShare && !x.groupMatches) || abortsAsIllegalParameter x.reaction)\n```",
+ "input_tokens": 8744,
+ "output_tokens": 2706,
+ "cost_usd": 0.062032000000000004,
+ "seconds": 20.34
+}

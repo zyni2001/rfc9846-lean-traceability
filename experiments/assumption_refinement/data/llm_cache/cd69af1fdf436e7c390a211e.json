@@ -1,0 +1,15 @@
+{
+ "key": "cd69af1fdf436e7c390a211e",
+ "purpose": "stage_c:HelloAfterRetry:assume-guarantee:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5192,
+ "text": "**Assumptions (situation → client's guarantee):**\n\n1. **Cipher suite differs from the HelloRetryRequest's `cipher_suite`** (`suiteMatches = false`). RFC 9846 §4.2.4 says the client \"MUST abort the handshake with an 'illegal_parameter' alert.\" Any other reaction violates this, including `continues`, `abortOtherAlert`, and `abortNoAlert`.\n\n2. **Server's group differs from the required group** (`groupMatches = false`). The field already covers both cases: when the HelloRetryRequest had a `key_share`, the group must equal `selected_group`; when it did not, the group must be one the client sent a share for. RFC 9846 §4.2.8 requires the client to abort with \"illegal_parameter\" in this case, so again only `abortIllegalParameter` conforms.\n\n3. **Both checks pass.** No mandatory rule in the RFC requires a particular reaction here. Any reaction conforms under the \"only mandatory rules count\" reading. The `retryHadKeyShare` field is not needed, because `groupMatches` already encodes the key_share-dependent rule.\n\nEach violation case therefore reduces to: the reaction must be `abortIllegalParameter`. The conjunction of the two implications gives `S`.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  -- Assumption 1: suiteMatches = false  ->  reaction = abortIllegalParameter\n  (x.suiteMatches == true || x.reaction == .abortIllegalParameter) &&\n  -- Assumption 2: groupMatches = false  ->  reaction = abortIllegalParameter\n  (x.groupMatches == true || x.reaction == .abortIllegalParameter)\n```",
+ "input_tokens": 2861,
+ "output_tokens": 7349,
+ "cost_usd": 0.00382774,
+ "seconds": 35.76
+}

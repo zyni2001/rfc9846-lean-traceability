@@ -1,0 +1,15 @@
+{
+ "key": "d8a4d4cfe95edf8ee38f599d",
+ "purpose": "stage_c:CompatibilityMode:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13306,
+ "text": "**Reading of the RFC clauses**\n\n- **legacy_session_id (§4.2.2):** In compatibility mode the field MUST be non-empty. A client that is not offering a pre-TLS 1.3 session MUST generate a new 32-byte value, so it must be `fresh32`. Offering the cached session (`cachedValue`) is allowed only when a cached session exists. Otherwise the field MUST be a zero-length list. The cached-session SHOULD is a SHOULD, so departing from it conforms.\n- **Dummy change_cipher_spec (E.4):** In compatibility mode, the client sends the dummy CCS record, so `sendsCcs` must be true. Outside compatibility mode the RFC only permits CCS, so either value conforms.\n\n```lean\ndef sessionIdConforms (x : CompatibilityMode) : Bool :=\n  cond x.compatMode\n    ((x.sessionId == .cachedValue && x.hasCachedOldSession) || x.sessionId == .fresh32)\n    (x.sessionId == .empty)\n\ndef ccsConforms (x : CompatibilityMode) : Bool :=\n  cond x.compatMode x.sendsCcs true\n\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdConforms x && ccsConforms x\n```",
+ "input_tokens": 5529,
+ "output_tokens": 6049,
+ "cost_usd": 0.00320537,
+ "seconds": 30.12
+}

@@ -1,0 +1,15 @@
+{
+ "key": "ff937426f27c6569cb700bc5",
+ "purpose": "stage_c:KeyUpdateReceive:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15761,
+ "text": "The clauses that apply after the server's Finished are these:\n\n- **Body length.** A KeyUpdate body is a single `uint8`. A body of length 0 or 2 cannot be parsed, so the client must terminate with `decode_error`. Under §6.2, \"terminate with an X alert\" means the client must send X if it sends any alert, so sending no alert also conforms. The first byte is meaningless here, so the verdict does not depend on it.\n- **Invalid `request_update`.** Any value other than 0 or 1 requires termination with `illegal_parameter`, again with the same \"if it sends any alert\" reading.\n- **`update_not_requested` (0).** The client must update its receiving keys. It owes no response, so `updatesNoResponse` conforms. `updatesOwesResponse` also conforms, because the RFC does not forbid an unsolicited KeyUpdate.\n- **`update_requested` (1).** The client must update its receiving keys and must send a KeyUpdate with `update_not_requested` before its next Application Data. Only `updatesOwesResponse` conforms. The epoch-limit exception is not represented in this domain, so it is not modeled.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength with\n  | .zero =>\n      x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n  | .two =>\n      x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n  | .one =>\n      match x.firstByte with\n      | .b0 =>\n          x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n      | .b1 =>\n          x.reaction == .updatesOwesResponse\n      | .b2 =>\n          x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n      | .b255 =>\n          x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6278,
+ "output_tokens": 4463,
+ "cost_usd": 0.0024191000000000004,
+ "seconds": 21.78
+}

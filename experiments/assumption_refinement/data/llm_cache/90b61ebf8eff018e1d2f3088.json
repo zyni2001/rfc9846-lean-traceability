@@ -1,0 +1,15 @@
+{
+ "key": "90b61ebf8eff018e1d2f3088",
+ "purpose": "stage_c:ClientCertificate:assume-guarantee:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6750,
+ "text": "The client's obligations in this excerpt come from Section 4.5.1, so I formalize four assumption-guarantee pairs:\n\n1. **Certificate is sent when requested.** If the server sent a CertificateRequest, the client MUST send a Certificate message, so the certificate is not omitted.\n2. **Certificate is not sent otherwise.** The client MUST send a Certificate message *only if* the server requested it, so an unrequested handshake must have the certificate omitted.\n3. **Empty list when no suitable certificate.** If the server requested authentication but no suitable certificate is available, the client MUST send a Certificate with an empty `certificate_list`.\n4. **Finished always sent.** A Finished message MUST be sent regardless of whether the Certificate is empty.\n\nSection 4.5.1 does not say what the client must send when it has a suitable certificate, so the `nonEmptyList` case is left open. The excerpt also does not contain the CertificateVerify rules from Section 4.4.3, so `sendsCertificateVerify` is unconstrained here.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- 1. requested → client MUST send a Certificate message (not omitted)\n  (!x.requested || x.certificate != .omitted) &&\n  -- 2. client MUST send Certificate only if requested (not requested → omitted)\n  (x.requested || x.certificate == .omitted) &&\n  -- 3. requested ∧ ¬suitable → Certificate MUST have empty certificate_list\n  (!(x.requested && !x.suitable) || x.certificate == .emptyList) &&\n  -- 4. Finished MUST be sent regardless of the Certificate message\n  x.sendsFinished\n```",
+ "input_tokens": 3263,
+ "output_tokens": 3047,
+ "cost_usd": 0.00168076,
+ "seconds": 16.27
+}

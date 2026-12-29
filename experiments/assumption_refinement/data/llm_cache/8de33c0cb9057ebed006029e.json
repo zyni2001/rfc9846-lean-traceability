@@ -1,0 +1,15 @@
+{
+ "key": "8de33c0cb9057ebed006029e",
+ "purpose": "stage_e_refine:HelloExtensions",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24636,
+ "text": "The counterexample is caused by the `pskIsLast` rule, not the others. The RFC says `pre_shared_key` MUST be the last extension. That is a violation only when `pre_shared_key` is present and something follows it (Section 4.3.11). The old code rejected any `pskNotLast` flag, even when `preSharedKey` was false, so it treated an extension ordering that the RFC does not constrain as a violation. The corrected rule makes `pskNotLast` count only when `preSharedKey` is present.\n\nThe other rules already match the RFC text:\n- **No duplicate types:** \"There MUST NOT be more than one extension of the same type\" (Section 4.3).\n- **psk_key_exchange_modes:** \"A client MUST provide a psk_key_exchange_modes extension if it offers a pre_shared_key extension\" (Section 4.3.9).\n- **Mandatory pair (Section 9.2):** Without `pre_shared_key`, the client MUST include `signature_algorithms` and `supported_groups`. `supported_groups` and `key_share` MUST appear together in either direction. The \"vice versa\" rule is `supportedGroups == keyShare`.\n- **TLS 1.3 gate:** Section 9.2 applies to a ClientHello attempting TLS 1.3, which is signaled by `supportedVersions`.\n\nWith the corrected rule, the counterexample gives `pskIsLast = true`, `mandatoryPair = true`, and so `S = true`.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- Section 4.3: there MUST NOT be more than one extension of the same type\n  let noDuplicates : Bool := !x.duplicateType\n  -- Section 4.3.11: pre_shared_key MUST be the last extension, so the violation\n  -- is a present pre_shared_key followed by another extension\n  let pskIsLast : Bool := !(x.preSharedKey && x.pskNotLast)\n  -- Section 4.3.9: a client that offers pre_shared_key MUST also send psk_key_exchange_modes\n  let pskModesPresent : Bool := !x.preSharedKey || x.pskModes\n  -- Section 9.2 applies only to a ClientHello attempting TLS 1.3 (supported_versions 0x0304);\n  -- without pre_shared_key it MUST contain signature_algorithms and supported_groups;\n  -- supported_groups and key_share MUST appear together (in either direction)\n  let mandatoryPair : Bool :=\n    !x.supportedVersions ||\n      ((x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n        (x.supportedGroups == x.keyShare))\n  noDuplicates && pskIsLast && pskModesPresent && mandatoryPair\n```",
+ "input_tokens": 9503,
+ "output_tokens": 4380,
+ "cost_usd": 0.004090400000000001,
+ "seconds": 21.58
+}

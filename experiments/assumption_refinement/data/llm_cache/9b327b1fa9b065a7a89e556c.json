@@ -1,0 +1,15 @@
+{
+ "key": "9b327b1fa9b065a7a89e556c",
+ "purpose": "stage_c:SecondClientHello:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10222,
+ "text": "**Permitted behaviors, by situation**\n\nThe MUST in 4.2.2 says the client sends \"the same ClientHello without modification, except as follows.\" The four listed items are the only exceptions, so I read each as a permitted change, not an obligation. That gives these rules:\n\n- **random, legacy_session_id, cipher_suites:** no exception covers them, so they must be unchanged.\n- **key_share:**\n  - Unchanged is always permitted, since it is not a modification.\n  - Replacing the list with a single entry for the selected group is permitted only if the HelloRetryRequest carried a key_share.\n  - Any other change is never permitted.\n- **cookie:**\n  - Absent is always permitted.\n  - Including the cookie with the received contents is permitted only if the HelloRetryRequest carried a cookie.\n  - Sending different contents is never permitted.\n- **padding:** adding, removing, or resizing is optional, so it never causes a violation.\n- **early_data and pre_shared_key:** the first ClientHello offered neither, so the domain has no cases for them.\n\nThe conjunction of these conditions gives `S`.\n\n```lean\ndef keyShareOk (retryHasKeyShare : Bool) (k : SecondClientHello.KeyShare) : Bool :=\n  (k == SecondClientHello.KeyShare.unchanged) ||\n  (retryHasKeyShare && (k == SecondClientHello.KeyShare.singleForSelected))\n\ndef cookieOk (retryHasCookie : Bool) (c : SecondClientHello.Cookie) : Bool :=\n  (c == SecondClientHello.Cookie.absent) ||\n  (retryHasCookie && (c == SecondClientHello.Cookie.copied))\n\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n  keyShareOk x.retryHasKeyShare x.keyShare &&\n  cookieOk x.retryHasCookie x.cookie\n```",
+ "input_tokens": 4537,
+ "output_tokens": 5854,
+ "cost_usd": 0.00309738,
+ "seconds": 28.28
+}

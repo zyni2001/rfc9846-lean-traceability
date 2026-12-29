@@ -1,0 +1,15 @@
+{
+ "key": "699b8745f3e1a0729b0a9a27",
+ "purpose": "stage_e_judge:RetryRequest",
+ "model": "claude-sonnet-5-6",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 25571,
+ "text": "The four points share one defect (`supported_versions` is absent) and each also has a `key_share` defect. The RFC gives no explicit precedence rule between the two errors. I read \"starting with determining the version\" as letting the client abort on the missing extension before it examines `key_share`. That reading is the weakest step for points 279 and 231.\n\n```json\n[\n{\"id\": 279, \"label\": \"permitted\", \"section\": \"4.2.4\", \"quote\": \"process the extensions, starting with determining the version using\\n   \\\"supported_versions\\\".\", \"reason\": \"Version determination comes first and fails on the mandatory supported_versions extension, so aborting there with missing_extension (which §6.2 describes for this case) is allowed, even though the later key_share check would call for illegal_parameter.\"},\n{\"id\": 374, \"label\": \"prohibited\", \"section\": \"4.3.8\", \"quote\": \"If either of these checks fails, then\\n   the client MUST abort the handshake with an \\\"illegal_parameter\\\"\\n   alert.\", \"reason\": \"The selected group was not in supported_groups, which requires illegal_parameter, and neither that rule nor the missing supported_versions extension supports unexpected_message.\"},\n{\"id\": 230, \"label\": \"prohibited\", \"section\": \"4.2.4\", \"quote\": \"Clients MUST abort the handshake with an\\n   \\\"illegal_parameter\\\" alert if the HelloRetryRequest would not result\\n   in any change in the ClientHello.\", \"reason\": \"With an already-shared group and no cookie nothing would change, which requires illegal_parameter, and unexpected_message fits neither this error nor the missing extension.\"},\n{\"id\": 231, \"label\": \"permitted\", \"section\": \"4.2.4\", \"quote\": \"process the extensions, starting with determining the version using\\n   \\\"supported_versions\\\".\", \"reason\": \"The client may fail at the initial version step with missing_extension before reaching the no-change and key_share conditions that would call for illegal_parameter.\"}\n]\n```",
+ "input_tokens": 9797,
+ "output_tokens": 2215,
+ "cost_usd": 0.061334,
+ "seconds": 18.22
+}

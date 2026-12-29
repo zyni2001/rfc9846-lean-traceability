@@ -1,0 +1,15 @@
+{
+ "key": "f4bfff9f831400806a0a8211",
+ "purpose": "stage_c:KeyUpdateReceive:exceptions:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15852,
+ "text": "**Rules and exceptions (RFC 9846 §4.7.3, §6, §6.2)**\n\n1. **Syntax (§4.7.3, §6).** A KeyUpdate body is exactly one byte. A message that does not parse (zero or two bytes here) MUST terminate the connection with `decode_error`. The first byte is meaningless in that case.\n2. **Semantics (§4.7.3, §6).** A `request_update` value other than 0 or 1 MUST terminate the connection with `illegal_parameter`. Here that means first byte `b2` or `b255`.\n3. **Alert wording (§6.2).** \"Terminate the connection with an X alert\" means the endpoint MUST send X if it sends any alert. Sending no alert is therefore allowed. Sending a different alert is not.\n4. **Valid update (§4.7.3).** A receiver MUST update its receiving keys on any valid KeyUpdate. This covers the `b0` and `b1` cases, so `abortX` reactions violate it.\n5. **Update requested (§4.7.3).** On `update_requested` (`b1`), the receiver MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. Recording the owed response is the only conforming reaction.\n6. **Update not requested (§4.7.3).** On `update_not_requested` (`b0`), the RFC imposes no response obligation. Either peer may send a KeyUpdate at any time, so both `updatesNoResponse` and `updatesOwesResponse` conform. I read \"owes\" as an optional reaction here, not a violated rule.\n7. **Exclusions.** The pre-Finished `unexpected_message` rule, the `2^48-1` epoch limit, and the SHOULD-level items (alert sending, `SHOULD ignore` behavior) are outside this domain or not mandatory, so they do not affect `S`.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength with\n  | .zero | .two =>\n      -- Syntax error: MUST terminate with decode_error (sending no alert is allowed)\n      x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n  | .one =>\n      match x.firstByte with\n      | .b0 =>\n          -- update_not_requested: must update receive keys; owing a response is permitted, not mandated\n          x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n      | .b1 =>\n          -- update_requested: must update receive keys and owe a KeyUpdate response\n          x.reaction == .updatesOwesResponse\n      | .b2 | .b255 =>\n          -- Invalid request_update: MUST terminate with illegal_parameter (or no alert)\n          x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6303,
+ "output_tokens": 4959,
+ "cost_usd": 0.00266735,
+ "seconds": 25.14
+}

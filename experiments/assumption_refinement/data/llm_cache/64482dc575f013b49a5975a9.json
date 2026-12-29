@@ -1,0 +1,15 @@
+{
+ "key": "64482dc575f013b49a5975a9",
+ "purpose": "stage_c:KeyUpdateSend:weaken-strengthen:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6965,
+ "text": "The client violates two mandatory rules, and `S` rejects exactly those cases.\n\n1. **No second request while one is pending.** The RFC says that until the peer's next KeyUpdate arrives, the sender \"MUST NOT send another KeyUpdate with request_update set to update_requested.\" This is a violation when `ownRequestPending` is true and `sends` is `keyUpdateRequested`.\n\n2. **Owed response before application data.** If the client owes a response and sends Application Data next, it \"MUST send a KeyUpdate of its own with request_update set to update_not_requested prior to sending its next Application Data record.\" This is a violation when `owesResponse` and `thenApplicationData` are both true and `sends` is not `keyUpdateNotRequested`. Sending nothing, or sending `keyUpdateRequested`, both violate this.\n\n**Draft check.** The draft rejects the permitted case where the client owes a response and sends `keyUpdateNotRequested` while its own request is still pending, which is allowed, so the second clause already accepts it. Crossing requests, and sending `keyUpdateRequested` with no pending request and no application data, are also accepted. The draft does not reject any permitted behavior, and it rejects each prohibited behavior above.\n\n**Points the domain does not model.**\n- Aborting: an endpoint that aborts sends an alert, not a KeyUpdate, and it sends no application data afterwards. Such a situation has `sends = nothing` and `thenApplicationData = false`, so `S` returns true.\n- Key-count limits and encrypting KeyUpdate with the old keys: the domain says these are out of range or fixed by construction, so they add no conditions.\n- Receiving-side rules and the Finished precondition: these do not concern the client's sending behavior in an established connection.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  !(x.ownRequestPending && x.sends == .keyUpdateRequested) &&\n  !(x.owesResponse && x.thenApplicationData && !(x.sends == .keyUpdateNotRequested))\n```",
+ "input_tokens": 3416,
+ "output_tokens": 5206,
+ "cost_usd": 0.003286,
+ "seconds": 25.2
+}

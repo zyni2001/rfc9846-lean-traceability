@@ -1,0 +1,15 @@
+{
+ "key": "3798ff799bcc0ade2815143f",
+ "purpose": "coverage:ProtectedRecord",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You map protocol requirements to finite behavioral models. You are strict.",
+ "prompt_chars": 21575,
+ "text": "These are the requirements where some value of `ProtectedRecord` would show the client breaking the rule. I read the domain as judging only the receiving client's reaction, so rules that bind only the sending server are left out.\n\n```json\n{\"covered\": [\"R-5.1-22\", \"R-5.4-7\", \"R-5.4-8\", \"R-6.2-3\", \"R-6.2-4\", \"R-6.2-6\", \"R-6.2-9\", \"R-6.2-12\"]}\n```\n\n**Judgement calls:**\n- **`R-5.1-22`:** I applied its 2^14 limit to the deprotected content, although section 5.1 is mainly about unprotected records.\n- **`R-5.4-8`:** It is included because a client that fails to strip padding would abort on a valid padded record.\n- **`R-5.4-10`:** It is left out because the domain cannot clearly express cleartext with no non-zero octet. `undefined` is not stated to include type 0.\n- **`R-5.4-11` and `R-5.2-30`:** These size limits are left out as sender-side. The receiver's reaction to oversized content is judged under `R-5.1-22` and `R-6.2-12`.",
+ "input_tokens": 9638,
+ "output_tokens": 3139,
+ "cost_usd": 0.069938,
+ "seconds": 25.31
+}

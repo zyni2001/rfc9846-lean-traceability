@@ -1,0 +1,15 @@
+{
+ "key": "82319d612c0d8542ae15c3b5",
+ "purpose": "stage_c:KeyUpdateReceive:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6182,
+ "text": "**Rules, with exceptions and scope** (from RFC 9846 §4.7.3 and §6):\n\n- **R0 (scope):** The unexpected_message rule applies only before the server's Finished. This situation is after it, so that rule does not apply.\n- **R1 (length):** The KeyUpdate body is exactly one byte. If the length is wrong, the message cannot be deserialized, which §6.2 defines as `decode_error`. §6 makes this a fatal error, so the endpoint MUST send that alert and close. Only `abortDecodeError` conforms when `bodyLength ≠ one`.\n- **R2 (request_update):** Any value other than 0 or 1 MUST cause termination with `illegal_parameter`. This applies to a well-formed one-byte body. Only `abortIllegalParameter` conforms.\n- **R3 (receiving keys):** On receiving a KeyUpdate, the receiver MUST update its receiving keys. This applies to a valid one-byte message with request_update 0 or 1. Any abort violates it, and both update reactions conform.\n- **R4 (update_requested):** The receiver MUST send its own KeyUpdate with update_not_requested before its next Application Data, so `updatesOwesResponse` is required. The only exception is §4.7.3's epoch limit: a sender at 2^48−1 MUST NOT send and SHOULD ignore the flag. The record does not carry an epoch count, so that exception is not established and `updatesNoResponse` violates R4.\n- **R5 (update_not_requested):** No response is required. Sending a KeyUpdate is permitted, so both update reactions conform.\n- **R6 (fatal alerts, §6):** A fatal condition requires sending the appropriate alert. So `abortNoAlert` never conforms. `abortOtherAlert` never conforms either, because R1 and R2 each mandate a specific alert.\n- **Not modeled:** old-key ordering, the receiver's non-enforcement of the epoch limit, and crossing KeyUpdates. None of these is determined by the three fields.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  -- R1: a body that is not exactly one byte cannot be parsed -> decode_error (fatal)\n  if x.bodyLength != .one then\n    x.reaction == .abortDecodeError\n  -- R2: request_update not in {0, 1} -> terminate with illegal_parameter\n  else if !(x.firstByte == .b0 || x.firstByte == .b1) then\n    x.reaction == .abortIllegalParameter\n  -- R3 + R4: update_requested -> must update receiving keys and owe a response\n  else if x.firstByte == .b1 then\n    x.reaction == .updatesOwesResponse\n  -- R3 + R5: update_not_requested -> must update receiving keys; owing a response is permitted\n  else\n    x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n```",
+ "input_tokens": 3163,
+ "output_tokens": 7908,
+ "cost_usd": 0.00411026,
+ "seconds": 38.84
+}

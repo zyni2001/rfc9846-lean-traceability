@@ -1,0 +1,15 @@
+{
+ "key": "384668bff14470150b47b28b",
+ "purpose": "stage_c:HelloAfterRetry:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5099,
+ "text": "The quoted text matches TLS 1.3 as published in RFC 8446, not RFC 9846. I formalized the quoted clauses as given.\n\nTwo clauses in the quoted text are mandatory and apply to this domain:\n\n- **Cipher suite:** the client MUST check that the ServerHello's cipher suite equals the HelloRetryRequest's, and otherwise MUST abort with an `illegal_parameter` alert. So `suiteMatches = false` requires `abortIllegalParameter`.\n- **Group:** the key_share rules that the `groupMatches` field summarizes (the RFC's key_share section, which the excerpt does not reproduce) say that a mismatch MUST abort with `illegal_parameter`. Both branches of `groupMatches` (with or without a key_share in the HelloRetryRequest) use the same rule, so `groupMatches = false` requires `abortIllegalParameter`.\n\nAny other reaction violates a mandatory alert requirement, including `abortNoAlert` and `abortOtherAlert`. When both fields match, the quoted text imposes no mandatory rule on the reaction, so `S` returns `true`. The `retryHadKeyShare` field does not change either rule, so the definition does not read it.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches == false || x.groupMatches == false then\n    x.reaction == .abortIllegalParameter\n  else\n    true\n```",
+ "input_tokens": 2836,
+ "output_tokens": 5936,
+ "cost_usd": 0.0031211800000000003,
+ "seconds": 28.85
+}

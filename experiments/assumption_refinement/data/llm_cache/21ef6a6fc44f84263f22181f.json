@@ -1,0 +1,15 @@
+{
+ "key": "21ef6a6fc44f84263f22181f",
+ "purpose": "stage_c:HelloExtensions:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4449,
+ "text": "The relation permits a behavior unless it breaks one of these mandatory rules:\n\n1. **No duplicate extension types** (Section 4.2): \"There MUST NOT be more than one extension of the same type.\" This applies to every ClientHello, so it is unconditional.\n2. **`pre_shared_key` must be last** (Section 4.2.11): it \"MUST be the last extension.\" Violated when `pskNotLast` holds.\n3. **PSK requires `psk_key_exchange_modes`** (Section 4.2.9): a client \"MUST provide\" it when offering `pre_shared_key`. This is also unconditional.\n4. **Rules for a client attempting TLS 1.3** (Section 9.2): the attempt is defined by `supported_versions` containing 0x0304, so these rules apply only when `supportedVersions` is true.\n   - Without `pre_shared_key`, `signature_algorithms` and `supported_groups` are both required.\n   - `supported_groups` and `key_share` must appear together, in either direction. An empty `key_share` list is allowed, and the domain's Bool cannot express emptiness anyway.\n\nThe following are not violations:\n- A hello that is not an attempt (`supportedVersions` false) is not bound by the attempt rules, which the definition ties to the `supported_versions` extension.\n- A PSK-only hello (`psk_ke`) does not need `supported_groups` or `key_share` when it omits them, since the RFC requires those only for DHE/ECDHE.\n- `server_name` is mandatory to *implement*, not mandatory to *send*, and the domain has no field for it.\n- The abort/`missing_extension` rule binds servers, not clients.\n- `pskModes` without `preSharedKey` is allowed.\n\n```lean\n-- S x = true iff the client's ClientHello behavior violates no mandatory rule of RFC 9846.\n-- (1) No two extensions share a type (4.2).\n-- (2) pre_shared_key, if present, is the last extension (4.2.11).\n-- (3) A client offering pre_shared_key MUST provide psk_key_exchange_modes (4.2.9).\n-- (4) Only for a ClientHello attempting TLS 1.3 (supported_versions with 0x0304), per 9.2:\n--     signature_algorithms and supported_groups are required unless pre_shared_key is present,\n--     and supported_groups is present exactly when key_share is present.\ndef S (x : HelloExtensions) : Bool :=\n  !x.duplicateType &&\n  !x.pskNotLast &&\n  (!x.preSharedKey || x.pskModes) &&\n  (!x.supportedVersions ||\n    ((x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n     (x.supportedGroups == x.keyShare)))\n```",
+ "input_tokens": 2653,
+ "output_tokens": 6302,
+ "cost_usd": 0.0033027300000000002,
+ "seconds": 30.64
+}

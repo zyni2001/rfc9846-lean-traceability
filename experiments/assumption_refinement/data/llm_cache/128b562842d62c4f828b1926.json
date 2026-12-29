@@ -1,0 +1,15 @@
+{
+ "key": "128b562842d62c4f828b1926",
+ "purpose": "stage_e_judge:ClientCertificate",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 16231,
+ "text": "```json\n[{\"id\": 41, \"label\": \"permitted\", \"section\": \"4.5.1\", \"quote\": \"the client MUST send a Certificate message containing no certificates\", \"reason\": \"The empty-list MUST is conditioned on no suitable certificate being available, and the RFC does not forbid sending an empty list when a suitable certificate exists; omitting CertificateVerify is consistent with the rule that CertificateVerify is required only when the Certificate message is non-empty.\"},\n{\"id\": 31, \"label\": \"unresolved\", \"section\": \"4.5.2\", \"quote\": \"Clients MUST send this message whenever authenticating via a certificate (i.e., when the Certificate message is non-empty).\", \"reason\": \"The RFC requires CertificateVerify only for a non-empty Certificate and does not say whether to send it after an empty one, and its signing input (the private key of the certificate sent in the previous message) does not exist when no certificate is sent, so the RFC is silent on this case.\"},\n{\"id\": 43, \"label\": \"unresolved\", \"section\": \"4.5.2\", \"quote\": \"Clients MUST send this message whenever authenticating via a certificate (i.e., when the Certificate message is non-empty).\", \"reason\": \"Sending the empty-list Certificate itself is permitted, but the RFC neither requires nor forbids a CertificateVerify after it, and its signing input (the key of the certificate sent in the previous message) is undefined because no certificate was sent, so the matter is left open.\"}]\n```",
+ "input_tokens": 6329,
+ "output_tokens": 3182,
+ "cost_usd": 0.0028566,
+ "seconds": 17.64
+}

@@ -1,0 +1,15 @@
+{
+ "key": "21470ced2ef8339394064487",
+ "purpose": "stage_c:KeyUpdateReceive:weaken-strengthen:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6189,
+ "text": "The rules that matter here are the ones in §4.7.3. A malformed KeyUpdate (body length other than one byte) is a decode failure, so the client must abort with `decode_error`. A one-byte KeyUpdate with `request_update` outside {0, 1} must abort with `illegal_parameter`. A valid KeyUpdate must update receiving keys. If `request_update` is `update_requested`, the client must owe a response. The RFC does not require any response when `request_update` is `update_not_requested`, so both owing and not owing conform in that case.\n\nDrafting and revising:\n- **First draft:** require `updatesNoResponse` for `b0` and `updatesOwesResponse` for `b1`. This rejects `updatesOwesResponse` for `b0`, which the RFC does not forbid, so I weakened it to accept either reaction for `b0`.\n- **Abort cases:** the RFC names the alert for each mandatory abort, so `abortNoAlert` and `abortOtherAlert` are prohibited wherever an abort is required. The draft already rejects them.\n- **Length cases:** for body lengths 0 and 2, the draft requires `abortDecodeError` and rejects updating keys, because the RFC defines `decode_error` as covering incorrect message length.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  if x.bodyLength == .zero || x.bodyLength == .two then\n    -- KeyUpdate is a single byte; wrong length is a decode failure (decode_error, fatal)\n    x.reaction == .abortDecodeError\n  else if x.firstByte == .b0 then\n    -- update_not_requested: must update receiving keys; owing a response is not mandated\n    x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n  else if x.firstByte == .b1 then\n    -- update_requested: must update receiving keys and must owe a KeyUpdate in reply\n    x.reaction == .updatesOwesResponse\n  else\n    -- any other request_update value: must terminate with illegal_parameter\n    x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 3172,
+ "output_tokens": 5788,
+ "cost_usd": 0.00305035,
+ "seconds": 30.41
+}

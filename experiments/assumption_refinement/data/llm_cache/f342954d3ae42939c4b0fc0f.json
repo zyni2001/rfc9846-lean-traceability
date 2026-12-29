@@ -1,0 +1,15 @@
+{
+ "key": "f342954d3ae42939c4b0fc0f",
+ "purpose": "stage_c:KeyUpdateReceive:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6091,
+ "text": "The client's mandatory rules for a KeyUpdate received after the server's Finished are:\n\n1. **Syntax bound:** `KeyUpdate` is a one-byte struct. A body of any other length is malformed, and the RFC's `decode_error` alert covers an incorrect message length, so the client must abort with `decode_error`.\n2. **Illegal value:** Any `request_update` other than 0 (`update_not_requested`) or 1 (`update_requested`) requires the client to abort with `illegal_parameter`.\n3. **Valid `update_not_requested` (0):** The receiver MUST update its receiving keys. Recording that it owes a response is permitted but not required, so both update reactions conform.\n4. **Valid `update_requested` (1):** The receiver MUST update its receiving keys and MUST send its own KeyUpdate before its next Application Data record. The only conforming reaction is `updatesOwesResponse`.\n\nAssumptions: aborting requires sending the named fatal alert (RFC 8446 §6 requires the appropriate alert before closing), so `abortNoAlert` violates any rule that names an alert. Rules that concern sending (such as the 2^48-1 epoch limit or the single outstanding `update_requested`) and the \"before Finished\" rule are not representable in this domain.\n\n```lean\ndef lengthRuleOk (x : KeyUpdateReceive) : Bool :=\n  if x.bodyLength == .one then true\n  else x.reaction == .abortDecodeError\n\ndef requestRuleOk (x : KeyUpdateReceive) : Bool :=\n  match x.firstByte with\n  | .b0 => x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n  | .b1 => x.reaction == .updatesOwesResponse\n  | .b2 => x.reaction == .abortIllegalParameter\n  | .b255 => x.reaction == .abortIllegalParameter\n\ndef S (x : KeyUpdateReceive) : Bool :=\n  lengthRuleOk x && (x.bodyLength != .one || requestRuleOk x)\n```",
+ "input_tokens": 3142,
+ "output_tokens": 7293,
+ "cost_usd": 0.0038033100000000003,
+ "seconds": 35.47
+}

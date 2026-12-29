@@ -1,0 +1,15 @@
+{
+ "key": "919cfd8e081eb0bf54dfa702",
+ "purpose": "stage_c:SignatureOffer:policy-split:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10203,
+ "text": "The RFC's mandatory rules that constrain a client's `signature_algorithms` offer are:\n\n1. **Syntax bound.** `supported_signature_algorithms<2..2^16-2>` bounds the byte length of the list. Each scheme is two bytes, so the list must hold between 1 and 32767 entries.\n2. **Deprecated pairs.** Section 4.3.3 says the TLS 1.2 pairs that are left unallocated (MD5, SHA-224, DSA) \"MUST NOT be offered or negotiated by any implementation.\" These are category 3, so no entry may be category 3.\n3. **Legacy SHA-1 ordering.** \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms in SignatureSchemeList).\" Once a category-2 entry appears, every later entry must also be category 2.\n\nThe RFC's other statements are not encoded because they are either permissions or policy:\n- Category 1 may appear \"for backward compatibility,\" so it is allowed.\n- Category 2 \"SHOULD NOT\" be negotiated. This is a SHOULD and does not affect the offer.\n- The preference order of the other categories is implementation policy, so it is left open.\n- Duplicate entries are not prohibited.\n- The `missing_extension` abort and the TLS 1.2 obligations concern the server or TLS 1.2 negotiation, not the content of this offer.\n\n```lean\ndef offerNonEmptyAndBounded (x : SignatureOffer) : Bool :=\n  decide (1 ≤ x.schemes.length) && decide (x.schemes.length ≤ 32767)\n\ndef noDeprecatedPairs (l : List Nat) : Bool :=\n  l.all (fun c => c != 3)\n\ndef legacyLast : List Nat → Bool\n  | [] => true\n  | 2 :: cs => cs.all (fun c => c == 2)\n  | _ :: cs => legacyLast cs\n\ndef S (x : SignatureOffer) : Bool :=\n  offerNonEmptyAndBounded x && noDeprecatedPairs x.schemes && legacyLast x.schemes\n```",
+ "input_tokens": 4858,
+ "output_tokens": 3873,
+ "cost_usd": 0.0029079,
+ "seconds": 20.71
+}

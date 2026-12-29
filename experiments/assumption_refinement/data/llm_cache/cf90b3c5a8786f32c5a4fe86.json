@@ -1,0 +1,15 @@
+{
+ "key": "cf90b3c5a8786f32c5a4fe86",
+ "purpose": "stage_c:SignatureCheck:assume-guarantee:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24572,
+ "text": "**Assumptions and guarantees** (the situation is a syntactically valid server CertificateVerify received after the client accepted the certificate chain):\n\n1. **Assumption:** the signature does not verify under the key and scheme. **Guarantee:** the client terminates the handshake with `decrypt_error` (RFC 4.5.2). Per RFC 6.2, \"terminate with an X alert\" means that if any alert is sent, it must be X. So sending no alert also conforms, and any other alert does not.\n2. **Assumption:** the scheme is not compatible with the end-entity key. **Guarantee:** the signature cannot be verified, so the same abort obligation applies (RFC 4.5.2, verification of the signature).\n3. **Assumption:** the scheme is `sha1Legacy`. **Guarantee:** SHA-1 \"MUST NOT be used in any signatures of CertificateVerify messages,\" so it is not valid and the same abort obligation applies.\n4. **Assumption:** the scheme is `pkcs1Sha2`. **Guarantee:** RSASSA-PKCS1-v1_5 values are \"not defined for use in signed TLS handshake messages,\" so there is no defined verification and the same abort obligation applies. This is a judgment call, since the RFC does not use a MUST NOT sentence for this case.\n5. **Assumption:** the scheme is not in the client's `signature_algorithms` offer. **Guarantee:** none. The \"MUST be one offered\" rule binds the server, not the client, so `offered` is not constrained.\n6. **Assumption:** the signature verifies with a compatible modern scheme. **Guarantee:** none. The RFC does not mandate acceptance or a particular reaction, so any reaction conforms.\n\nAbort without an alert is allowed. Sending no alert departs only from the SHOULD in RFC 6.2, so it conforms.\n\n```lean\ndef abortOK (r : SignatureCheck.Reaction) : Bool :=\n  r == SignatureCheck.Reaction.abortDecryptError ||\n  r == SignatureCheck.Reaction.abortNoAlert\n\ndef S (x : SignatureCheck) : Bool :=\n  -- (1) does not verify  => terminate with decrypt_error (alert optional)\n  (!x.verifies || abortOK x.reaction) &&\n  -- (2) key incompatible with scheme => cannot verify => same\n  (!x.fitsKey || abortOK x.reaction) &&\n  -- (3) SHA-1 MUST NOT be used in CertificateVerify => same\n  (x.scheme != SignatureCheck.Scheme.sha1Legacy || abortOK x.reaction) &&\n  -- (4) RSASSA-PKCS1-v1_5 not defined for handshake signatures => same\n  (x.scheme != SignatureCheck.Scheme.pkcs1Sha2 || abortOK x.reaction)\n  -- (5) `offered` is a server-side obligation: no client guarantee\n  -- (6) acceptance of a valid signature is unconstrained: no guarantee\n```",
+ "input_tokens": 9602,
+ "output_tokens": 9436,
+ "cost_usd": 0.0066381999999999995,
+ "seconds": 43.97
+}

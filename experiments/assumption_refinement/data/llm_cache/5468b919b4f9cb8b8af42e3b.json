@@ -1,0 +1,15 @@
+{
+ "key": "5468b919b4f9cb8b8af42e3b",
+ "purpose": "stage_c:ServerHelloChecks:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8453,
+ "text": "The predicate sets up two mandatory-violation conditions and then checks the reaction against them.\n\n- **Protocol version:** a TLS 1.3 ServerHello (supported_versions selects 0x0304) with legacy_version ≠ 0x0303 requires a `protocol_version` abort.\n- **Illegal parameter:** the RFC requires an `illegal_parameter` abort when the session ID echo mismatches, the cipher suite was not offered, or (for a TLS 1.3 ServerHello) legacy_compression_method ≠ 0. The group rule is also an `illegal_parameter` abort when the server's key_share group was not offered. The domain models that rule, but the excerpt does not include it, so I took it from RFC 8446 §4.2.8.\n\nConformance then follows from these conditions:\n\n- With no violation, any reaction conforms, since the RFC leaves that behavior open.\n- With a violation, `continues` and `abortOtherAlert` do not conform. The alert is specified by the RFC, so a different alert is a deviation.\n- `abortNoAlert` conforms. RFC 8446 §6 says an endpoint SHOULD send an appropriate alert and MUST close the connection, so an abort without an alert satisfies the abort requirement.\n- A named alert conforms only if every triggered violation requires that same alert. This handles the case where both conditions hold and one alert cannot satisfy both.\n\nTwo assumptions:\n- A ServerHello without supported_versions is not a \"TLS 1.3 ServerHello,\" so neither version rule applies to it. The excerpt gives no mandatory rule for that case.\n- The compression rule applies only when the ServerHello is a TLS 1.3 ServerHello, as the RFC's wording states.\n\n```lean\ndef needsProtocolVersion (x : ServerHelloChecks) : Bool :=\n  x.«version» == .tls13 && x.«legacyVersion» != .v0303\n\ndef needsIllegalParameter (x : ServerHelloChecks) : Bool :=\n  !x.echoMatches\n    || !x.suiteOffered\n    || (x.«version» == .tls13 && !x.compressionZero)\n    || !x.groupShared\n\ndef S (x : ServerHelloChecks) : Bool :=\n  let pv := needsProtocolVersion x\n  let ip := needsIllegalParameter x\n  if !(pv || ip) then true\n  else match x.«reaction» with\n    | .continues => false\n    | .abortNoAlert => true\n    | .abortProtocolVersion => !ip\n    | .abortIllegalParameter => !pv\n    | .abortOtherAlert => false\n```",
+ "input_tokens": 4127,
+ "output_tokens": 10751,
+ "cost_usd": 0.0062007,
+ "seconds": 48.63
+}

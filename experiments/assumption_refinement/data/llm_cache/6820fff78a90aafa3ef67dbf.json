@@ -1,0 +1,15 @@
+{
+ "key": "6820fff78a90aafa3ef67dbf",
+ "purpose": "stage_c:ProtectedRecord:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 21128,
+ "text": "The rules that bind a client here come from three clauses. Each one is checked against the record's fields.\n\n- **Zero-length Handshake or Alert (§5.1, §5.4):** the client MUST terminate with `unexpected_message`. Under §6.2, \"terminate the connection with an X alert\" means the endpoint MUST send X *if it sends any alert*, so `abortNoAlert` also conforms.\n- **Record overflow (§5.4, §5.1, §6.2):** the full TLSInnerPlaintext (content, zeros, and the type octet) MUST NOT exceed 2^14 + 1 octets. A record that does is terminated with `record_overflow`, or with no alert for the same reason as above. This also covers a content length above 2^14, since that makes the inner plaintext exceed the bound.\n- **Everything else is open:** padding is a sender's choice (MAY), zero-length Application Data is permitted, and the RFC does not mandate a reaction to `changeCipherSpec` or `undefined` types in this text. So those records conform whatever the reaction. SHOULD and \"the alert indicated\" rules are not mandates, so they do not affect `S`.\n\nWhen both mandates apply (a zero-length Handshake or Alert whose padding overflows), the only reaction that satisfies both is `abortNoAlert`. The conjunction in `S` yields exactly that.\n\n```lean\n/-- Zero-length Handshake or Alert record (RFC 9846 §5.1, §5.4):\n    the client MUST terminate the connection with an unexpected_message alert. -/\ndef mustUnexpectedMessage (x : ProtectedRecord) : Bool :=\n  (x.type == ProtectedRecord.Type_.handshake || x.type == ProtectedRecord.Type_.alert)\n    && x.contentLength == 0\n\n/-- TLSInnerPlaintext (content + zeros + type octet) exceeds 2^14 + 1 octets\n    (RFC 9846 §5.4), so the client MUST terminate with record_overflow (§5.1, §6.2). -/\ndef mustRecordOverflow (x : ProtectedRecord) : Bool :=\n  decide (x.contentLength + x.paddingLength + 1 > 16384 + 1)\n\n/-- RFC 9846 §6.2: \"terminate the connection with an X alert\" means the endpoint\n    MUST send X if it sends any alert. Sending no alert is permitted. -/\ndef terminateWith (x : ProtectedRecord) (alert : ProtectedRecord.Reaction) : Bool :=\n  x.reaction == alert || x.reaction == ProtectedRecord.Reaction.abortNoAlert\n\ndef S (x : ProtectedRecord) : Bool :=\n  (!(mustUnexpectedMessage x) || terminateWith x .abortUnexpectedMessage) &&\n  (!(mustRecordOverflow x) || terminateWith x .abortRecordOverflow)\n```",
+ "input_tokens": 8192,
+ "output_tokens": 10810,
+ "cost_usd": 0.00561174,
+ "seconds": 49.45
+}

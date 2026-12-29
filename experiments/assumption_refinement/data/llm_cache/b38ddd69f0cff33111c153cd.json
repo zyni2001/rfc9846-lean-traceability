@@ -1,0 +1,15 @@
+{
+ "key": "b38ddd69f0cff33111c153cd",
+ "purpose": "stage_c:KeyUpdateSend:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5751,
+ "text": "The RFC imposes two mandatory rules on this client that apply in the domain's situations.\n\n1. **Response obligation (§4.7.3).** If the client received a KeyUpdate with `update_requested` and has not sent a KeyUpdate since, it MUST send a KeyUpdate with `update_not_requested` before its next Application Data record. Sending `update_requested` does not discharge this, and sending nothing is allowed unless Application Data follows directly.\n2. **No repeated request.** Until the peer sends a KeyUpdate, the client MUST NOT send another KeyUpdate with `update_requested`.\n\nEverything else is permitted in these situations:\n- Sending nothing, or sending `update_not_requested`, when no response is owed.\n- Sending `update_not_requested` when a response is owed, with or without following Application Data.\n- Sending `update_requested` when no request is pending and no response is owed, including just before Application Data.\n- Sending `update_requested` while a response is owed, as long as no Application Data follows directly, because the RFC only requires the response before that record.\n\nThe RFC's abort rules (a fatal alert, then no further data) do not apply here. The domain covers points where the client is not aborting, and it has no alert value, so they add no constraint.\n\nThe key-generation, encryption, and epoch-limit rules concern keys and counters that this domain does not model, so they are left out. The \"SHOULD ignore\" rule for the epoch limit is also out of scope.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  let responseDue := x.owesResponse && x.thenApplicationData\n  let responseOk := !responseDue || x.sends == .keyUpdateNotRequested\n  let requestOk := !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n  responseOk && requestOk\n```",
+ "input_tokens": 2982,
+ "output_tokens": 6138,
+ "cost_usd": 0.0036652000000000004,
+ "seconds": 30.49
+}

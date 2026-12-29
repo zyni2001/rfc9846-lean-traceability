@@ -1,0 +1,15 @@
+{
+ "key": "54d3a63bf97f1ab143e78b10",
+ "purpose": "stage_c:HelloAfterRetry:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5214,
+ "text": "The quoted text is from RFC 8446 §4.1.4 (TLS 1.3), not RFC 9846, so I formalized it from that text. The excerpt names the cipher suite rule explicitly. The group rule comes from RFC 8446 §4.2.8, which is not in the excerpt, but the domain's `groupMatches` field already encodes it.\n\n**Permitted behaviors by situation:**\n\n- **Cipher suite or group mismatch** (`suiteMatches = false` or `groupMatches = false`): the RFC says the client \"MUST abort the handshake with an `illegal_parameter` alert.\" Only `abortIllegalParameter` conforms. `continues`, `abortOtherAlert`, and `abortNoAlert` all violate it. Because the mismatch is a MUST, a silent abort is not an acceptable substitute.\n- **Both match**: no mandatory rule applies to the ServerHello, so every reaction conforms. Continuing is the normal path, and the RFC does not forbid other reactions. The `retryHadKeyShare` flag does not change the rule, so it is not consulted.\n- The SHOULD about not offering PSKs for a different hash concerns the second ClientHello, not this ServerHello check, so it does not affect `S`.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then\n    true\n  else\n    x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter\n```",
+ "input_tokens": 2864,
+ "output_tokens": 7709,
+ "cost_usd": 0.00400758,
+ "seconds": 35.06
+}

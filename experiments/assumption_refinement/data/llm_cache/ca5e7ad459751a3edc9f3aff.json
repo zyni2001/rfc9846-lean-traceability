@@ -1,0 +1,15 @@
+{
+ "key": "ca5e7ad459751a3edc9f3aff",
+ "purpose": "stage_c:HelloExtensions:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4334,
+ "text": "The client rules in RFC 9846 §9.2 and the extension clauses it cross-references reduce to these mandatory conditions on the ClientHello:\n\n1. **supported_versions is always present.** §9.2 says it is REQUIRED for all ClientHello messages.\n2. **Attempting-TLS-1.3 rules.** A ClientHello with supported_versions (0x0304) is an attempt. Without pre_shared_key, it must include both signature_algorithms and supported_groups. supported_groups and key_share must appear together (an empty key_share list is allowed, which the domain's `keyShare` field already models).\n3. **PSK rules.** Offering pre_shared_key requires psk_key_exchange_modes (§9.2, and §4.2.9 \"MUST provide... if it offers\"). The pre_shared_key extension MUST be the last extension (§4.2.11), so `pskNotLast` is a violation.\n4. **No duplicate extension types.** §4.2 says there MUST NOT be more than one extension of the same type in a block.\n\nI left out two items. signature_algorithms is only REQUIRED for certificate authentication, and the domain has no field recording whether a handshake uses certificates, so that clause is covered only where it applies unconditionally. The server_name and abort/alert rules constrain servers or are about support rather than the ClientHello, so they add no client condition over these fields.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- §9.2: supported_versions is REQUIRED for all ClientHello messages\n  x.supportedVersions &&\n  -- §9.2: a ClientHello attempting TLS 1.3 (supported_versions present)\n  -- without pre_shared_key MUST contain signature_algorithms and supported_groups\n  (!x.supportedVersions || x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n  -- §9.2: supported_groups present <=> key_share present (for attempting ClientHello)\n  (!x.supportedVersions || x.supportedGroups == x.keyShare) &&\n  -- §9.2 / §4.2.9: pre_shared_key REQUIRES psk_key_exchange_modes\n  (!x.preSharedKey || x.pskModes) &&\n  -- §4.2.11: pre_shared_key MUST be the last extension\n  !x.pskNotLast &&\n  -- §4.2: MUST NOT contain more than one extension of the same type\n  !x.duplicateType\n```",
+ "input_tokens": 2619,
+ "output_tokens": 4888,
+ "cost_usd": 0.00259463,
+ "seconds": 25.53
+}

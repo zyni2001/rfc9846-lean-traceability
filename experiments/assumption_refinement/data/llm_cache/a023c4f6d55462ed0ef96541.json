@@ -1,0 +1,15 @@
+{
+ "key": "a023c4f6d55462ed0ef96541",
+ "purpose": "stage_c:KeyUpdateSend:exceptions:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6958,
+ "text": "**Rules that constrain what the client sends (RFC 9846 §4.7.3, §5.5):**\n\n1. **Response obligation (§4.7.3, MUST).** If the client received a KeyUpdate with `update_requested` and has not sent a KeyUpdate since, it MUST send a KeyUpdate with `update_not_requested` before its next Application Data record. Violated when `owesResponse`, `thenApplicationData`, and `sends ≠ keyUpdateNotRequested`. Sending `keyUpdateRequested` does not satisfy this rule.\n   - *Exception:* the client MUST NOT send its own KeyUpdate if that would exceed the epoch limit of 2^48−1, and SHOULD instead ignore the flag. The domain says key usage limits are far away, so this exception never applies here.\n\n2. **No second request (§4.7.3, MUST NOT).** Until the peer sends a KeyUpdate, the client MUST NOT send another KeyUpdate with `update_requested`. Violated when `ownRequestPending` and `sends = keyUpdateRequested`.\n\n3. **Abort.** Under §6, an aborting endpoint sends an alert, not a KeyUpdate, and sends no Application Data afterwards. The response rule only binds when `thenApplicationData` is true, so an abort creates no violation.\n\n4. **Not modeled or not applicable to sending.** The following are out of scope for this domain: sending under new keys after a KeyUpdate (no key state in the domain), encrypting KeyUpdate under old keys, the receiver-side rules (illegal_parameter, enforcing old-key-before-new-key, not enforcing limits), the §5.5 AES-GCM record limits, and early data. Behavior that is only a SHOULD (ignoring the flag near limits) conforms.\n\nThe definition below encodes rules 1 and 2 as violation predicates, and `S` is the negation of their disjunction.\n\n```lean\n/-- Rule 1 (§4.7.3 MUST): owing a response, and about to send Application Data,\n    without having sent update_not_requested first. -/\ndef owesResponseUnmet (x : KeyUpdateSend) : Bool :=\n  x.owesResponse && x.thenApplicationData && !(x.sends == .keyUpdateNotRequested)\n\n/-- Rule 2 (§4.7.3 MUST NOT): sending update_requested while an own request is pending. -/\ndef secondRequestWhilePending (x : KeyUpdateSend) : Bool :=\n  x.ownRequestPending && (x.sends == .keyUpdateRequested)\n\ndef S (x : KeyUpdateSend) : Bool :=\n  !(owesResponseUnmet x || secondRequestWhilePending x)\n```",
+ "input_tokens": 3414,
+ "output_tokens": 5165,
+ "cost_usd": 0.0027420300000000003,
+ "seconds": 25.96
+}

@@ -1,0 +1,15 @@
+{
+ "key": "f121d2ef610cfa7e0ebf3d3f",
+ "purpose": "coverage:SignatureCheck",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You map protocol requirements to finite behavioral models. You are strict.",
+ "prompt_chars": 22483,
+ "text": "These are the requirements where at least one point of the domain is a violation. I counted a requirement only if the fields express both its triggering situation and the required or prohibited reaction.\n\n```json\n{\"covered\": [\n  \"R-4.3.3-2\",\n  \"R-4.3.3-3\",\n  \"R-4.3.3-17\",\n  \"R-4.3.3-29\",\n  \"R-4.5.2-15\",\n  \"R-4.5.2-16\",\n  \"R-4.5.2-17\",\n  \"R-4.5.2-18\",\n  \"R-4.5.2-20\",\n  \"R-6-13\",\n  \"R-6.2-3\",\n  \"R-6.2-4\",\n  \"R-6.2-6\",\n  \"R-6.2-19\",\n  \"R-6.2-24\"\n]}\n```\n\n**Judgment calls:**\n- **Sender-side rules:** R-4.3.3-3, R-4.5.2-15 and R-4.5.2-16 are worded as constraints on whoever signs. I counted them because a client that `accepts` a mismatched key or a SHA-1 signature tolerates the prohibited situation. If only rules that bind the client itself should count, drop these three.\n- **R-4.3.3-31 (avoid negotiating SHA-1):** left out. It is general negotiation policy, and SHA-1 remains allowed for certificate signatures. The CertificateVerify case is already covered by R-4.3.3-29 and R-4.5.2-17.\n- **R-6.2-5 and R-6.2-1 (which alert to send, or that one is sent):** left out. The first depends on how the specification phrased an abort, which no field records. The second is descriptive.",
+ "input_tokens": 10439,
+ "output_tokens": 2461,
+ "cost_usd": 0.066362,
+ "seconds": 19.99
+}

@@ -1,0 +1,15 @@
+{
+ "key": "cd9a44dd6136f55cc5f23bf9",
+ "purpose": "stage_e_refine:AlertReceive",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15957,
+ "text": "The counterexample exposes a bug in how the rule groups the closure alerts. The old definition treated `close_notify` and `user_canceled` alike, so both were required not to keep reading. The RFC separates them:\n\n- **`close_notify`** (6.1): \"Any data received after a closure alert has been received MUST be ignored.\" Continuing to read and deliver data violates this, so `keepsReading` is excluded. `endOfData` is the SHOULD behavior, and `errorClose` departs only from a SHOULD, so both conform.\n- **`user_canceled`** (6.1): The only receiver instruction is \"Receiving implementations SHOULD continue to read data from the peer until a 'close_notify' is received.\" That is a SHOULD, so any reaction conforms. The MUST that follows the alert (\"MUST be followed by a close_notify\") binds the sender, not the receiver.\n- **Section 6.2 alerts and unknown codes**: These \"MUST be treated as error alerts when received regardless of the AlertLevel,\" and an error alert \"MUST NOT allow any further data to be sent or received.\" Only `errorClose` conforms.\n- **Level**: Section 6 says \"the 'level' field can safely be ignored,\" so `level` does not affect `S`. The \"immediately close on fatal\" rule in 6.2 does not apply here, because section 6 makes severity implicit in the alert type.\n\nThe corrected `S` applies these rules to the description, and the level is not consulted.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  if x.description == AlertReceive.Description.listedError\n      || x.description == AlertReceive.Description.unknownCode then\n    x.reaction == AlertReceive.Reaction.errorClose\n  else if x.description == AlertReceive.Description.closeNotify then\n    x.reaction != AlertReceive.Reaction.keepsReading\n  else\n    true\n```\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  if x.description == AlertReceive.Description.listedError\n      || x.description == AlertReceive.Description.unknownCode then\n    x.reaction == AlertReceive.Reaction.errorClose\n  else if x.description == AlertReceive.Description.closeNotify then\n    x.reaction != AlertReceive.Reaction.keepsReading\n  else\n    true\n```",
+ "input_tokens": 6247,
+ "output_tokens": 4239,
+ "cost_usd": 0.00230679,
+ "seconds": 20.46
+}

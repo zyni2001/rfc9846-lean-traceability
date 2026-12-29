@@ -1,0 +1,15 @@
+{
+ "key": "cc60a11d8b85093c26f03c17",
+ "purpose": "stage_c:SignatureCheck:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6620,
+ "text": "## Rules that bind the client\n\nThe client's obligations come from Section 4.5.2, with cross-references to Sections 4.2.3 and 6.2.\n\n1. **Receiver must verify (4.5.2).** The client MUST verify the CertificateVerify signature over the transcript content, using the end-entity public key and the stated algorithm.\n   - *Scope:* the algorithm must be valid for CertificateVerify. Under 4.5.2, SHA-1 \"is not valid for CertificateVerify signatures.\" Under 4.2.3, the RSASSA-PKCS1-v1_5 SHA-2 schemes are defined only for certificate signatures, not handshake signatures. Only the `modern` scheme is valid here.\n   - *Key compatibility:* 4.5.2 requires the algorithm to be compatible with the key. An incompatible key means the signature cannot verify.\n   - So verification succeeds exactly when `scheme = modern`, `fitsKey`, and `verifies` all hold.\n\n2. **Failure must abort with decrypt_error (4.5.2, with 6.2).** If verification fails, the client MUST terminate the handshake with a `decrypt_error` alert. Section 6.2 requires the defined fatal alert to be sent, so no other reaction (`accepts`, another alert, or no alert) is conforming.\n\n3. **Success imposes no mandatory reaction.** If verification succeeds, no MUST or MUST NOT applies to the client's reaction, so every reaction conforms. Accepting is the expected flow, but the RFC does not make it mandatory here.\n\n**Exceptions and scope notes**\n- The `offered` field is not used. The \"must be offered\" rule in 4.5.2 is a server obligation, and its exception (no valid chain without unsupported algorithms) is also server-side. The RFC gives the client no mandatory reaction to an unoffered scheme. A client that verifies such a signature conforms.\n- The \"compatible with the key\" and \"must be offered\" statements are sender obligations. A receiver's duty is to verify, so their violation appears only through verification failure.\n\n```lean\ndef verifyOK (x : SignatureCheck) : Bool :=\n  x.scheme == .modern && x.fitsKey && x.verifies\n\ndef S (x : SignatureCheck) : Bool :=\n  if verifyOK x then true\n  else x.reaction == .abortDecryptError\n```",
+ "input_tokens": 3288,
+ "output_tokens": 8261,
+ "cost_usd": 0.004287439999999999,
+ "seconds": 38.78
+}

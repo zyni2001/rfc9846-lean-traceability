@@ -1,0 +1,15 @@
+{
+ "key": "15733837a7d7cc5036a350d6",
+ "purpose": "document:tls.Connection.State",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You audit a Lean 4 formalization of a TLS 1.3 client against RFC 9846. You are precise and cite exact text.",
+ "prompt_chars": 22102,
+ "text": "These verdicts rest only on the comments, report and proposals you supplied. I did not read the Lean source, so where validity depends on code outside the cited line I marked it `\"unclear\"`.\n\n```json\n[\n  {\n    \"id\": 52,\n    \"status\": \"undocumented\",\n    \"evidence\": \"\",\n    \"valid\": \"unclear\",\n    \"reason\": \"Lines 71 and 73 describe the positions but not that `.headerHeld` counts as outside a message; the witness also appears wrong, since a partial header falls under \\\"Between messages or still collecting the header\\\" while `.headerHeld` concerns a KeyUpdate response, and the interleaving gate is not shown.\"\n  },\n  {\n    \"id\": 53,\n    \"status\": \"comment\",\n    \"evidence\": \"Deliver application plaintext and reset the consecutive-alert count on a nonempty record.\",\n    \"valid\": false,\n    \"reason\": \"The comment states the nonempty-only reset, and the quoted permission to send zero-length records says nothing about whether they must reset a count of ignored alerts.\"\n  },\n  {\n    \"id\": 54,\n    \"status\": \"undocumented\",\n    \"evidence\": \"\",\n    \"valid\": \"unclear\",\n    \"reason\": \"\\\"Consecutive empty or dropped records under the current read keys.\\\" describes the counter but states no cap or abort, the field alone does not show one, and the report's general mention of \\\"retry limits\\\" does not clearly cover this.\"\n  },\n  {\n    \"id\": 55,\n    \"status\": \"undocumented\",\n    \"evidence\": \"\",\n    \"valid\": \"unclear\",\n    \"reason\": \"No comment or declared scope addresses sequence-number wrap, and although the field itself carries no guard, the sealing and opening code that could enforce rekeying or termination is not shown.\"\n  },\n  {\n    \"id\": 56,\n    \"status\": \"annotated\",\n    \"evidence\": \"OpenSSL deviates from RFC 9846 §5.1: 0x0301 until the first ServerHello header arrives.\",\n    \"valid\": true,\n    \"reason\": \"The default fixes a choice the RFC leaves open for the initial ClientHello (so the witness alone is not a violation), and keeping 0x0301 until the ServerHello header arrives is the annotated departure.\"\n  },\n  {\n    \"id\": 57,\n    \"status\": \"comment\",\n    \"evidence\": \"Record a terminal failure and the alert sent to the peer, if any.\",\n    \"valid\": false,\n    \"reason\": \"`none` records that no alert was sent, which the comment allows for, and a hypothetical caller misusing it for an unexpected record type does not show that the model omits the required alert.\"\n  }\n]\n```",
+ "input_tokens": 9236,
+ "output_tokens": 2971,
+ "cost_usd": 0.06665,
+ "seconds": 24.51
+}

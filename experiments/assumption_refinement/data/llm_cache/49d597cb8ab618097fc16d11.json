@@ -1,0 +1,15 @@
+{
+ "key": "49d597cb8ab618097fc16d11",
+ "purpose": "stage_c:KeyShareOffer:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6946,
+ "text": "The RFC's client obligations for an initial ClientHello `key_share` are:\n\n1. **Shares are unique by group.** \"Clients MUST NOT offer multiple KeyShareEntry values for the same group.\" This is `noDup shares`.\n2. **Shares are supported groups.** \"Clients MUST NOT offer any KeyShareEntry values for groups not listed in the client's supported_groups extension.\" Each share must be a member of `supported`.\n3. **Shares keep the supported order.** \"Each KeyShareEntry value MUST ... appear in the same order.\" The shares must be a subsequence of `supported`. Non-contiguous subsets and omitted top groups are allowed, so this is subsequence, not equality or prefix.\n\nRules that do not constrain this offer:\n- An empty `client_shares` is permitted (\"Clients MAY send an empty client_shares list\").\n- Independent generation of key_exchange values and non-reuse of shares concern values not present in this domain.\n- The `illegal_parameter` checks and HelloRetryRequest and ServerHello rules apply to other messages or to servers, not to the client's initial ClientHello.\n\n```lean\n/-- `a` is a (not necessarily contiguous) subsequence of `b`, preserving order. -/\ndef isSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs => if a == b then isSubseq as bs else isSubseq (a :: as) bs\n\n/-- No element occurs twice. -/\ndef noDup : List Nat → Bool\n  | [] => true\n  | a :: as => !(as.contains a) && noDup as\n\ndef S (x : KeyShareOffer) : Bool :=\n  noDup x.«shares» &&\n  x.«shares».all (fun g => x.«supported».contains g) &&\n  isSubseq x.«shares» x.«supported»\n```\n\n```lean\n/-- Helper definitions and S as above; S is true exactly when the offer satisfies the\n    initial-ClientHello key_share rules: unique groups, every share in supported_groups,\n    and shares listed in supported_groups order (empty client_shares allowed). -/\n```",
+ "input_tokens": 3414,
+ "output_tokens": 2507,
+ "cost_usd": 0.0019361,
+ "seconds": 15.9
+}

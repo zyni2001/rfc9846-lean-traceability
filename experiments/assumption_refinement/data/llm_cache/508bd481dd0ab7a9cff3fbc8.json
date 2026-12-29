@@ -1,0 +1,15 @@
+{
+ "key": "508bd481dd0ab7a9cff3fbc8",
+ "purpose": "stage_c:CcsReceive:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4423,
+ "text": "The RFC gives one conditional rule for this record, and a fallback rule for everything else.\n\n- **Drop case.** An unencrypted change_cipher_spec record whose payload is the single byte 0x01 MUST be dropped without further processing if it arrives after the first ClientHello and before the peer's Finished. That window covers `awaitingServerHello` and `beforeServerFinished`. Aborting here violates the RFC.\n- **Abort case.** Any other change_cipher_spec record MUST cause an abort with an \"unexpected_message\" alert. This covers a protected record, any value other than 0x01, and a record arriving in `afterServerFinished`. In the last case the RFC says it \"MUST be treated as an unexpected record type,\" and unexpected record types MUST terminate the connection with \"unexpected_message.\" Dropping, aborting with another alert, and aborting with no alert all violate the RFC here. The general guidance that an endpoint may abort without an alert does not override this specific MUST.\n\nSo `S x` is true exactly when the client's reaction equals the one the RFC requires for that situation.\n\n```lean\ndef ccsDropPhase (p : CcsReceive.Phase) : Bool :=\n  p == CcsReceive.Phase.awaitingServerHello || p == CcsReceive.Phase.beforeServerFinished\n\ndef ccsMustDrop (x : CcsReceive) : Bool :=\n  ccsDropPhase x.phase && !x.isProtected && x.singleByteOne\n\ndef S (x : CcsReceive) : Bool :=\n  if ccsMustDrop x then\n    x.reaction == CcsReceive.Reaction.drops\n  else\n    x.reaction == CcsReceive.Reaction.abortUnexpectedMessage\n```",
+ "input_tokens": 2487,
+ "output_tokens": 4182,
+ "cost_usd": 0.00224069,
+ "seconds": 21.04
+}

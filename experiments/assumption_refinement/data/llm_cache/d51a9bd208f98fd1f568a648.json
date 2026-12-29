@@ -1,0 +1,15 @@
+{
+ "key": "d51a9bd208f98fd1f568a648",
+ "purpose": "stage_e_judge:ClientCertificate",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 16231,
+ "text": "The RFC requires the client to send Certificate and Finished here, but it does not explicitly forbid a CertificateVerify after an empty list. Point 31 and point 43 turn on that gap: CertificateVerify's signing input is the key of the certificate sent in the previous message, and an empty list supplies none. I label those \"prohibited\" on that basis, which is an inference from the definition rather than an explicit prohibition. Point 41 is \"permitted\" because the RFC expressly allows anonymous continuation.\n\n```json\n[\n  {\"id\": 31, \"label\": \"prohibited\", \"section\": \"4.5.2\", \"quote\": \"The private signing key corresponding to the certificate sent in the previous message\", \"reason\": \"With an empty certificate_list there is no certificate and hence no signing key, so a CertificateVerify cannot be formed from the defined inputs, though the RFC never states the prohibition explicitly; the required Finished is sent, as 4.5.1 demands.\"},\n  {\"id\": 41, \"label\": \"permitted\", \"section\": \"4.5.1.2\", \"quote\": \"If the sender is the client, the client MAY use a fallback chain as above or continue the handshake anonymously.\", \"reason\": \"Sending an empty Certificate and omitting CertificateVerify is allowed: the client continues anonymously, the Certificate is sent since the server requested one, and Finished is sent.\"},\n  {\"id\": 43, \"label\": \"prohibited\", \"section\": \"4.5.2\", \"quote\": \"The private signing key corresponding to the certificate sent in the previous message\", \"reason\": \"Same as point 31: a CertificateVerify after an empty certificate_list has no certificate key to sign with, even though the client holds a suitable certificate it did not send.\"}\n]\n```",
+ "input_tokens": 6334,
+ "output_tokens": 3799,
+ "cost_usd": 0.0031661,
+ "seconds": 19.29
+}

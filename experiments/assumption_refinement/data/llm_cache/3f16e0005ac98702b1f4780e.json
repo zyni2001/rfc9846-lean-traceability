@@ -1,0 +1,15 @@
+{
+ "key": "3f16e0005ac98702b1f4780e",
+ "purpose": "stage_c:SignatureOffer:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10208,
+ "text": "**Rules that bind the client's `signature_algorithms` offer (RFC 9846 §4.3.3):**\n\n1. **Syntax bound.** `supported_signature_algorithms<2..2^16-2>` is a byte length. Each SignatureScheme is 2 octets, so the list must have between 1 and 32767 entries. This is a syntax bound, so it is mandatory.\n\n2. **Category 3 is forbidden.** The deprecated TLS 1.2 pairs (MD5, SHA-224, DSA) \"MUST NOT be offered or negotiated by any implementation.\" Any category-3 entry violates this.\n\n3. **Category 2 (legacy SHA-1) placement.** \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms in SignatureSchemeList).\" A violation is a category-2 entry followed later by any non-category-2 entry. Offering legacy entries is otherwise permitted: the RFC says they MAY appear for TLS 1.2 backward compatibility, and \"SHOULD NOT negotiate\" is not a MUST.\n\n4. **Category 1 (RSASSA-PKCS1-v1_5 with SHA-2).** The RFC says these \"MAY appear in `signature_algorithms`\" for backward compatibility, so they are permitted in any position among the other categories.\n\n5. **Category 0.** These are the TLS 1.3 handshake schemes. No mandatory rule restricts them.\n\n6. **Preference order.** \"Descending order of preference\" is descriptive and carries no MUST, so it is not enforced.\n\n7. **Abort rules.** The only abort rule in this section (`missing_extension`) applies to servers. It does not constrain the content of a client's offer.\n\nThe domain assigns no categories beyond 0 to 3, so the formalization does not penalize other values.\n\n```lean\ndef legacyLastOK : List Nat → Bool\n  | [] => true\n  | c :: rest => if c == 2 then rest.all (fun d => d == 2) else legacyLastOK rest\n\ndef S (x : SignatureOffer) : Bool :=\n  (decide (1 ≤ x.schemes.length) && decide (x.schemes.length ≤ 32767)) &&\n  x.schemes.all (fun c => c != 3) &&\n  legacyLastOK x.schemes\n```",
+ "input_tokens": 4855,
+ "output_tokens": 4315,
+ "cost_usd": 0.0023306800000000003,
+ "seconds": 20.59
+}

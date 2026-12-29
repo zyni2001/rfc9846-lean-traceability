@@ -1,0 +1,15 @@
+{
+ "key": "433949b8dcc0549308f0bb20",
+ "purpose": "stage_c:KeyUpdateReceive:assume-guarantee:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6184,
+ "text": "## Assumptions and guarantees\n\nThe RFC's KeyUpdate rules, applied to a message received after the server's Finished, give four situations.\n\n1. **Body length is not one byte.** The `KeyUpdate` struct is a single `KeyUpdateRequest` byte, so any other length breaks the syntax bound. RFC 8446 §6.2 defines `decode_error` as the alert for a message whose length is incorrect. The client must terminate with `decode_error`.\n2. **One byte, value 0 (`update_not_requested`).** The client MUST update its receiving keys. No response is owed, so it must not record one.\n3. **One byte, value 1 (`update_requested`).** The client MUST update its receiving keys and MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. It must record that a response is owed.\n4. **One byte, any other value (2 or 255).** The RFC says any other value requires termination with `illegal_parameter`. The client must abort with `illegal_parameter`.\n\nThe first-byte value is ignored when the body is empty, so the value-based rules are gated on a one-byte body. The rules about KeyUpdate ordering relative to Finished, the old-key-before-new-key rule, and the 2^48−1 epoch limit are not expressible in this domain, so they are not encoded.\n\n```lean\ndef imp (p q : Bool) : Bool := !p || q\n\ndef S (x : KeyUpdateReceive) : Bool :=\n  imp (x.bodyLength != .one) (x.reaction == .abortDecodeError) &&\n  imp (x.bodyLength == .one && x.firstByte == .b0) (x.reaction == .updatesNoResponse) &&\n  imp (x.bodyLength == .one && x.firstByte == .b1) (x.reaction == .updatesOwesResponse) &&\n  imp (x.bodyLength == .one && (x.firstByte == .b2 || x.firstByte == .b255))\n      (x.reaction == .abortIllegalParameter)\n```",
+ "input_tokens": 3170,
+ "output_tokens": 6942,
+ "cost_usd": 0.00362847,
+ "seconds": 34.26
+}

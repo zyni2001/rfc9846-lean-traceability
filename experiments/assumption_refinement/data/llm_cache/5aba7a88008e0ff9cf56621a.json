@@ -1,0 +1,15 @@
+{
+ "key": "5aba7a88008e0ff9cf56621a",
+ "purpose": "stage_c:KeyUpdateReceive:weaken-strengthen:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15859,
+ "text": "The RFC's mandatory rules for a KeyUpdate received after the server's Finished give these requirements:\n\n- **Syntax (§6):** The KeyUpdate body is exactly one byte. Any other body length cannot be parsed, so the client MUST terminate with `decode_error`.\n- **Value (§4.7.3):** A `request_update` value other than 0 or 1 MUST terminate with `illegal_parameter`.\n- **Valid message:** For `update_not_requested` (0), the client MUST update its receiving keys. Recording that it owes a response is permitted but not required. For `update_requested` (1), the client MUST update its receiving keys and MUST send a KeyUpdate before its next Application Data, so it must record that it owes a response.\n- **Abort alerts (§6.2):** \"Terminate with an X alert\" means the client MUST send X if it sends any alert. Sending no alert is allowed, because the SHOULD to send an alert is not a MUST. Sending a different alert is prohibited. Aborting a valid message violates the MUST to update the receiving keys.\n\nDrafting with these rules, then checking the weakening and strengthening steps:\n\n- **Weakened:** Abort with no alert is accepted wherever an abort is required, because §6.2 defines \"terminate with X\" as conditional on sending an alert. Recording an owed response for `update_not_requested` is accepted, because the RFC does not forbid an unsolicited KeyUpdate.\n- **Strengthened:** A `request_update` of 1 must record an owed response, since `updatesNoResponse` would omit the mandatory reply. Any mismatched alert is rejected, including a wrong alert sent alongside an abort.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength with\n  | KeyUpdateReceive.BodyLength.zero | KeyUpdateReceive.BodyLength.two =>\n    x.reaction == KeyUpdateReceive.Reaction.abortDecodeError\n      || x.reaction == KeyUpdateReceive.Reaction.abortNoAlert\n  | KeyUpdateReceive.BodyLength.one =>\n    match x.firstByte with\n    | KeyUpdateReceive.FirstByte.b0 =>\n      x.reaction == KeyUpdateReceive.Reaction.updatesNoResponse\n        || x.reaction == KeyUpdateReceive.Reaction.updatesOwesResponse\n    | KeyUpdateReceive.FirstByte.b1 =>\n      x.reaction == KeyUpdateReceive.Reaction.updatesOwesResponse\n    | KeyUpdateReceive.FirstByte.b2 | KeyUpdateReceive.FirstByte.b255 =>\n      x.reaction == KeyUpdateReceive.Reaction.abortIllegalParameter\n        || x.reaction == KeyUpdateReceive.Reaction.abortNoAlert\n```",
+ "input_tokens": 6308,
+ "output_tokens": 5535,
+ "cost_usd": 0.00295464,
+ "seconds": 25.51
+}

@@ -1,0 +1,80 @@
+{
+ "main": {
+  "adjudication": {
+   "cegar_random_witnesses": {
+    "judged": 964,
+    "settled": 806,
+    "correct": 715,
+    "quote_verified": 959,
+    "abstained": 33
+   },
+   "cegar_single_candidate": {
+    "judged": 964,
+    "settled": 806,
+    "correct": 715,
+    "quote_verified": 959,
+    "abstained": 33
+   },
+   "cegar_narrow_context": {
+    "judged": 454,
+    "settled": 270,
+    "correct": 134,
+    "quote_verified": 454,
+    "abstained": 125
+   },
+   "cegar": {
+    "judged": 329,
+    "settled": 214,
+    "correct": 138,
+    "quote_verified": 329,
+    "abstained": 54
+   },
+   "cegar_no_provenance": {
+    "judged": 329,
+    "settled": 214,
+    "correct": 138,
+    "quote_verified": 329,
+    "abstained": 54
+   }
+  },
+  "equivalence": {
+   "comparisons": {
+    "unknown": 46,
+    "inequivalent": 183,
+    "equivalent": 225
+   },
+   "mean_clusters_of_9": 3.93,
+   "runs_with_one_cluster": 7,
+   "runs": 45
+  }
+ },
+ "replication": {
+  "adjudication": {
+   "cegar": {
+    "judged": 77,
+    "settled": 58,
+    "correct": 35,
+    "quote_verified": 77,
+    "abstained": 11
+   }
+  },
+  "equivalence": {
+   "comparisons": {
+    "unknown": 16,
+    "equivalent": 87,
+    "inequivalent": 35
+   },
+   "mean_clusters_of_9": 3.2,
+   "runs_with_one_cluster": 6,
+   "runs": 15
+  }
+ },
+ "contested_points": {
+  "HelloAfterRetry": 6,
+  "KeyUpdateReceive": 1,
+  "ProtectedRecord": 328,
+  "RetryRequest": 340,
+  "ServerHelloChecks": 70,
+  "SignatureCheck": 9
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "key": "a7c460b143194cfdd06f6289",
+ "purpose": "stage_c:ClientCertificate:assume-guarantee:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6750,
+ "text": "**Triggering situations and the client's obligations**\n\n1. **Server requested certificate authentication** (`requested = true`): the client MUST send a Certificate message, so `certificate ≠ omitted`.\n2. **Server did not request it** (`requested = false`): the client MUST NOT send a Certificate message (\"if and only if\"), so `certificate = omitted`.\n3. **Requested but no suitable certificate** (`requested ∧ ¬suitable`): the client MUST send a Certificate with an empty `certificate_list`, so `certificate = emptyList`.\n4. **Always**: a Finished message MUST be sent regardless of whether the Certificate is empty, so `sendsFinished = true`.\n5. **Certificate is non-empty**: the client sends CertificateVerify. This rule is in RFC 8446 §4.4.3, which is outside the supplied excerpt. I include it because the domain models the field, so `certificate = nonEmptyList → sendsCertificateVerify = true`.\n6. **Certificate is omitted or empty**: the client does not send CertificateVerify. This is also from §4.4.3, as I understand it, so `certificate ≠ nonEmptyList → sendsCertificateVerify = false`.\n\nThe RFC does not require the client to send a non-empty list when a suitable certificate exists, so that case is left open and conforms. The ordering rule for the sender's certificate (it must come first) is not expressible in this domain, so it is not encoded.\n\n```lean\ndef impl (a b : Bool) : Bool := !a || b\n\ndef S (x : ClientCertificate) : Bool :=\n  impl x.requested (!(x.certificate == .omitted)) &&\n  impl (!x.requested) (x.certificate == .omitted) &&\n  impl (x.requested && !x.suitable) (x.certificate == .emptyList) &&\n  x.sendsFinished &&\n  impl (x.certificate == .nonEmptyList) x.sendsCertificateVerify &&\n  impl (!(x.certificate == .nonEmptyList)) (!x.sendsCertificateVerify)\n```",
+ "input_tokens": 3258,
+ "output_tokens": 3788,
+ "cost_usd": 0.00205026,
+ "seconds": 20.48
+}

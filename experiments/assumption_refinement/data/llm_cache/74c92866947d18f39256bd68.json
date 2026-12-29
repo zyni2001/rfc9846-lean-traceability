@@ -1,0 +1,15 @@
+{
+ "key": "74c92866947d18f39256bd68",
+ "purpose": "stage_c:AlertReceive:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15185,
+ "text": "The excerpt is the TLS 1.3 alert section (RFC 8446), so I formalized that text.\n\n**Permitted behaviors by situation**\n\n- **Level:** Ignored. The RFC says that in TLS 1.3 \"the level field can safely be ignored,\" and the classification comes from the description. So every level gives the same result.\n- **`close_notify`:** The client SHOULD indicate end-of-data, so `endOfData` conforms. `errorClose` departs only from a SHOULD, so it conforms. `keepsReading` delivers data after a closure alert, which violates the MUST that such data be ignored.\n- **`user_canceled`:** It is a closure alert in §6.1, so the same MUST applies and `keepsReading` is forbidden. The RFC only says the receiver SHOULD keep reading, so `endOfData` and `errorClose` both conform.\n- **Listed §6.2 errors and unassigned codes:** These MUST be treated as error alerts, and no further data may be sent or received. Only `errorClose` conforms. `endOfData` treats the alert as an orderly end, and `keepsReading` keeps delivering data, so both violate the rule.\n\nThe reaction domain does not record outgoing alerts. An abort may send no alert, and the RFC's SHOULD to send the indicated alert does not make a failed close a violation, so `errorClose` is not penalized for close-notify situations.\n\n```lean\n/-- Closure alerts (§6.1): data received after the alert MUST be ignored, so the\n    client may not keep reading and delivering data. Ending the data stream\n    (SHOULD) or closing as failed (a departure from a SHOULD) both conform. -/\ndef closureOk (r : AlertReceive.Reaction) : Bool :=\n  r != .keepsReading\n\n/-- Error alerts (§6.2, including unknown codes) MUST be treated as error alerts:\n    no further data may be sent or received, so only closing as failed conforms. -/\ndef errorOk (r : AlertReceive.Reaction) : Bool :=\n  r == .errorClose\n\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify  => closureOk x.reaction\n  | .userCanceled => closureOk x.reaction\n  | .listedError  => errorOk x.reaction\n  | .unknownCode  => errorOk x.reaction\n```",
+ "input_tokens": 5956,
+ "output_tokens": 10818,
+ "cost_usd": 0.00559357,
+ "seconds": 48.86
+}

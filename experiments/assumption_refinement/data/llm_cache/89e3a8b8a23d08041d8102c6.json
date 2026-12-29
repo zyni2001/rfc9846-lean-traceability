@@ -1,0 +1,15 @@
+{
+ "key": "89e3a8b8a23d08041d8102c6",
+ "purpose": "coverage:HelloAfterRetry",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You map protocol requirements to finite behavioral models. You are strict.",
+ "prompt_chars": 16048,
+ "text": "These are the requirements that some point of the domain can violate:\n\n```json\n{\"covered\": [\"R-4.2.4-15\", \"R-4.3.8-36\", \"R-4.3.8-37\", \"R-6.2-3\", \"R-6.2-6\", \"R-6.2-19\"]}\n```\n\n**Direct requirements**\n- **R-4.2.4-15:** `suiteMatches = false` with any reaction other than `abortIllegalParameter` violates it.\n- **R-4.3.8-36 and R-4.3.8-37:** `retryHadKeyShare = true` with `groupMatches = false` expresses the group mismatch. `continues` violates the verification, and the other abort reactions violate the named alert.\n\n**General alert rules (a judgement call)**\n\nI counted these because the mismatch cases supply their trigger and `reaction` can show a violation. If you only want requirements specific to ServerHello after HelloRetryRequest, drop these three.\n- **R-6.2-3:** `abortNoAlert` on a mismatch fails to send the alert.\n- **R-6.2-6:** `abortOtherAlert` on a mismatch sends an alert other than the named one.\n- **R-6.2-19:** `abortOtherAlert` uses the wrong alert for an inconsistent but syntactically valid field.\n\n**Notable exclusions**\n- **R-4.2.3-17:** `suiteMatches` compares the suite with the HelloRetryRequest's, not with the offered list.\n- **R-4.2.4-18:** no field represents `selected_version`.\n- **R-6.2-2 and R-6.2-4:** the domain does not model connection closure or later data transfer.",
+ "input_tokens": 7562,
+ "output_tokens": 1724,
+ "cost_usd": 0.047484,
+ "seconds": 15.64
+}

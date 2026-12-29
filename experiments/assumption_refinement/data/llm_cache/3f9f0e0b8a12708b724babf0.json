@@ -1,0 +1,15 @@
+{
+ "key": "3f9f0e0b8a12708b724babf0",
+ "purpose": "stage_e_judge:KeyShareOffer",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 6670,
+ "text": "```json\n[{\"id\": 0, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Clients MAY send an empty client_shares list\", \"reason\": \"The RFC expressly allows an empty client_shares list to request group selection, and an empty shares list vacuously meets the rule that each share must match a supported group, though the empty supported_groups list is governed by a syntax rule outside the quoted text.\"}]\n```",
+ "input_tokens": 3281,
+ "output_tokens": 746,
+ "cost_usd": 0.001029,
+ "seconds": 7.4
+}

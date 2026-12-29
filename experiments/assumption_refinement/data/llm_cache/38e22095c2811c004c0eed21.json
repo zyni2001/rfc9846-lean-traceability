@@ -1,0 +1,15 @@
+{
+ "key": "38e22095c2811c004c0eed21",
+ "purpose": "stage_c:HelloAfterRetry:policy-split:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5185,
+ "text": "**Mandatory rules that apply here**\n\n1. **Cipher suite (Section 4.2.4):** \"Upon receiving the ServerHello, clients MUST check that the cipher suite supplied in the ServerHello is the same as that in the HelloRetryRequest and otherwise abort the handshake with an 'illegal_parameter' alert.\" A mismatch (`suiteMatches = false`) requires `abortIllegalParameter`.\n\n2. **Key share group:** The RFC requires the ServerHello's key share group to match the HelloRetryRequest's selected group when the HRR carried a `key_share`. When the HRR had no `key_share`, the group must be one the client sent a share for. The domain folds both cases into `groupMatches`, so `groupMatches = false` requires `abortIllegalParameter`.\n\n3. **Permitted behavior:** When both checks pass, the RFC imposes no mandatory reaction in this section, so any reaction conforms. `retryHadKeyShare` does not change either requirement, because the domain already encodes the no-`key_share` case in `groupMatches`.\n\n**Assumption on aborts:** Where the RFC says \"abort ... with an X alert,\" the only conforming reaction is sending that alert. `abortNoAlert` and `abortOtherAlert` therefore violate the rule. I read the RFC's alert-related definitions as requiring the named alert in these cases, not any fatal alert.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then true\n  else x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter\n```",
+ "input_tokens": 2860,
+ "output_tokens": 6619,
+ "cost_usd": 0.0038813,
+ "seconds": 33.14
+}

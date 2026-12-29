@@ -1,0 +1,15 @@
+{
+ "key": "b3a1a901924317884112594c",
+ "purpose": "stage_c:ClientCertificate:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6748,
+ "text": "**Note on the citation:** TLS 1.3 is RFC 8446, not RFC 9846. The quoted text matches RFC 8446 §4.4.2 and §4.5.1, so I formalized from that text.\n\n## Rules and exceptions\n\nOnly the client's flight after it accepts the server's Finished is in the domain, so server-side rules and the PSK-only case are out of scope.\n\n**R1 (§4.5.1, \"MUST send a Certificate message if and only if\"):** The client sends a Certificate message exactly when the server sent a CertificateRequest. `sent ↔ requested`, where \"sent\" means `certificate ≠ omitted`. Exception: none.\n\n**R2 (§4.5.1):** If the server requested authentication and no suitable certificate is available, the client MUST send a Certificate with an empty `certificate_list`. Exception: when a suitable certificate exists, the text imposes no mandatory content. Sending an empty list is therefore not a violation and is modeled as conforming.\n\n**R3 (§4.5.1):** A Finished message MUST be sent regardless of whether the Certificate message is empty. Exception: none.\n\n**R4 (§4.4.3, read as an iff):** CertificateVerify accompanies a non-empty Certificate and is not sent otherwise. The client proves possession of the key for a certificate it sent, so there is nothing to prove with an empty or omitted list. This reading comes from §4.4.3 and is an interpretation; the quoted §4.5.1 text does not state it directly.\n\n**Not encoded (not expressible in this domain or outside scope):**\n- Syntax bounds (`certificate_list` and `certificate_request_context` lengths, ≤ 2^24−1 and ≤ 2^8−1).\n- First-entry ordering, the single-entry rule for RawPublicKey, the OpenPGP prohibition, and extension correspondence. The domain has no per-entry data.\n- Abort and alert rules (§6). The domain describes only a completed handshake, so no abort is represented.\n\n```lean\ndef certificateSentIffRequested (x : ClientCertificate) : Bool :=\n  x.requested == !(x.certificate == .omitted)\n\ndef emptyListWhenNoSuitable (x : ClientCertificate) : Bool :=\n  !(x.requested && !x.suitable) || x.certificate == .emptyList\n\ndef certificateVerifyIffNonEmpty (x : ClientCertificate) : Bool :=\n  x.sendsCertificateVerify == (x.certificate == .nonEmptyList)\n\ndef finishedAlwaysSent (x : ClientCertificate) : Bool :=\n  x.sendsFinished\n\ndef S (x : ClientCertificate) : Bool :=\n  certificateSentIffRequested x && emptyListWhenNoSuitable x &&\n    certificateVerifyIffNonEmpty x && finishedAlwaysSent x\n```",
+ "input_tokens": 3260,
+ "output_tokens": 6058,
+ "cost_usd": 0.00318585,
+ "seconds": 29.84
+}

@@ -1,0 +1,15 @@
+{
+ "key": "dfb384ee28f2f477908d59d4",
+ "purpose": "stage_c:SecondClientHello:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20132,
+ "text": "The relation below lists, for each field of the second ClientHello, every behavior that §4.2.2, §4.2.4, §4.3.2 and §4.3.8 permit.\n\n| Field | Situation | Permitted | Basis |\n|---|---|---|---|\n| `random`, `legacy_session_id`, `cipher_suites` | always | unchanged only | §4.2.2: \"the same ClientHello without modification, except as follows\". None of these is an exception. |\n| `key_share` | HRR has `key_share` | a single new entry for the selected group | §4.3.8: MUST replace |\n| `key_share` | HRR has no `key_share` | unchanged | §4.2.2 |\n| `cookie` | HRR has `cookie` | copied contents | §4.3.2: MUST copy |\n| `cookie` | HRR has no `cookie` | absent | §4.2.2: adding one is not a listed modification |\n| `padding` | always | changed or unchanged | §4.2.2: optional |\n\n**One interpretive choice:** the domain can express a HelloRetryRequest with neither `key_share` nor `cookie`. No other extension or PSK is involved, so such a request would force no change in the ClientHello. §4.2.4 then requires the client to abort with `illegal_parameter`, so sending a second ClientHello never conforms. I don't count an optional padding change as a change that \"would result\" from the HelloRetryRequest. The domain's \"valid HelloRetryRequest\" premise excludes this case anyway.\n\n```lean\n/-- The HelloRetryRequest forces some change in the ClientHello (§4.2.4).\n    Otherwise the client MUST abort rather than send a second ClientHello. -/\ndef retryForcesChange (x : SecondClientHello) : Bool :=\n  x.retryHasKeyShare || x.retryHasCookie\n\n/-- random, legacy_session_id and cipher_suites are not among the permitted modifications (§4.2.2). -/\ndef fixedFieldsOk (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites\n\n/-- The permitted key_share behaviors (§4.2.2, §4.3.8). -/\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == .singleForSelected\n  else\n    x.keyShare == .unchanged\n\n/-- The permitted cookie behaviors (§4.2.2, §4.3.2). -/\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == .copied\n  else\n    x.cookie == .absent\n\n/-- Padding may be added, removed or resized, or left alone (§4.2.2),\n    so `paddingChanged` imposes no constraint. -/\ndef S (x : SecondClientHello) : Bool :=\n  retryForcesChange x && fixedFieldsOk x && keyShareOk x && cookieOk x\n```",
+ "input_tokens": 7922,
+ "output_tokens": 1846,
+ "cost_usd": 0.050144,
+ "seconds": 14.31
+}

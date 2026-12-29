@@ -1,0 +1,15 @@
+{
+ "key": "102375deb72f6974d5b31c10",
+ "purpose": "stage_c:CcsReceive:exceptions:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15726,
+ "text": "**Rules and exceptions**\n\n- **R1 (§5, drop).** An unencrypted change_cipher_spec record whose payload is the single byte 0x01 MUST be dropped without further processing when it arrives after the client's first ClientHello and before the peer's Finished. The phases in scope are `awaitingServerHello` and `beforeServerFinished`. Protected records are excluded. No other reaction is permitted.\n- **R2 (§5, abort).** In the same window, any other change_cipher_spec value, or any protected change_cipher_spec record, MUST abort the handshake with `unexpected_message`.\n- **R3 (§5, after the peer's Finished).** A change_cipher_spec record received after the peer's Finished is an unexpected record type. Per §5, the client MUST terminate the connection with `unexpected_message`. This applies to every such record, protected or not, and whatever its payload.\n- **R4 (§6.2, alert scope).** \"Terminate/abort with an X alert\" means the implementation MUST send X if it sends any alert. Sending no alert is therefore allowed, so `abortNoAlert` conforms. `abortOtherAlert` never conforms here, and `abortUnexpectedMessage` conforms.\n- **Caveat.** E.4 says change_cipher_spec may be sent \"at any time during the handshake\" and \"must be ignored by the peer.\" I treat the explicit post-Finished rule in §5 (R3) as controlling, because it names that boundary directly. Under the other reading, the unprotected 0x01 case in the `afterServerFinished` phase would also have to be dropped.\n\nCombining these: when R1 applies, the only conforming reaction is `drops`. In every other case, the conforming reactions are `abortUnexpectedMessage` or `abortNoAlert`.\n\n```lean\n/-- §6.2: \"abort with an X alert\" requires X if any alert is sent; sending no alert is allowed. -/\ndef abortsWithUnexpectedMessage (r : CcsReceive.Reaction) : Bool :=\n  r == .abortUnexpectedMessage || r == .abortNoAlert\n\n/-- §5 R1: unprotected single-byte 0x01 change_cipher_spec, received after the first\n    ClientHello and before the peer's Finished, MUST be dropped. -/\ndef mustDrop (x : CcsReceive) : Bool :=\n  x.phase != .afterServerFinished && !x.isProtected && x.singleByteOne\n\n/-- §5 R2/R3: every other change_cipher_spec record (other value, protected, or\n    received after the peer's Finished) MUST abort with unexpected_message. -/\ndef S (x : CcsReceive) : Bool :=\n  if mustDrop x then\n    x.reaction == .drops\n  else\n    abortsWithUnexpectedMessage x.reaction\n```",
+ "input_tokens": 6213,
+ "output_tokens": 7566,
+ "cost_usd": 0.0050254,
+ "seconds": 36.26
+}

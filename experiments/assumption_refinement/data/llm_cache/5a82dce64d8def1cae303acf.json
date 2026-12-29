@@ -1,0 +1,15 @@
+{
+ "key": "5a82dce64d8def1cae303acf",
+ "purpose": "stage_c:ClientCertificate:policy-split:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6743,
+ "text": "The RFC's mandatory rules for the client's authentication flight are:\n\n1. **Certificate presence (§4.5.1):** The client MUST send a Certificate message if and only if the server requested certificate-based client authentication. So an unrequested flight must omit the Certificate, and a requested one must not.\n2. **No suitable certificate (§4.5.1):** If a certificate was requested but none is suitable, the client MUST send a Certificate with an empty `certificate_list`. The RFC does not forbid an empty list when a suitable certificate exists, so that case is left open.\n3. **CertificateVerify (§4.4.3):** The client MUST send CertificateVerify whenever it authenticates with a certificate, which the RFC equates with the Certificate message being non-empty. So CertificateVerify is required exactly when the list is non-empty.\n4. **Finished (§4.5.1):** A Finished message MUST be sent regardless of whether the Certificate is empty, so `sendsFinished` must be true.\n\nPolicy choices such as whether to send a non-empty list when a certificate is suitable, and which certificate to use, are left open.\n\n```lean\n-- Requested: a Certificate message is required; if no suitable certificate\n-- exists it must be empty, otherwise it must be present (empty or not).\n-- Not requested: no Certificate message may be sent.\ndef certificateOk (x : ClientCertificate) : Bool :=\n  if x.requested then\n    if x.suitable then x.certificate != .omitted\n    else x.certificate == .emptyList\n  else\n    x.certificate == .omitted\n\n-- CertificateVerify is sent exactly when the Certificate message is non-empty.\ndef certificateVerifyOk (x : ClientCertificate) : Bool :=\n  x.sendsCertificateVerify == (x.certificate == .nonEmptyList)\n\n-- A Finished message MUST be sent regardless of the Certificate message.\ndef finishedOk (x : ClientCertificate) : Bool :=\n  x.sendsFinished\n\ndef S (x : ClientCertificate) : Bool :=\n  certificateOk x && certificateVerifyOk x && finishedOk x\n```",
+ "input_tokens": 3265,
+ "output_tokens": 4431,
+ "cost_usd": 0.00237335,
+ "seconds": 22.28
+}

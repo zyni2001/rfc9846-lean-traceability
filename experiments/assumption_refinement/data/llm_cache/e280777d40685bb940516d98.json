@@ -1,0 +1,15 @@
+{
+ "key": "e280777d40685bb940516d98",
+ "purpose": "stage_c:KeyUpdateReceive:policy-split:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15847,
+ "text": "The RFC's mandatory rules for a KeyUpdate received after the server's Finished reduce to three cases:\n\n- **Body not exactly one byte** (`zero` or `two`): the message cannot be parsed against `struct { KeyUpdateRequest request_update; }`, so the peer MUST terminate with `decode_error`. Under Section 6.2, \"terminate with an X alert\" means sending X if any alert is sent, so sending no alert also conforms.\n- **One byte, value not 0 or 1** (`b2`, `b255`): the enum is invalid, so the peer MUST terminate with `illegal_parameter`. Again, sending no alert also conforms.\n- **One byte, value 0 or 1**: the peer MUST update its receiving keys, so every abort is a violation. If the value is `update_requested` (1), the peer MUST send its own KeyUpdate before its next Application Data, so it must record that it owes a response. If the value is `update_not_requested` (0), the RFC imposes no response obligation, so either reaction conforms.\n\nTwo points are left open by the record:\n\n- The RFC lets a sender skip its response when sending would exceed the epoch limit of 2^48−1. The record has no epoch state, so I treat the response obligation as applying. This assumes the limit is not reached.\n- Under the 0 case, recording an owed KeyUpdate is a policy choice the RFC does not forbid, so I accept it.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  if x.bodyLength != KeyUpdateReceive.BodyLength.one then\n    -- Not a well-formed 1-byte KeyUpdate: any alert sent must be decode_error.\n    (x.reaction == KeyUpdateReceive.Reaction.abortDecodeError) ||\n    (x.reaction == KeyUpdateReceive.Reaction.abortNoAlert)\n  else if x.firstByte != KeyUpdateReceive.FirstByte.b0 &&\n          x.firstByte != KeyUpdateReceive.FirstByte.b1 then\n    -- Invalid request_update value: any alert sent must be illegal_parameter.\n    (x.reaction == KeyUpdateReceive.Reaction.abortIllegalParameter) ||\n    (x.reaction == KeyUpdateReceive.Reaction.abortNoAlert)\n  else if x.firstByte == KeyUpdateReceive.FirstByte.b1 then\n    -- update_requested: must update receiving keys and owe a KeyUpdate response.\n    x.reaction == KeyUpdateReceive.Reaction.updatesOwesResponse\n  else\n    -- update_not_requested: must update receiving keys; owing a response is optional.\n    (x.reaction == KeyUpdateReceive.Reaction.updatesNoResponse) ||\n    (x.reaction == KeyUpdateReceive.Reaction.updatesOwesResponse)\n```",
+ "input_tokens": 6304,
+ "output_tokens": 6158,
+ "cost_usd": 0.00326705,
+ "seconds": 29.13
+}

@@ -1,0 +1,15 @@
+{
+ "key": "a13b574ed35644e9367580f0",
+ "purpose": "stage_c:SecondClientHello:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20017,
+ "text": "The second ClientHello must equal the first except for the modifications the RFC lists (RFC 9846 §4.2.2, §4.2.4, §4.3.2, §4.3.8). I encoded these as follows:\n\n- **key_share (§4.3.8):** If the HelloRetryRequest (HRR) had a `key_share`, the client MUST replace the shares with exactly one entry for the selected group. Otherwise the list MUST be unchanged. Any other change is forbidden.\n- **cookie (§4.3.2):** If the HRR had a cookie, the client MUST copy its contents. Otherwise no cookie may be present.\n- **random, legacy_session_id, cipher_suites:** These are not in the list of permitted modifications, so each MUST be unchanged.\n- **padding:** Adding, removing, or resizing it is optional, so it never causes a violation.\n- **Abort rule (§4.2.4):** The client MUST abort with `illegal_parameter` if the HRR would not result in any change to the ClientHello. Since the domain assumes a valid HRR and the only other possible HRR extension is `supported_versions`, an HRR with neither a `key_share` nor a cookie requires an abort. Sending a second ClientHello in that case violates the RFC. Padding is a client choice, not something the HRR causes, so it does not count as a change here.\n- **SHOULD clauses** (such as avoiding PSKs for other hashes) do not affect the result.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  let keyShareOk :=\n    if x.retryHasKeyShare then x.keyShare == .singleForSelected\n    else x.keyShare == .unchanged\n  let cookieOk :=\n    if x.retryHasCookie then x.cookie == .copied\n    else x.cookie == .absent\n  let hrrChangesClientHello := x.retryHasKeyShare || x.retryHasCookie\n  keyShareOk && cookieOk && x.sameRandom && x.sameSessionId && x.sameSuites && hrrChangesClientHello\n```",
+ "input_tokens": 7951,
+ "output_tokens": 5306,
+ "cost_usd": 0.00285714,
+ "seconds": 26.36
+}

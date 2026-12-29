@@ -1,0 +1,15 @@
+{
+ "key": "e32ef35467d3e88222e4dd34",
+ "purpose": "stage_c:SecondClientHello:policy-split:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20103,
+ "text": "The RFC's mandatory rules for the second ClientHello reduce to four checks, each tied to a specific sentence in Section 4.2.2 or 4.2.4:\n\n- **key_share** (4.3.8, 4.2.4): if the HRR carried `key_share`, the client MUST replace the list with a single entry for the selected group. If it did not, the list MUST be unchanged, because the \"same ClientHello without modification\" rule permits no other change.\n- **cookie** (4.3.2): if the HRR carried a cookie, the client MUST copy its contents. Otherwise no cookie may be added.\n- **Unlisted fields** (4.2.2): random, legacy_session_id, and cipher_suites are not in the list of permitted modifications, so they MUST be unchanged. Padding is explicitly optional, and early_data and pre_shared_key do not occur in this domain.\n- **No-op retry** (4.2.4): if the HRR would produce no change to the ClientHello, the client MUST abort with `illegal_parameter` instead of sending a second ClientHello. I read \"change\" as the HRR-driven change, so a padding change counts as a change. This is an interpretive choice.\n\nAbort is defined in the RFC as sending an alert, so the no-op case is a violation because the client sends a ClientHello rather than the alert. The domain has no alert field, so this is captured by the ClientHello check alone.\n\n```lean\n/-- key_share: replaced by a single entry for the selected group iff the HRR carried key_share;\n    otherwise it must be unchanged. -/\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then x.keyShare == .singleForSelected\n  else x.keyShare == .unchanged\n\n/-- cookie: the HRR cookie must be copied iff the HRR carried one; otherwise no cookie. -/\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then x.cookie == .copied\n  else x.cookie == .absent\n\n/-- random, legacy_session_id and cipher_suites are not in the permitted-modification list. -/\ndef fixedFieldsOk (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites\n\n/-- The HRR yields no change to the ClientHello. The client MUST then abort with\n    illegal_parameter rather than send a second ClientHello.\n    Padding is optional and not HRR-driven, so it is not counted as an HRR change. -/\ndef mustAbortNoChange (x : SecondClientHello) : Bool :=\n  !x.retryHasKeyShare && !x.retryHasCookie && !x.paddingChanged\n\ndef S (x : SecondClientHello) : Bool :=\n  keyShareOk x && cookieOk x && fixedFieldsOk x && !mustAbortNoChange x\n```",
+ "input_tokens": 7971,
+ "output_tokens": 7032,
+ "cost_usd": 0.00371939,
+ "seconds": 35.02
+}

@@ -1,0 +1,15 @@
+{
+ "key": "2651e54f59bcd99cd26fc8e7",
+ "purpose": "stage_c:AlertReceive:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5644,
+ "text": "**Rules that apply to a client receiving an alert (RFC 9846 Section 6, with cross-references):**\n\n1. **close_notify (Section 6):** The client SHOULD indicate end-of-data. Departing from a SHOULD conforms, so `endOfData`, `keepsReading`, and `errorClose` all conform. The `level` field \"can safely be ignored,\" so no level constrains this case.\n\n2. **Error alerts (Section 6):** On receipt, the client SHOULD indicate an error to the application and MUST NOT allow any further data to be sent or received. Only `errorClose` meets the mandatory part. `keepsReading` delivers further data, and `endOfData` treats the alert as orderly closure, which is not error treatment.\n\n3. **Section 6.2 alerts, including user_canceled (Section 6):** These MUST be treated as error alerts when received, regardless of AlertLevel. The exception for `level` is that a `warning` level does not relax this rule. So the same constraint as rule 2 applies for both `warning` and `fatal`, and only `errorClose` conforms.\n\n4. **Unknown alert types (Section 6):** These MUST be treated as error alerts. The constraint is the same as rule 3, and the level is irrelevant.\n\n5. **Secret-key erasure after failed connections (Section 6):** This is a MUST for both parties, but the `Reaction` domain does not record key handling, so it cannot change `S`. `errorClose` is not made non-conforming by it.\n\n6. **Peer-side obligations (decode_error, illegal_parameter, sending AlertLevel=fatal, and similar):** These constrain what the peer sends, not how the client reacts, so they do not affect `S`.\n\n**Encoding:** `S` is `true` for `closeNotify` in every case. For `listedError` and `unknownCode`, `S` is `true` only when the reaction is `errorClose`. The level is not examined.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | AlertReceive.Description.closeNotify =>\n      true\n  | AlertReceive.Description.listedError =>\n      x.reaction == AlertReceive.Reaction.errorClose\n  | AlertReceive.Description.unknownCode =>\n      x.reaction == AlertReceive.Reaction.errorClose\n```",
+ "input_tokens": 2954,
+ "output_tokens": 4960,
+ "cost_usd": 0.0026330299999999997,
+ "seconds": 24.6
+}

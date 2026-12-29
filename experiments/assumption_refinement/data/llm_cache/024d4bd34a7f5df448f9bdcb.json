@@ -1,0 +1,15 @@
+{
+ "key": "024d4bd34a7f5df448f9bdcb",
+ "purpose": "stage_c:SignatureOffer:weaken-strengthen:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16664,
+ "text": "The offer is conforming exactly when three mandatory rules hold:\n\n1. **Length bound.** `supported_signature_algorithms<2..2^16-2>` is a byte count, and each scheme is two bytes. The list therefore needs between 1 and 32767 entries.\n2. **No deprecated pairs.** Category 3 (MD5, SHA-224, DSA) \"MUST NOT be offered.\"\n3. **Legacy last.** Clients offering SHA-1 schemes (category 2) \"MUST list them as the lowest priority (listed after all other algorithms).\" Category 2 is permitted at all, so it is not rejected outright. Only a category 0 or 1 entry appearing after the first category 2 entry violates the rule.\n\nCategory 1 (RSASSA-PKCS1-v1_5 with SHA-2) is permitted \"for backward compatibility,\" so it is never rejected. Preference order is only a descending-order description, not a MUST, so it is not checked. The draft allowed every listed case and rejected the prohibited ones. I found no permitted behavior to weaken and no prohibited behavior to strengthen beyond these rules.\n\n```lean\n/-- Syntax bound: 2 ≤ 2·n ≤ 2^16−2 bytes, so 1 ≤ n ≤ 32767 schemes. -/\ndef lengthInBounds (cs : List Nat) : Bool :=\n  Nat.ble 1 cs.length && Nat.ble cs.length 32767\n\n/-- Category 3 (MD5, SHA-224, DSA pairs) MUST NOT be offered. -/\ndef noDeprecatedPairs (cs : List Nat) : Bool :=\n  !(cs.any (fun c => c == 3))\n\n/-- Legacy SHA-1 (category 2) entries MUST come after every other entry.\n    Once the first category 2 entry appears, no category 0 or 1 entry may follow. -/\ndef legacyIsLowestPriority (cs : List Nat) : Bool :=\n  !((cs.dropWhile (fun c => c != 2)).any (fun c => c == 0 || c == 1))\n\ndef S (x : SignatureOffer) : Bool :=\n  lengthInBounds x.schemes && noDeprecatedPairs x.schemes && legacyIsLowestPriority x.schemes\n```",
+ "input_tokens": 7087,
+ "output_tokens": 3527,
+ "cost_usd": 0.00195919,
+ "seconds": 18.65
+}

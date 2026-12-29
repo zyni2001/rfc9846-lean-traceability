@@ -1,0 +1,15 @@
+{
+ "key": "c8294f42d8188f61a0f291c3",
+ "purpose": "stage_c:SignatureCheck:weaken-strengthen:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6627,
+ "text": "The RFC's mandatory rules for this situation are:\n\n- **Verification (§4.5.2):** the receiver \"MUST verify the signature field.\" If verification fails, it \"MUST terminate the handshake with a `decrypt_error` alert.\" Under the alert definitions, `decrypt_error` covers a failed signature check.\n- **Key compatibility:** the algorithm \"MUST be compatible with the key in the sender's end-entity certificate,\" so an incompatible scheme cannot yield a valid signature.\n- **SHA-1:** \"The SHA-1 algorithm MUST NOT be used in any signatures of CertificateVerify messages,\" and SHA-1 schemes \"are not valid for CertificateVerify signatures.\" A SHA-1 signature therefore counts as a failed verification.\n- **Offered list:** the offered-list rule constrains the server, and it has an exception (no valid chain without unsupported algorithms) that the domain cannot express. The client may therefore accept an unoffered scheme, so `offered` does not force a rejection.\n\n**Draft:** a conforming client must reach `abortDecryptError` whenever the signature fails, and must accept otherwise.\n\n**Weakening check:** the draft permits any of the `accepts` behavior on success, and it demands only `decrypt_error` on failure, which the RFC mandates. It does not reject any permitted behavior.\n\n**Strengthening check:** the draft rejects a SHA-1 signature even when `verifies` is true, and rejects an incompatible-key signature even when `verifies` is true. Both are prohibited cases the earlier draft would have accepted if the verification flag alone decided the outcome.\n\n**Final version:**\n\n```lean\ndef failsVerification (x : SignatureCheck) : Bool :=\n  !x.verifies || !x.fitsKey || x.scheme == SignatureCheck.Scheme.sha1Legacy\n\ndef S (x : SignatureCheck) : Bool :=\n  if failsVerification x then\n    x.reaction == SignatureCheck.Reaction.abortDecryptError\n  else\n    x.reaction == SignatureCheck.Reaction.accepts\n```",
+ "input_tokens": 3300,
+ "output_tokens": 8571,
+ "cost_usd": 0.00444313,
+ "seconds": 41.75
+}

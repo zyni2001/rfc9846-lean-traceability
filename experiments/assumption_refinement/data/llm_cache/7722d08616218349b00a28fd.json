@@ -1,0 +1,15 @@
+{
+ "key": "7722d08616218349b00a28fd",
+ "purpose": "match:tls.Records.Output",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You audit a Lean 4 formalization of a TLS 1.3 client against RFC 9846. You are precise and cite exact text.",
+ "prompt_chars": 4877,
+ "text": "```json\n[\n  {\"note\": 60, \"proposal\": 141, \"reason\": \"Both describe protected records always having zero padding (OpenSSL's \\\"no padding\\\" choice).\"},\n  {\"note\": 61, \"proposal\": 142, \"reason\": \"Both say each handshake message gets its own record, with no coalescing.\"}\n]\n```",
+ "input_tokens": 2721,
+ "output_tokens": 244,
+ "cost_usd": 0.01332,
+ "seconds": 5.61
+}

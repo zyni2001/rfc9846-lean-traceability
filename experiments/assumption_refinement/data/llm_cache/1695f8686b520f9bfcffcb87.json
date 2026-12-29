@@ -1,0 +1,15 @@
+{
+ "key": "1695f8686b520f9bfcffcb87",
+ "purpose": "stage_c:SecondClientHello:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10198,
+ "text": "**Rules that apply to the second ClientHello (RFC 9846, §4.2.2 and cross-references):**\n\n1. **Unmodified except as listed.** After a HelloRetryRequest (HRR), the client MUST send the same ClientHello without modification, except for the listed changes. Random, legacy_session_id, and cipher_suites are not in any exception, so each must be unchanged.\n2. **key_share.** If the HRR contained key_share, the client MUST replace the list with a single KeyShareEntry for the selected group (§4.2.8). Any other change is not permitted, and the \"future extension\" exception does not apply to this domain. If the HRR contained no key_share, no change is permitted, so the field must be unchanged.\n3. **cookie.** If the HRR contained a cookie, the client MUST include it, and the contents must be copied from the HRR (§4.2.2, Cookie). If the HRR contained no cookie, adding one is not an allowed exception, so the cookie must be absent.\n4. **early_data and pre_shared_key.** The first ClientHello offered neither, so these exceptions do not apply.\n5. **padding.** Adding, removing, or resizing padding is explicitly optional, so `paddingChanged` never causes a violation.\n6. **SHOULD and MAY clauses** (for example, the session ID that a client \"SHOULD\" echo from an earlier server, and the optional abort) do not constrain conformance here.\n\nOn aborting: RFC 8446 §6.2 defines an abort as an endpoint sending an alert and closing the connection. This domain models only the second ClientHello, so an abort is not a second ClientHello and is outside `S`.\n\n```lean\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then x.keyShare == .singleForSelected\n  else x.keyShare == .unchanged\n\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then x.cookie == .copied\n  else x.cookie == .absent\n\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyShareOk x && cookieOk x\n```",
+ "input_tokens": 4530,
+ "output_tokens": 4339,
+ "cost_usd": 0.00233943,
+ "seconds": 22.69
+}

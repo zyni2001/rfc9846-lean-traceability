@@ -1,0 +1,15 @@
+{
+ "key": "79608a12fd5eecb027b0e41b",
+ "purpose": "stage_c:KeyUpdateSend:exceptions:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6958,
+ "text": "The domain reduces to two mandatory rules from RFC 9846.\n\n**Rules, with their exceptions and scope**\n\n1. **Response obligation (§4.7.3).** After receiving `update_requested`, the client MUST send a KeyUpdate with `update_not_requested` before its next Application Data record.\n   - It binds only when Application Data is about to be sent. Sending nothing now, with no data following, is allowed.\n   - Sending `update_requested` does not discharge it, because the required value is `update_not_requested`.\n   - One response covers several received requests.\n   - Exception: the client MUST NOT send the response if that would push the epoch past 2^48-1. The domain says key usage limits are far away, so I treat this exception as not triggered.\n2. **No repeated request (§4.7.3).** After sending `update_requested`, the client MUST NOT send another `update_requested` until it receives a KeyUpdate from the peer.\n   - `update_not_requested` is still allowed while a request is pending.\n\n**Rules that add no constraint here**\n\n- **Unsolicited KeyUpdates:** either peer may send one after its Finished message, and the connection here is already established.\n- **Key usage limits (§5.5):** these are far away, so no key update or connection close is required.\n- **Waiting for the peer:** nothing requires the client to wait for the peer's KeyUpdate before sending Application Data.\n- **Old and new keys:** the rules on which keys protect which records are not represented in this domain.\n\nThe state where `owesResponse` and `ownRequestPending` are both true should not arise in a real history. The two rules are still applied to it in the same way.\n\n```lean\nopen KeyUpdateSend in\n/-- §4.7.3: a requested response (update_not_requested) must precede the next\n    Application Data record. (The 2^48-1 epoch exception is out of scope:\n    key usage limits are far away.) -/\ndef responseRuleOk (x : KeyUpdateSend) : Bool :=\n  !(x.owesResponse && x.thenApplicationData) || x.sends == .keyUpdateNotRequested\n\n/-- §4.7.3: no further update_requested until a KeyUpdate arrives from the peer. -/\ndef noRepeatedRequestOk (x : KeyUpdateSend) : Bool :=\n  !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n\ndef S (x : KeyUpdateSend) : Bool :=\n  responseRuleOk x && noRepeatedRequestOk x\n```",
+ "input_tokens": 3353,
+ "output_tokens": 1577,
+ "cost_usd": 0.0184413,
+ "seconds": 14.41
+}

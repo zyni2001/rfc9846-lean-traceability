@@ -1,0 +1,15 @@
+{
+ "key": "4e0156268edcb31012aa486d",
+ "purpose": "stage_c:AlertReceive:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15185,
+ "text": "**Permitted reactions by description.** The level does not change the result, because RFC 9846 says severity is implicit in the alert type.\n\n| Description | `endOfData` | `keepsReading` | `errorClose` |\n|---|---|---|---|\n| `closeNotify` | yes (SHOULD) | **no**: data after a closure alert MUST be ignored | yes: this only departs from a SHOULD |\n| `userCanceled` | yes: this only departs from a SHOULD | yes (SHOULD) | yes: no mandatory rule forbids it |\n| `listedError` | **no** | **no** | yes |\n| `unknownCode` | **no** | **no** | yes |\n\n**Judgment calls.** These are the places where the text needs interpretation:\n\n- **Error and unknown alerts with `endOfData`:** they MUST be treated as error alerts, so presenting one as an orderly end of data is not allowed. This is more than skipping the SHOULD about indicating an error to the application.\n- **`user_canceled` with `keepsReading`:** it is listed under closure alerts, where later data MUST be ignored. I let the specific instruction to keep reading until `close_notify` take precedence.\n- **`user_canceled` at level `fatal`:** the level can be ignored, so this does not force the connection to close.\n- **Undefined level:** ignoring it is permitted. Rejecting it as an invalid enum adds only `errorClose`, which is already allowed for every description, so the relation is the same either way.\n\n```lean\n/-- The relation of permitted reactions. The level never changes the result:\n    severity is implicit in the alert type and the level field can be ignored. -/\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  -- Data after a closure alert MUST be ignored; end-of-data is only a SHOULD.\n  | .closeNotify => x.reaction != .keepsReading\n  -- Continuing to read is a SHOULD; no mandatory rule excludes the other reactions.\n  | .userCanceled => true\n  -- MUST be treated as an error alert, regardless of level.\n  | .listedError => x.reaction == .errorClose\n  -- Unknown alert types MUST be treated as error alerts.\n  | .unknownCode => x.reaction == .errorClose\n```",
+ "input_tokens": 5900,
+ "output_tokens": 2990,
+ "cost_usd": 0.053496,
+ "seconds": 23.03
+}

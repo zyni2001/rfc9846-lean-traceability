@@ -1,0 +1,15 @@
+{
+ "key": "dc0ce4194ec1c8c1e81b43db",
+ "purpose": "stage_c:CcsReceive:policy-split:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4509,
+ "text": "The RFC gives three mandatory rules for a client that has sent its first ClientHello:\n\n1. **Drop (MUST):** An unencrypted change_cipher_spec record whose payload is the single byte 0x01 must be dropped without further processing, at any time before the peer's Finished has been received. The client must not abort on it.\n2. **Abort with `unexpected_message` (MUST):** Any other change_cipher_spec record before the peer's Finished must abort the handshake with an `unexpected_message` alert. This covers a protected change_cipher_spec record and an unprotected record whose payload is not the single byte 0x01.\n3. **Unexpected record type (MUST):** A change_cipher_spec record after the peer's Finished \"MUST be treated as an unexpected record type.\" Section 5 then requires the client to terminate the connection with an `unexpected_message` alert. This applies whether or not the record is protected or has the 0x01 payload.\n\nThe RFC names the alert in every abort case, so `abortNoAlert` and `abortOtherAlert` do not conform. The choice of whether to send a close_notify or other alerts elsewhere, and how to handle the record's timing and transport details, is left to the implementation, so the formalization does not constrain it.\n\nThe Lean definition below encodes these three rules. `mustAbortUnexpected` is true when the phase is `afterServerFinished`, or the record is protected, or the payload is not the single byte 0x01. `S` requires the `unexpected_message` abort in that case and requires `drops` otherwise.\n\n```lean\ndef mustAbortUnexpected (x : CcsReceive) : Bool :=\n  x.phase == CcsReceive.Phase.afterServerFinished\n    || x.isProtected\n    || !x.singleByteOne\n\ndef S (x : CcsReceive) : Bool :=\n  if mustAbortUnexpected x then\n    x.reaction == CcsReceive.Reaction.abortUnexpectedMessage\n  else\n    x.reaction == CcsReceive.Reaction.drops\n```",
+ "input_tokens": 2512,
+ "output_tokens": 4027,
+ "cost_usd": 0.0021634400000000004,
+ "seconds": 20.18
+}

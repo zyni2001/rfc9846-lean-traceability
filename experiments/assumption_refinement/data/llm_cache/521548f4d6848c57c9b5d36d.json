@@ -1,0 +1,15 @@
+{
+ "key": "521548f4d6848c57c9b5d36d",
+ "purpose": "stage_c:SecondClientHello:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20017,
+ "text": "The definition follows these clauses:\n\n| Field | Requirement | Source |\n|---|---|---|\n| `random`, `legacy_session_id`, `cipher_suites` | Must be unchanged. None of the listed exceptions covers them. | §4.2.2 |\n| `client_shares` | If the HelloRetryRequest had `key_share`, it must be replaced by a single new entry for the selected group. Otherwise it must be unchanged. | §4.2.2, §4.3.8 |\n| `cookie` | If one was received, it must be copied exactly. Otherwise none may be added. | §4.2.2, §4.3.2 |\n| `padding` | Adding, removing or resizing it is always permitted. | §4.2.2 |\n\n**HelloRetryRequest with neither `key_share` nor `cookie`:** the first ClientHello had no `early_data` or `pre_shared_key`, so this request would not result in any change. §4.2.4 requires the client to abort with `illegal_parameter`. Sending a second ClientHello is therefore non-conforming, even if only the padding differs, since that change is the client's own option and not caused by the request.\n\nThe domain calls the HelloRetryRequest \"valid\", which arguably excludes this case. Every value of the type still needs an answer, and `S` returns `false` for these.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  -- §4.2.4: an HRR that causes no change requires an abort, not a second ClientHello\n  (x.retryHasKeyShare || x.retryHasCookie) &&\n  -- §4.2.2: everything not listed as an exception stays unmodified\n  x.sameRandom &&\n  x.sameSessionId &&\n  x.sameSuites &&\n  -- §4.3.8: replace the shares exactly when the HRR carried key_share\n  (if x.retryHasKeyShare then x.keyShare == .singleForSelected\n   else x.keyShare == .unchanged) &&\n  -- §4.3.2: copy the cookie exactly when one was provided\n  (if x.retryHasCookie then x.cookie == .copied\n   else x.cookie == .absent)\n  -- x.paddingChanged is unconstrained (padding changes are optional)\n```",
+ "input_tokens": 7895,
+ "output_tokens": 1528,
+ "cost_usd": 0.046856,
+ "seconds": 14.01
+}

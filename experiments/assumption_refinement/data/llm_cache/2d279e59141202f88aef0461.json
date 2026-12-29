@@ -1,0 +1,15 @@
+{
+ "key": "2d279e59141202f88aef0461",
+ "purpose": "stage_c:HelloAfterRetry:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5214,
+ "text": "The relation depends only on the cipher suite and the group check, since both mismatch cases require the same reaction.\n\n- **Cipher suite mismatch:** RFC 8446 §4.2.4 says the client MUST abort with an \"illegal_parameter\" alert. Continuing, aborting with any other alert, or aborting silently all violate this.\n- **Group mismatch:** §4.2.8 requires an \"illegal_parameter\" abort whenever the ServerHello's key_share group is not the HelloRetryRequest's selected_group (when the HRR had a key_share), or is not a group the client sent a share for (when it did not). The `groupMatches` field already encodes both cases, so `retryHadKeyShare` does not change the result.\n- **Both match:** No rule requires an abort, and continuing is the normal flow. The RFC permits the client to continue, so every reaction conforms here.\n\nBoth violation cases require exactly `.abortIllegalParameter`, so the relation is: if both fields match, the behavior conforms; otherwise the reaction must be `.abortIllegalParameter`.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then\n    true\n  else\n    x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 2868,
+ "output_tokens": 6247,
+ "cost_usd": 0.00327738,
+ "seconds": 31.61
+}

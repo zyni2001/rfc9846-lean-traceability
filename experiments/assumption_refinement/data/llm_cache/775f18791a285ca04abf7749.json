@@ -1,0 +1,15 @@
+{
+ "key": "775f18791a285ca04abf7749",
+ "purpose": "stage_c:AlertReceive:weaken-strengthen:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15168,
+ "text": "The predicate follows the RFC's classes of alerts. It ignores `level`, since TLS 1.3 says the severity \"can safely be ignored\" and that alerts in Section 6.2 and unknown codes are fatal by type.\n\n- **Error alerts (`listedError`, `unknownCode`):** Section 6 requires these to be treated as error alerts \"regardless of the AlertLevel.\" Section 6.2 requires both parties to \"immediately close the connection,\" and receiving an error alert forbids \"any further data to be sent or received.\" Only `errorClose` conforms. `endOfData` violates the requirement to treat the alert as an error, and `keepsReading` violates the close and no-further-data rules.\n- **Closure alerts (`closeNotify`, `userCanceled`):** Section 6.1 lists `user_canceled` among the closure alerts. \"Any data received after a closure alert has been received MUST be ignored,\" so `keepsReading` (which delivers data) violates it. `endOfData` and `errorClose` only depart from SHOULD clauses (\"SHOULD indicate end-of-data,\" \"SHOULD continue to read\"), which the RFC permits.\n\nAssumption: the RFC makes `endOfData` on `user_canceled` a MUST violation only when the application profile carries data after close. The domain does not record that profile, so I treat the behavior as conforming.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify  => x.reaction != .keepsReading\n  | .userCanceled => x.reaction != .keepsReading\n  | .listedError  => x.reaction == .errorClose\n  | .unknownCode  => x.reaction == .errorClose\n```",
+ "input_tokens": 5962,
+ "output_tokens": 9305,
+ "cost_usd": 0.0058447,
+ "seconds": 43.44
+}

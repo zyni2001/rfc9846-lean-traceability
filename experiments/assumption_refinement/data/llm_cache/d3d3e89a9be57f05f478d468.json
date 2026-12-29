@@ -1,0 +1,15 @@
+{
+ "key": "d3d3e89a9be57f05f478d468",
+ "purpose": "stage_c:ServerHelloChecks:policy-split:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24896,
+ "text": "The RFC's client-side mandates for this situation are as follows.\n\n- **`version = absent`:** No `supported_versions` means the server negotiates TLS 1.2 or lower, which this client does not offer. Section E.1 requires a `protocol_version` abort.\n- **`version = other`:** Section 4.3.1 requires an `illegal_parameter` abort, since the selected version is either not offered or prior to TLS 1.3.\n- **`echoMatches = false` or `suiteOffered = false`:** Section 4.2.3 requires an `illegal_parameter` abort.\n- **`version = tls13` and `compressionZero = false`:** Section 4.2.3 requires an `illegal_parameter` abort. The rule applies only to TLS 1.3 ServerHellos.\n- **`version = tls13` and `legacyVersion ≠ v0303`:** Section 4.2.3 requires a `protocol_version` abort. Section 4.3.1 says clients \"MUST ignore\" `legacy_version` when `supported_versions` is present, which conflicts with this. I resolved the conflict in favor of the more specific 4.2.3 rule for this exact situation. This is a judgment call.\n\nSection 6.2 sets the alert rules. \"Abort with X\" means that if an alert is sent, it MUST be X. So staying silent is always allowed, which is why `abortNoAlert` is the only reaction that satisfies two conflicting alert requirements (for example, absent version with a mismatched echo). `continues` is forbidden whenever a rule requires an abort. `abortOtherAlert` is forbidden whenever a rule requires an abort.\n\nThe RFC gives no client mandate for `groupShared`. The \"same group as one of the client's shares\" rule constrains the server, so I leave the client's reaction to that field unconstrained. The Random downgrade check does not apply, because the situation has no marker. When no mandate applies, every reaction conforms, so policy stays open.\n\n```lean\ndef protocolVersionRequired (x : ServerHelloChecks) : Bool :=\n  x.version == .absent || (x.version == .tls13 && x.legacyVersion != .v0303)\n\ndef illegalParameterRequired (x : ServerHelloChecks) : Bool :=\n  x.version == .other || !x.echoMatches || !x.suiteOffered\n    || (x.version == .tls13 && !x.compressionZero)\n\ndef S (x : ServerHelloChecks) : Bool :=\n  let pv := protocolVersionRequired x\n  let ip := illegalParameterRequired x\n  if !pv && !ip then true\n  else if pv && ip then x.reaction == .abortNoAlert\n  else if pv then x.reaction == .abortProtocolVersion || x.reaction == .abortNoAlert\n  else x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 9617,
+ "output_tokens": 16199,
+ "cost_usd": 0.010022700000000002,
+ "seconds": 72.18
+}

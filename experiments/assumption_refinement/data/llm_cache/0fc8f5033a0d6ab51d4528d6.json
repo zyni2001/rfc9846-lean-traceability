@@ -1,0 +1,15 @@
+{
+ "key": "0fc8f5033a0d6ab51d4528d6",
+ "purpose": "stage_c:CcsReceive:assume-guarantee:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15728,
+ "text": "**Assumptions and guarantees**\n\n1. **Early, unprotected, single-byte 0x01 CCS** (phase is `awaitingServerHello` or `beforeServerFinished`, record unprotected, payload is 0x01). RFC 9846 §5 says the implementation \"MUST simply drop it without further processing.\" Guarantee: `reaction = drops`.\n\n2. **Unprotected CCS whose payload is not 0x01** (any phase). §5 says an implementation that receives \"any other change_cipher_spec value … MUST abort the handshake with an 'unexpected_message' alert.\" Under §6.2, \"abort the handshake with an X alert\" means the implementation MUST send X *if it sends any alert*, so aborting without an alert also conforms. Guarantee: `reaction` is `abortUnexpectedMessage` or `abortNoAlert`.\n\n3. **Protected CCS record** (any phase). §5 says a protected change_cipher_spec record MUST cause an abort with \"unexpected_message.\" The same alert rule applies. Guarantee: `reaction` is `abortUnexpectedMessage` or `abortNoAlert`.\n\n4. **CCS after the server's Finished** (phase `afterServerFinished`, unprotected, single byte 0x01). §5 says such a record \"MUST be treated as an unexpected record type,\" and an unexpected record type requires terminating \"with an 'unexpected_message' alert.\" The alert rule again allows no alert. Guarantee: `reaction` is `abortUnexpectedMessage` or `abortNoAlert`.\n\n`S` is the conjunction of these four implications.\n\n```lean\ndef phaseBeforeFinished (p : CcsReceive.Phase) : Bool :=\n  p == .awaitingServerHello || p == .beforeServerFinished\n\ndef abortOk (r : CcsReceive.Reaction) : Bool :=\n  r == .abortUnexpectedMessage || r == .abortNoAlert\n\ndef S (x : CcsReceive) : Bool :=\n  -- 1: early unprotected 0x01 must be dropped\n  (!(phaseBeforeFinished x.phase && !x.isProtected && x.singleByteOne) || x.reaction == .drops) &&\n  -- 2: unprotected CCS with another payload must abort with unexpected_message (no alert allowed)\n  (!(!x.isProtected && !x.singleByteOne) || abortOk x.reaction) &&\n  -- 3: protected CCS must abort with unexpected_message (no alert allowed)\n  (!x.isProtected || abortOk x.reaction) &&\n  -- 4: CCS after server Finished must abort with unexpected_message (no alert allowed)\n  (!(x.phase == .afterServerFinished && !x.isProtected && x.singleByteOne) || abortOk x.reaction)\n```",
+ "input_tokens": 6218,
+ "output_tokens": 4873,
+ "cost_usd": 0.0026233100000000002,
+ "seconds": 24.53
+}

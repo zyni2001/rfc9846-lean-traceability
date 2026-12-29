@@ -1,0 +1,15 @@
+{
+ "key": "30d2592838ec0ad1182f0f68",
+ "purpose": "stage_c:SecondClientHello:assume-guarantee:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10200,
+ "text": "The RFC's Client Hello section allows exactly the modifications listed in its \"except as follows\" clause. Everything else in a second ClientHello must match the first, so I encode the mandatory rules as follows:\n\n- **Always (unconditional):** `random`, `legacy_session_id`, and `cipher_suites` must be unchanged. The exception list does not cover them.\n- **key_share:** Replacing the list with a single entry for the selected group is permitted only if the HelloRetryRequest contained a key_share. Any other change is never permitted, so `otherChange` always violates. `unchanged` always conforms.\n- **cookie:** A cookie may be included only if the HelloRetryRequest provided one. Following the RFC's Cookie section, the client must copy the received contents, so `altered` always violates. When no cookie was provided, the cookie must be absent.\n- **padding:** Adding, removing, or resizing it is explicitly optional, so it creates no obligation and does not appear in `S`.\n- **early_data and pre_shared_key:** The first ClientHello offered neither, so no rule applies.\n- **Abort rules:** No field in this domain represents an abort, so none applies.\n\nEach rule is an implication `trigger → guarantee`, and `S` is their conjunction.\n\n```lean\ndef rfcImp (p q : Bool) : Bool := !p || q\n\ndef S (x : SecondClientHello) : Bool :=\n  -- Unconditional: the second ClientHello must match the first in these fields.\n  rfcImp true x.sameRandom &&\n  rfcImp true x.sameSessionId &&\n  rfcImp true x.sameSuites &&\n  -- key_share: a changed list is never permitted, and a single new entry is permitted only if the HRR carried key_share.\n  rfcImp (x.keyShare == .otherChange) false &&\n  rfcImp (x.keyShare == .singleForSelected) x.retryHasKeyShare &&\n  -- cookie: copied when the HRR provided one, absent otherwise.\n  rfcImp x.retryHasCookie (x.cookie == .copied) &&\n  rfcImp (!x.retryHasCookie) (x.cookie == .absent)\n```",
+ "input_tokens": 4529,
+ "output_tokens": 5850,
+ "cost_usd": 0.00309454,
+ "seconds": 28.88
+}

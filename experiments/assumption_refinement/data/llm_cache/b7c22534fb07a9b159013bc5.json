@@ -1,0 +1,15 @@
+{
+ "key": "b7c22534fb07a9b159013bc5",
+ "purpose": "stage_c:AlertReceive:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5668,
+ "text": "The excerpt gives these receiver rules:\n\n- **`close_notify`**: The client SHOULD indicate end-of-data. Ignoring it or closing as failed departs only from a SHOULD, so all three reactions conform. `level` is ignored.\n- **`user_canceled`**: It is a closure alert, not an error alert, and the excerpt imposes no receiver obligation on it. All three reactions are left open, so all conform. `level` is ignored.\n- **Listed Section 6.2 alerts**: They MUST be treated as error alerts regardless of `level`. The client MUST NOT allow further data to be sent or received, so only `errorClose` conforms. `endOfData` treats the alert as orderly closure and `keepsReading` keeps delivering data, so both violate the MUST. The SHOULD to indicate an error to the application is satisfied by `errorClose`.\n- **Unassigned codes**: Unknown alert types MUST be treated as error alerts, so the same rule applies: only `errorClose` conforms.\n\nThe encoding is limited to the excerpt you supplied. Section 6.1 of RFC 8446 also requires a receiver of `close_notify` to answer with its own `close_notify` and close immediately. That obligation is not in the excerpt, so it is not encoded here. If you want it included, `keepsReading` on `close_notify` would become a violation.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify  => true\n  | .userCanceled => true\n  | .listedError  => x.reaction == .errorClose\n  | .unknownCode  => x.reaction == .errorClose\n```",
+ "input_tokens": 2962,
+ "output_tokens": 7912,
+ "cost_usd": 0.00410968,
+ "seconds": 36.1
+}

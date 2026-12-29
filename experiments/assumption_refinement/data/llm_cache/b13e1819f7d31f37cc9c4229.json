@@ -1,0 +1,15 @@
+{
+ "key": "b13e1819f7d31f37cc9c4229",
+ "purpose": "stage_e_judge:CompatibilityMode",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 13696,
+ "text": "```json\n[{\"id\": 10, \"label\": \"unresolved\", \"section\": \"4.2.2\", \"quote\": \"Otherwise, it MUST be set as a zero-length list\", \"reason\": \"Outside compatibility mode, the cached-session SHOULD permits sending the cached nonempty value, but the 'Otherwise' clause says MUST be zero-length, so the two rules conflict.\"},\n{\"id\": 31, \"label\": \"permitted\", \"section\": \"4.2.2\", \"quote\": \"A client which has a cached session ID set by a pre-TLS 1.3 server SHOULD set this field to that value.\", \"reason\": \"Compatibility mode's MUST for a nonempty session ID is satisfied, and sending a different nonempty value departs only from a SHOULD, while the dummy change_cipher_spec is optional ('can') in E.4.\"},\n{\"id\": 14, \"label\": \"unresolved\", \"section\": \"4.2.2\", \"quote\": \"Otherwise, it MUST be set as a zero-length list\", \"reason\": \"Outside compatibility mode a nonempty value is a SHOULD departure from the cached-session rule but violates the literal 'Otherwise' MUST zero-length clause, so the RFC is contradictory here.\"},\n{\"id\": 11, \"label\": \"unresolved\", \"section\": \"4.2.2\", \"quote\": \"Otherwise, it MUST be set as a zero-length list\", \"reason\": \"Sending the dummy change_cipher_spec is permitted in any case, but the nonempty cached session ID outside compatibility mode conflicts with the 'Otherwise' MUST zero-length clause.\"},\n{\"id\": 15, \"label\": \"unresolved\", \"section\": \"4.2.2\", \"quote\": \"Otherwise, it MUST be set as a zero-length list\", \"reason\": \"The change_cipher_spec is permitted, but the nonempty non-cached session ID outside compatibility mode conflicts with the 'Otherwise' MUST zero-length clause.\"},\n{\"id\": 12, \"label\": \"unresolved\", \"section\": \"4.2.2\", \"quote\": \"Otherwise, it MUST be set as a zero-length list\", \"reason\": \"A fresh 32-byte value departs from the cached-session SHOULD, but outside compatibility mode it contradicts the 'Otherwise' MUST zero-length clause, leaving the RFC contradictory.\"},\n{\"id\": 13, \"label\": \"unresolved\", \"section\": \"4.2.2\", \"quote\": \"Otherwise, it MUST be set as a zero-length list\", \"reason\": \"The change_cipher_spec is permitted, but the fresh 32-byte session ID outside compatibility mode contradicts the 'Otherwise' MUST zero-length clause.\"}]\n```",
+ "input_tokens": 5684,
+ "output_tokens": 5662,
+ "cost_usd": 0.0030120900000000003,
+ "seconds": 28.8
+}

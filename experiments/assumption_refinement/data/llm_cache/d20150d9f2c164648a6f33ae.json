@@ -1,0 +1,15 @@
+{
+ "key": "d20150d9f2c164648a6f33ae",
+ "purpose": "stage_c:HelloAfterRetry:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5099,
+ "text": "The RFC makes two checks mandatory, and both specify the alert:\n\n- **Cipher suite (§4.2.4):** the ServerHello cipher suite must equal the HelloRetryRequest's, \"otherwise abort the handshake with an `illegal_parameter` alert.\" A mismatch (`suiteMatches = false`) therefore requires `abortIllegalParameter`.\n- **Key share group (§4.2.8):** the ServerHello's key share group must match the HelloRetryRequest's selected group when that message had a `key_share`, or be a group the client sent a share for otherwise. A mismatch (`groupMatches = false`) is handled the same way, with an `illegal_parameter` abort.\n\nBecause the RFC names the alert, `abortOtherAlert` and `abortNoAlert` both violate a mandatory rule in these cases. In a situation with no violation, the client may continue or abort, and the RFC does not forbid either, so `S` returns `true`. `retryHadKeyShare` does not change either condition, so `S` does not inspect it.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if (!x.suiteMatches || !x.groupMatches) then\n    x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter\n  else\n    true\n```",
+ "input_tokens": 2833,
+ "output_tokens": 6083,
+ "cost_usd": 0.0036079000000000003,
+ "seconds": 29.3
+}

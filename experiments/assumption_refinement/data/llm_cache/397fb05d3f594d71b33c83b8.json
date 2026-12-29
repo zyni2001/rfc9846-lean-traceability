@@ -1,0 +1,15 @@
+{
+ "key": "397fb05d3f594d71b33c83b8",
+ "purpose": "stage_c:CcsReceive:weaken-strengthen:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15733,
+ "text": "The RFC's rules for a client receiving a change_cipher_spec record, after its first ClientHello, reduce to two cases.\n\n1. **Drop case.** An unprotected record whose payload is the single byte 0x01 must be dropped (MUST) if it arrives before the server's Finished, that is in `awaitingServerHello` or `beforeServerFinished`. Dropping is the only conforming reaction here.\n2. **Abort case.** Every other change_cipher_spec record is an error. This covers a protected record in any phase, any other payload value, and a 0x01 record after the server's Finished, which must be treated as an unexpected record type. The client MUST terminate with `unexpected_message`. Section 6.2 says that \"terminate ... with an X alert\" means the client MUST send X *if it sends any alert*, so sending no alert is also conforming. Sending a different alert is not. Dropping the record is not conforming either.\n\nA draft that only checks \"drop or abort\" would accept a wrong alert or a silent drop outside the window. The abort branch therefore accepts `abortUnexpectedMessage` and `abortNoAlert`, and the drop branch accepts only `drops`. Neither branch can be weakened further without admitting a prohibited reaction, and neither can be strengthened without rejecting a permitted one.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  let inWindow : Bool :=\n    x.phase == CcsReceive.Phase.awaitingServerHello ||\n    x.phase == CcsReceive.Phase.beforeServerFinished\n  let benign : Bool := !x.isProtected && x.singleByteOne && inWindow\n  let abortOK : Bool :=\n    x.reaction == CcsReceive.Reaction.abortUnexpectedMessage ||\n    x.reaction == CcsReceive.Reaction.abortNoAlert\n  if benign then x.reaction == CcsReceive.Reaction.drops else abortOK\n```",
+ "input_tokens": 6230,
+ "output_tokens": 3385,
+ "cost_usd": 0.00188019,
+ "seconds": 17.23
+}

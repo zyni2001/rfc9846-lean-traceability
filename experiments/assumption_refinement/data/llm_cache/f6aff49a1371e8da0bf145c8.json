@@ -1,0 +1,15 @@
+{
+ "key": "f6aff49a1371e8da0bf145c8",
+ "purpose": "stage_c:ClientCertificate:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16286,
+ "text": "**Permitted behaviors, by situation**\n\nThe Certificate message is governed by \"MUST send iff the server requested certificate-based client authentication,\" with an empty list required when no suitable certificate exists.\n\n- **Not requested:** only `omitted` is permitted. Sending any Certificate message violates the \"if and only if\" rule.\n- **Requested, no suitable certificate:** only `emptyList` is permitted. The RFC requires an empty `certificate_list` here, so `omitted` and `nonEmptyList` are both violations.\n- **Requested, suitable certificate:** `nonEmptyList` is permitted. `emptyList` is also permitted because the Certificate-Selection section lets a client \"continue the handshake anonymously\" (a MAY). `omitted` is a violation.\n\nCertificateVerify, from Section 4.5.2:\n\n- It MUST be sent whenever the Certificate message is non-empty.\n- It has no defined meaning without a certificate key (it is signed with \"the private signing key corresponding to the certificate sent in the previous message\"). So it is permitted only when the Certificate message is non-empty. It must be absent when the message is omitted or empty.\n\nFinished: it MUST be sent regardless of whether the Certificate message is empty, so `sendsFinished` must be `true` in every situation.\n\nSHOULD and RECOMMENDED items (such as the ordering of extra certificates and `server_name`) are not encoded. Nothing in this domain is an abort, so the alert rules do not apply.\n\n```lean\n-- Certificate message rule (Section 4.5.1): sent iff requested; if requested\n-- without a suitable certificate, it MUST be empty; with a suitable\n-- certificate, a non-empty list is permitted, and so is an empty one\n-- (the anonymous-continuation MAY in Section 4.5.1.2).\ndef clientCertificateMessageAllowed (x : ClientCertificate) : Bool :=\n  if x.requested then\n    x.certificate != .omitted && (x.suitable || x.certificate == .emptyList)\n  else\n    x.certificate == .omitted\n\ndef S (x : ClientCertificate) : Bool :=\n  clientCertificateMessageAllowed x &&\n  -- CertificateVerify (Section 4.5.2): MUST be sent when the Certificate\n  -- message is non-empty; it cannot be sent without a certificate key.\n  (x.sendsCertificateVerify == (x.certificate == .nonEmptyList)) &&\n  -- Finished (Section 4.4.4): MUST be sent regardless of the Certificate.\n  x.sendsFinished\n```",
+ "input_tokens": 6371,
+ "output_tokens": 4648,
+ "cost_usd": 0.00251272,
+ "seconds": 24.3
+}

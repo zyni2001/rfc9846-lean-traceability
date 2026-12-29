@@ -1,0 +1,15 @@
+{
+ "key": "187f46157d8efba60c6e6fc8",
+ "purpose": "stage_c:SignatureCheck:weaken-strengthen:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6627,
+ "text": "The RFC makes four client-relevant requirements mandatory here:\n\n1. **Verification failure:** \"If the verification fails, the receiver MUST terminate the handshake with a 'decrypt_error' alert.\" So when `verifies` is false, only `.abortDecryptError` conforms. Accepting, aborting with another alert, or aborting silently all violate this.\n2. **SHA-1 prohibition:** \"The SHA-1 algorithm MUST NOT be used in any signatures of CertificateVerify messages.\" A `sha1Legacy` scheme is a violation when the client accepts it.\n3. **Offered scheme:** a server's CertificateVerify \"MUST be one offered in the client's 'signature_algorithms' extension,\" except when no valid chain can be produced without unsupported algorithms. The domain has no field for that exception, so I treat `offered = false` as a violation when the client accepts.\n4. **Key compatibility:** \"the signature algorithm MUST be compatible with the key in the sender's end-entity certificate.\" So `fitsKey = false` is a violation when the client accepts.\n\nTwo points are left open and therefore conform:\n- If the signature verifies and the scheme is acceptable, the RFC does not mandate accepting, so any reaction conforms.\n- RFC 8446 §6.2 says an endpoint SHOULD send a fatal alert on error and MUST close the connection, so `.abortNoAlert` is not a violation of its own. The only MUST-level alert requirement is the `decrypt_error` case above.\n\nThe `offered` check ignores the RFC's exception for chains that cannot be built with supported algorithms, because the domain cannot express it. That is a modeling limitation, not a conclusion about the RFC.\n\n```lean\ndef S (x : SignatureCheck) : Bool :=\n  let badScheme : Bool :=\n    x.scheme == .sha1Legacy || !x.offered || !x.fitsKey\n  -- A failed verification MUST end the handshake with decrypt_error.\n  let verifyOk : Bool :=\n    if x.verifies then true else x.reaction == .abortDecryptError\n  -- A client MUST NOT accept a CertificateVerify that breaks the\n  -- SHA-1, offered-scheme, or key-compatibility rules.\n  let noBadAccept : Bool :=\n    !(badScheme && x.reaction == .accepts)\n  verifyOk && noBadAccept\n```",
+ "input_tokens": 3299,
+ "output_tokens": 6993,
+ "cost_usd": 0.0041561,
+ "seconds": 35.96
+}

@@ -1,0 +1,15 @@
+{
+ "key": "b7d4dec0867e8eb76eef7780",
+ "purpose": "stage_c:HelloExtensions:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4449,
+ "text": "The RFC constrains a client's ClientHello in four ways. I've encoded each as a rule that the extension set must satisfy.\n\n**Permitted behaviors by situation:**\n- **Not attempting TLS 1.3** (`supportedVersions = false`): the Section 9.2 rules are stated for ClientHellos that attempt the specification, so any extension set is permitted, including ones with no `supported_versions` at all.\n- **Attempting TLS 1.3, no PSK:** `signature_algorithms` and `supported_groups` MUST both be present. `supported_groups` and `key_share` MUST appear together or be absent together. An empty `key_share` list is allowed.\n- **Attempting TLS 1.3, with PSK:** `psk_key_exchange_modes` MUST be present. `signature_algorithms` may be absent, and the group/key_share pairing rule still applies.\n- **Any ClientHello:** `pre_shared_key` MUST be the last extension, and no extension type may appear twice (Section 4.2 MUST NOT).\n- **Abort behavior:** the `missing_extension` abort in Section 9.2 applies to servers, so it adds no client obligation here.\n\nTwo things are not visible in this domain: the `server_name` requirement, which concerns implementation capability, and the `cookie` extension, which concerns HelloRetryRequest handling. I have not encoded them.\n\n```lean\n/-- Client obligations for a ClientHello that attempts TLS 1.3 (Section 9.2). -/\ndef tls13PskOk (x : HelloExtensions) : Bool :=\n  !x.preSharedKey || x.pskModes\n\ndef tls13SigGroupsOk (x : HelloExtensions) : Bool :=\n  x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)\n\ndef tls13GroupShareOk (x : HelloExtensions) : Bool :=\n  x.supportedGroups == x.keyShare\n\ndef tls13Ok (x : HelloExtensions) : Bool :=\n  tls13PskOk x && tls13SigGroupsOk x && tls13GroupShareOk x\n\ndef S (x : HelloExtensions) : Bool :=\n  !x.duplicateType && !x.pskNotLast && (!x.supportedVersions || tls13Ok x)\n```",
+ "input_tokens": 2656,
+ "output_tokens": 5705,
+ "cost_usd": 0.00300483,
+ "seconds": 27.44
+}

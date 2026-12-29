@@ -1,0 +1,15 @@
+{
+ "key": "0df253c6892cd7f056ee306f",
+ "purpose": "stage_c:KeyUpdateSend:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5727,
+ "text": "**Rules in RFC 9846 §4.7.3 that constrain what a client sends:**\n\n1. **Response obligation.** If the client received a KeyUpdate with `update_requested` and has not sent a KeyUpdate since (`owesResponse`), it MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. Sending `update_requested` instead does not discharge this obligation. The obligation only binds when Application Data follows (`thenApplicationData`). If no Application Data follows, nothing is violated at this point.\n2. **One outstanding request.** After sending `update_requested`, the client MUST NOT send another `update_requested` until it receives a subsequent KeyUpdate from the peer (`ownRequestPending`).\n3. **Exception: key-usage limit.** A sender MUST NOT send a KeyUpdate that would push the epoch past 2^48-1, and SHOULD instead ignore the request. The domain states key usage limits are far away and has no epoch field, so this exception is never triggered here.\n4. **Not modeled.** The rule that the sender uses next-generation keys after a KeyUpdate, the encryption-with-old-keys rule, and the `illegal_parameter` and `unexpected_message` alerts concern keys, values, and alerts. None of them is expressible in this domain.\n5. **Aborting.** When the client aborts, it sends an alert rather than a KeyUpdate, so `sends = nothing`. An aborting client does not send Application Data directly afterward, so an abort never satisfies a case with `thenApplicationData = true`.\n6. **Crossing KeyUpdates and SHOULD clauses.** Crossing `update_requested` messages each draw a response, which is permitted. Departures from SHOULD clauses conform.\n\n```lean\ndef violatesResponseObligation (x : KeyUpdateSend) : Bool :=\n  x.thenApplicationData && x.owesResponse &&\n    !(x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested)\n\ndef violatesSingleOutstandingRequest (x : KeyUpdateSend) : Bool :=\n  x.ownRequestPending && (x.sends == KeyUpdateSend.Sends.keyUpdateRequested)\n\ndef S (x : KeyUpdateSend) : Bool :=\n  !(violatesResponseObligation x || violatesSingleOutstandingRequest x)\n```",
+ "input_tokens": 2971,
+ "output_tokens": 4951,
+ "cost_usd": 0.0026294599999999997,
+ "seconds": 24.39
+}

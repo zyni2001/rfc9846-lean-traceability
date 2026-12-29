@@ -1,0 +1,15 @@
+{
+ "key": "26003698eced5035d52ce93a",
+ "purpose": "stage_e_judge:ClientCertificate",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 16105,
+ "text": "```json\n[{\"id\": 43, \"label\": \"prohibited\", \"section\": \"4.5.1\", \"quote\": \"If the server requests certificate-based client authentication but no suitable certificate is available, the client MUST send a Certificate message containing no certificates\", \"reason\": \"The mandated empty certificate_list applies only when no suitable certificate is available, so sending an empty list while a suitable certificate exists contradicts that rule (the CertificateVerify sent after an empty list is a separate, unresolved issue).\"},\n{\"id\": 31, \"label\": \"unresolved\", \"section\": \"4.5.2\", \"quote\": \"when the Certificate message is non-empty\", \"reason\": \"The empty Certificate and the Finished are compliant, but the RFC requires CertificateVerify only for a non-empty Certificate and never says whether sending one after an empty list is forbidden, while its signing input requires a certificate key that does not exist.\"}]\n```",
+ "input_tokens": 6287,
+ "output_tokens": 4454,
+ "cost_usd": 0.0034842,
+ "seconds": 23.88
+}

@@ -1,0 +1,15 @@
+{
+ "key": "97a70ba9b19d7f82e347b48a",
+ "purpose": "stage_c:CompatibilityMode:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13421,
+ "text": "The RFC's mandatory rules for these fields reduce to the following. I read each case as a relation of permitted behaviors.\n\n**legacy_session_id (Section 4.2.2)**\n- **Compatibility mode:** the field MUST be non-empty. A client with no cached pre-1.3 session MUST send a newly generated 32-byte value (`fresh32`). A client with a cached session may send any non-empty value, since the SHOULD to echo the cached ID is not mandatory.\n- **Not in compatibility mode, no cached session:** the field MUST be zero-length (\"Otherwise, it MUST be set as a zero-length list\").\n- **Not in compatibility mode, with a cached session:** the SHOULD to send the cached value is not mandatory, so any value conforms.\n\n**Dummy change_cipher_spec (Appendix E.4, Section 5)**\n- For a client not offering early data, compatibility mode includes an unconditional statement that it sends a dummy change_cipher_spec before its second flight. The domain gives `sendsCcs` in that context, so I treat it as required in compatibility mode.\n- Outside compatibility mode, sending a change_cipher_spec is permitted, because the RFC says either side may send one at any time and the peer must ignore it.\n\n**Aborts:** the RFC's permissions to abort (for example, an extension the server does not supply) and the alert rules do not map to any field of this domain, so they do not affect `S`.\n\n```lean\ndef S (x : CompatibilityMode) : Bool :=\n  let sessionOk :=\n    if x.compatMode then\n      x.sessionId != .empty && (x.hasCachedOldSession || x.sessionId == .fresh32)\n    else\n      x.hasCachedOldSession || x.sessionId == .empty\n  let ccsOk := !x.compatMode || x.sendsCcs\n  sessionOk && ccsOk\n```",
+ "input_tokens": 5557,
+ "output_tokens": 5459,
+ "cost_usd": 0.0029102700000000004,
+ "seconds": 25.88
+}

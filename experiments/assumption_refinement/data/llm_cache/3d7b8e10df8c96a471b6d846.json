@@ -1,0 +1,15 @@
+{
+ "key": "3d7b8e10df8c96a471b6d846",
+ "purpose": "stage_c:SecondClientHello:weaken-strengthen:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20115,
+ "text": "The second ClientHello must match the first except for the changes the RFC allows. Each mandatory rule maps to one check:\n\n- **random, legacy_session_id, cipher_suites** are not on the list of permitted modifications, so they must be unchanged.\n- **key_share:** if the HelloRetryRequest had a key_share, the client MUST replace the list with a single entry for the selected group. Otherwise no change is permitted, so the share must be unchanged.\n- **cookie:** if the HelloRetryRequest had a cookie, the client MUST copy its contents. Otherwise the client may not add one.\n- **padding** may be added, removed, or resized (the RFC says \"optionally\"), so `paddingChanged` never causes a violation.\n- **No HRR-driven change:** the RFC says the client MUST abort with `illegal_parameter` if the HelloRetryRequest would not change the ClientHello. Sending a second ClientHello in that case violates that rule, so `S` is false. An abort may send an alert, but that is not a ClientHello, so it cannot make this behavior conform.\n\nDrafting and revising:\n- The draft accepted an identical retry with no HRR-driven change, and that is a prohibited behavior. I strengthened it by requiring that the HelloRetryRequest had a key_share or a cookie.\n- The draft rejected a padding-only change, which the RFC permits. I weakened it by ignoring `paddingChanged`.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  (x.retryHasKeyShare || x.retryHasCookie) &&\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n  (if x.retryHasKeyShare\n   then x.keyShare == SecondClientHello.KeyShare.singleForSelected\n   else x.keyShare == SecondClientHello.KeyShare.unchanged) &&\n  (if x.retryHasCookie\n   then x.cookie == SecondClientHello.Cookie.copied\n   else x.cookie == SecondClientHello.Cookie.absent)\n```",
+ "input_tokens": 7988,
+ "output_tokens": 6454,
+ "cost_usd": 0.0048243999999999995,
+ "seconds": 31.64
+}

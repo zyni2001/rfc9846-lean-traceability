@@ -1,0 +1,15 @@
+{
+ "key": "d691ca6922f984a933b0a1a4",
+ "purpose": "stage_c:ProtectedRecord:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5235,
+ "text": "**Permitted behaviors by situation**\n\nPadding bytes are not represented in `ProtectedRecord`, and the padding section imposes no other receiver-side rule on them, so they need no encoding.\n\n1. **Zero-length Handshake or Alert content** (`contentLength = 0`, type `handshake` or `alert`): the RFC says implementations MUST NOT send such records, and a receiver MUST terminate the connection with an `unexpected_message` alert. The only conforming reaction is `abortUnexpectedMessage`. Accepting, aborting with another alert, or aborting with no alert all violate this rule.\n2. **Zero-length Application Data**: the RFC explicitly permits it, so accepting or any non-violating reaction conforms.\n3. **Padding of any length**: padding is permitted. The padding section's size bound says the full TLSInnerPlaintext MUST NOT exceed 2^14 + 1 octets, i.e. `contentLength + 1 + paddingLength ≤ 2^14 + 1`. The section bounds the sender, so I read a receiver that gets a record over that bound as required to terminate with `record_overflow` (the alert that the ciphertext limit uses). Accepting such a record violates the rule; I am inferring the receiver-side reaction from the bound rather than quoting it.\n4. **Scanning for the content type**: for the defined types the type octet is nonzero, so the scan stops at it and cannot fail. The record does not carry the octet value for `undefined`, so I do not model an all-zero cleartext.\n5. **Situations with both conditions 1 and 3**: the RFC requires two different alerts, so no reaction satisfies both and `S` is `false` for every reaction. This is a faithful rendering of conflicting MUSTs.\n\nThe reduced-limit clause does not apply because the domain assumes no limit was reduced.\n\n```lean\ndef S (x : ProtectedRecord) : Bool :=\n  -- zero-length Handshake/Alert content MUST be answered with unexpected_message\n  let zeroHsOrAlert : Bool :=\n    (x.type == .handshake || x.type == .alert) && x.contentLength == 0\n  -- full TLSInnerPlaintext (content + type octet + padding) MUST NOT exceed 2^14 + 1\n  let oversized : Bool :=\n    decide (x.contentLength + 1 + x.paddingLength > 2 ^ 14 + 1)\n  (!zeroHsOrAlert || x.reaction == .abortUnexpectedMessage) &&\n  (!oversized || x.reaction == .abortRecordOverflow)\n```",
+ "input_tokens": 2797,
+ "output_tokens": 11605,
+ "cost_usd": 0.00595605,
+ "seconds": 56.64
+}

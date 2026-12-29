@@ -1,0 +1,15 @@
+{
+ "key": "2ba032095272af7460f76852",
+ "purpose": "stage_c:KeyShareOffer:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 12034,
+ "text": "The mandatory client rules that apply to this offer are:\n\n- **supported_groups syntax (§4.3.7, §9.2):** `named_group_list<2..2^16-1>`, so at least 2 and at most 65535 entries. Each entry is a 2-byte NamedGroup, so each value must be below 65536.\n- **No duplicates in supported_groups (§4.3.7):** \"MUST NOT contain any duplicate entries.\"\n- **client_shares syntax (§4.3.8):** `<0..2^16-1>`, so at most 65535 entries. Each group is a 2-byte NamedGroup.\n- **Shares must be offered groups (§4.3.8):** each share's group MUST correspond to a group in supported_groups.\n- **Shares in the same order (§4.3.8):** the shares must appear in the same relative order as the supported groups. They may be a non-contiguous subset and may omit the most preferred groups. This is a subsequence test.\n- **One share per group (§4.3.8):** \"MUST NOT offer multiple KeyShareEntry values for the same group.\"\n\nPermitted behaviors that stay conforming include an empty `shares` list (explicitly allowed), omitting the most preferred groups, and sending a non-contiguous subset. Behaviors the RFC leaves to SHOULD or to the server's choice, such as the server-side `illegal_parameter` check, do not affect the client's conformance here. The both-extensions-present rule in §9.2 holds by the domain's construction, since the client always sends both lists.\n\n```lean\n/-- Greedy subsequence test: `xs` occurs in `ys` in the same relative order. -/\ndef isSubseqOf (xs ys : List Nat) : Bool :=\n  (ys.foldl (fun (rest : List Nat) (y : Nat) =>\n      match rest with\n      | [] => []\n      | x :: tl => if x == y then tl else rest) xs).isEmpty\n\n/-- No element occurs twice in the list. -/\ndef noDupNat : List Nat → Bool\n  | [] => true\n  | a :: as => !(as.contains a) && noDupNat as\n\ndef S (x : KeyShareOffer) : Bool :=\n  let sup := x.«supported»\n  let sh := x.«shares»\n  decide (2 ≤ sup.length) &&\n  decide (sup.length ≤ 65535) &&\n  decide (sh.length ≤ 65535) &&\n  sup.all (fun g => decide (g < 65536)) &&\n  sh.all (fun g => decide (g < 65536)) &&\n  noDupNat sup &&\n  noDupNat sh &&\n  sh.all (fun g => sup.contains g) &&\n  isSubseqOf sh sup\n```",
+ "input_tokens": 5350,
+ "output_tokens": 5780,
+ "cost_usd": 0.00306775,
+ "seconds": 28.64
+}

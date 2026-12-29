@@ -1,0 +1,15 @@
+{
+ "key": "5bdffb8cb4640ff8de7aee7b",
+ "purpose": "coverage:CcsReceive",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You map protocol requirements to finite behavioral models. You are strict.",
+ "prompt_chars": 13250,
+ "text": "These are the requirements the domain can decide. In each case at least one combination of `phase`, `isProtected`, `singleByteOne` and `reaction` violates the requirement.\n\n```json\n{\"covered\": [\"R-5-5\", \"R-5-7\", \"R-5-8\", \"R-5-10\", \"R-6.2-3\", \"R-6.2-4\", \"R-6.2-6\", \"R-6.2-9\", \"R-E.4-9\"]}\n```\n\n**Judgement calls:**\n- **Generic error rules:** R-6.2-3, R-6.2-4, R-6.2-6 and R-6.2-9 are included because protected, malformed or late `change_cipher_spec` records are fatal errors. The `reaction` values can then break these rules by sending no alert, sending the wrong alert or carrying on.\n- **R-6.2-4:** the domain can only test the \"closes the connection\" part, not whether further data is sent or received.\n- **R-E.4-9:** this is prose with a broad \"ignore\" wording. It is decidable for a valid record during the handshake, but R-5-7 overrides it for protected or malformed records.\n\n**Notable exclusions:**\n- **R-5-6:** the domain cannot express whether the check happens before deprotection.\n- **R-6.2-5:** every abort case here already has a named alert.\n- **R-6.2-37:** `abortOtherAlert` does not distinguish `general_error` from other alerts.",
+ "input_tokens": 6130,
+ "output_tokens": 1745,
+ "cost_usd": 0.041966,
+ "seconds": 15.82
+}

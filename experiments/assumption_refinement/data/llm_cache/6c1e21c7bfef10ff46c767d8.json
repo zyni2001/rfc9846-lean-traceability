@@ -1,0 +1,15 @@
+{
+ "key": "6c1e21c7bfef10ff46c767d8",
+ "purpose": "coverage:HelloExtensions",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You map protocol requirements to finite behavioral models. You are strict.",
+ "prompt_chars": 17770,
+ "text": "These judgments rest on the domain's stated premise: every point is an initial ClientHello from a client attempting TLS 1.3 with (EC)DHE, optionally with PSKs. A requirement counts only if some assignment of the fields violates it.\n\n```json\n{\"covered\": [\"R-4.3-47\", \"R-4.3-49\", \"R-4.3.9-1\", \"R-4.3.9-3\", \"R-4.3.9-12\", \"R-4.3.11-36\", \"R-9.2-3\", \"R-9.2-4\", \"R-9.2-5\", \"R-9.2-6\", \"R-9.2-8\", \"R-9.2-9\", \"R-9.2-10\"]}\n```",
+ "input_tokens": 8396,
+ "output_tokens": 1313,
+ "cost_usd": 0.04671,
+ "seconds": 11.67
+}

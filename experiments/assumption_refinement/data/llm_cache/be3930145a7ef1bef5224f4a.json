@@ -1,0 +1,15 @@
+{
+ "key": "be3930145a7ef1bef5224f4a",
+ "purpose": "stage_c:KeyShareOffer:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6946,
+ "text": "The mandatory client rules that bear on the offer are:\n\n1. **Membership:** each share's group must appear in `supported_groups` (§4.3.8, \"MUST correspond to a group offered in the supported_groups extension\", and \"MUST NOT offer any KeyShareEntry values for groups not listed\").\n2. **Order and subset:** the shares must appear in the same relative order as `supported_groups`, but may be a non-contiguous subset. This is a subsequence check.\n3. **No duplicates:** the client MUST NOT offer multiple KeyShareEntry values for the same group.\n4. **Syntax bounds:**\n   - `NamedGroup` is a 16-bit value, so every group number must be below 65536.\n   - `named_group_list<2..2^16-1>` gives at least one group and at most 2·len ≤ 65535 bytes.\n   - `client_shares<0..2^16-1>` gives a byte bound. Each KeyShareEntry is at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of `key_exchange`), so 5·len ≤ 65535 is a necessary condition.\n\nAn empty `client_shares` is explicitly permitted, so it conforms. Rules about key generation, key reuse, and HelloRetryRequest handling are not observable from this offer, so they are not encoded. The SHOULD-level server ordering guidance is not a client rule and is not encoded either.\n\n```lean\n/-- Every element of `sh` is strictly preceded in `sup` order: `sh` is a subsequence of `sup`. -/\ndef isSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _, [] => false\n  | a :: as, b :: bs =>\n    if a == b then isSubseq as bs else isSubseq (a :: as) bs\ntermination_by l1 l2 => l1.length + l2.length\n\n/-- No value occurs twice in the list. -/\ndef allDistinct : List Nat → Bool\n  | [] => true\n  | a :: l => !(l.contains a) && allDistinct l\n\n/-- `S x = true` iff the client's key_share offer violates no mandatory rule of RFC 9846. -/\ndef S (x : KeyShareOffer) : Bool :=\n  let sup := x.supported\n  let sh := x.shares\n  -- NamedGroup is uint16: every group number must fit\n  sup.all (fun g => decide (g < 65536)) &&\n  sh.all (fun g => decide (g < 65536)) &&\n  -- named_group_list<2..2^16-1>: at least one group, at most 65535 bytes\n  decide (1 ≤ sup.length) &&\n  decide (2 * sup.length ≤ 65535) &&\n  -- client_shares<0..2^16-1>: each KeyShareEntry is at least 5 bytes\n  decide (5 * sh.length ≤ 65535) &&\n  -- each share corresponds to an offered group\n  sh.all (fun g => sup.contains g) &&\n  -- at most one KeyShareEntry per group\n  allDistinct sh &&\n  -- same relative order as supported_groups (non-contiguous subset allowed)\n  isSubseq sh sup\n```",
+ "input_tokens": 3420,
+ "output_tokens": 4718,
+ "cost_usd": 0.0025185900000000002,
+ "seconds": 24.13
+}

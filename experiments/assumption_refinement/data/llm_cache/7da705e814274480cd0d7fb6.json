@@ -1,0 +1,15 @@
+{
+ "key": "7da705e814274480cd0d7fb6",
+ "purpose": "stage_c:CcsReceive:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15750,
+ "text": "The RFC gives three mandatory rules for a change_cipher_spec record from the server, and each depends on the phase and the record's form:\n\n1. **Drop, only when permitted.** In the first two phases (after the first ClientHello and before the server's Finished), an unprotected record whose payload is the single byte 0x01 MUST be dropped \"without further processing\" (Section 5). Dropping is the only conforming reaction here.\n2. **Protected records always abort.** \"Receives a protected change_cipher_spec record MUST abort the handshake with an 'unexpected_message' alert\" (Section 5). The sentence is not limited to a phase, so this applies in all phases.\n3. **Everything else aborts.** Any other unprotected change_cipher_spec value MUST also cause an abort with \"unexpected_message\". This includes any unprotected record after the peer's Finished, which Section 5 says must be treated as an unexpected record type.\n\nSection 6.2 defines what an abort may send. \"Terminate the connection with an X alert\" and \"abort the handshake with an X alert\" mean the endpoint MUST send X if it sends any alert. So an abort with `unexpected_message` conforms, and so does an abort with no alert. An abort with some other alert does not conform. An abort may not be replaced by a silent drop.\n\nThe relation is therefore: if the record is one that must be dropped, the reaction must be `.drops`; otherwise the reaction must be `.abortUnexpectedMessage` or `.abortNoAlert`.\n\n```lean\n/-- The record is an unprotected single-byte 0x01 CCS received in a phase where the\n    client must drop it (after the first ClientHello, before the peer's Finished). -/\ndef mustDropCcs (x : CcsReceive) : Bool :=\n  (x.phase == CcsReceive.Phase.awaitingServerHello\n    || x.phase == CcsReceive.Phase.beforeServerFinished)\n  && !x.isProtected\n  && x.singleByteOne\n\n/-- An abort that the RFC permits for an unexpected or protected CCS record:\n    the alert, if any, must be unexpected_message (Section 6.2), so either\n    the unexpected_message alert or no alert. -/\ndef permittedAbortCcs (x : CcsReceive) : Bool :=\n  x.reaction == CcsReceive.Reaction.abortUnexpectedMessage\n    || x.reaction == CcsReceive.Reaction.abortNoAlert\n\ndef S (x : CcsReceive) : Bool :=\n  if mustDropCcs x then\n    x.reaction == CcsReceive.Reaction.drops\n  else\n    permittedAbortCcs x\n```",
+ "input_tokens": 6219,
+ "output_tokens": 3997,
+ "cost_usd": 0.0032421000000000004,
+ "seconds": 19.97
+}

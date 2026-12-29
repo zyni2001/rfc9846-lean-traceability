@@ -1,0 +1,15 @@
+{
+ "key": "d4a01d8b01eda10c8deca82d",
+ "purpose": "stage_c:SignatureCheck:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6644,
+ "text": "The relation has two cases, based on whether the signature passes the receiver's verification.\n\n**Permitted behaviors, by situation:**\n\n- **Verification fails** (`verifies = false`), **or the key is incompatible** (`fitsKey = false`), **or the scheme is SHA-1** (`sha1Legacy`): The receiver MUST terminate the handshake with a `decrypt_error` alert. That makes `abortDecryptError` the only conforming reaction. `accepts`, `abortNoAlert`, `abortIllegalParameter`, and `abortOtherAlert` all violate the RFC.\n  - *SHA-1:* The RFC says SHA-1 \"MUST NOT be used\" and is \"not valid for CertificateVerify signatures.\" Under the RFC's own usage, a SHA-1 CertificateVerify is therefore not valid, so it fails verification.\n  - *Key mismatch:* The RFC requires the scheme to be compatible with the certificate key. A scheme that is incompatible cannot verify under that key.\n- **Verification succeeds** (`verifies = true`, `fitsKey = true`, scheme not SHA-1): No mandatory rule constrains the reaction, so any reaction conforms.\n- **`offered`:** The \"MUST be one offered\" rule binds the server (the sender), not the client's reaction. The RFC gives the receiver no mandatory reaction for an unoffered scheme, so the field does not affect `S`.\n\nThe `abortNoAlert` and other-alert reactions are not forbidden on a valid signature, since the text does not require an alert there. Only the failure case is constrained.\n\n```lean\n/-- The receiver's verification fails: the signature does not verify, the scheme does not fit the\n    end-entity key, or the scheme is SHA-1 (which is \"not valid for CertificateVerify signatures\"). -/\ndef verificationFails (x : SignatureCheck) : Bool :=\n  !x.verifies || !x.fitsKey || x.scheme == .sha1Legacy\n\n/-- `S x = true` iff the client's reaction violates no mandatory rule of RFC 9846 Section 4.5.2.\n    Where verification fails, the receiver MUST terminate with a decrypt_error alert, so\n    `abortDecryptError` is the only conforming reaction. Otherwise no mandatory rule constrains it. -/\ndef S (x : SignatureCheck) : Bool :=\n  if verificationFails x then\n    x.reaction == .abortDecryptError\n  else\n    true\n```",
+ "input_tokens": 3294,
+ "output_tokens": 5893,
+ "cost_usd": 0.0031036899999999997,
+ "seconds": 30.13
+}

@@ -1,0 +1,15 @@
+{
+ "key": "07917bb4b0f22e03e6a87015",
+ "purpose": "stage_c:SignatureOffer:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16681,
+ "text": "The text puts these limits on the list a client sends when it wants certificate authentication.\n\n| Situation in the list | Permitted? | Source |\n|---|---|---|\n| Empty list | No | Syntax bound `<2..2^16-2>` is in bytes, so the list has 1 to 32767 two-byte entries. |\n| TLS 1.3 handshake schemes (category 0), any order or number | Yes | No rule restricts them. Descending preference is the meaning of the order, not a constraint you can check here. |\n| RSASSA-PKCS1-v1_5 with SHA-2 (category 1), in any position | Yes | These MAY appear for TLS 1.2 compatibility. |\n| SHA-1 schemes (category 2) after all other algorithms | Yes | Offering them is allowed for backward compatibility. |\n| Any non-SHA-1 entry after a SHA-1 entry | No | Clients MUST list SHA-1 schemes as lowest priority. |\n| Deprecated unallocated pairs (category 3) | No | They MUST NOT be offered. |\n\nThe text does not require the list to contain a category 0 entry, and it does not forbid duplicates. A list made only of category 1 or category 2 entries therefore conforms.\n\n**Modelling choice:** numbers above 3 do not stand for any category in the domain, so `S` rejects them. This is a choice about the encoding, not a rule from the RFC.\n\n```lean\n/-- SHA-1 schemes (category 2) must follow all other algorithms:\n    once one appears, every later entry is also category 2. -/\ndef sha1ListedLast : List Nat → Bool\n  | [] => true\n  | s :: rest =>\n    if s == 2 then rest.all (fun t => t == 2)\n    else sha1ListedLast rest\n\n/-- Entry categories a client may offer. Category 3 MUST NOT be offered.\n    Numbers above 3 denote no category in this domain. -/\ndef offerable (s : Nat) : Bool :=\n  s == 0 || s == 1 || s == 2\n\ndef S (x : SignatureOffer) : Bool :=\n  -- Syntax bound <2..2^16-2> bytes, two bytes per SignatureScheme\n  decide (1 ≤ x.schemes.length) &&\n  decide (x.schemes.length ≤ 32767) &&\n  x.schemes.all offerable &&\n  sha1ListedLast x.schemes\n```",
+ "input_tokens": 7024,
+ "output_tokens": 1860,
+ "cost_usd": 0.046692,
+ "seconds": 15.74
+}

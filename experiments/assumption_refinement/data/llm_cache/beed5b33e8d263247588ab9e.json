@@ -1,0 +1,15 @@
+{
+ "key": "beed5b33e8d263247588ab9e",
+ "purpose": "stage_c:HelloAfterRetry:assume-guarantee:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22577,
+ "text": "**Assumptions and guarantees**\n\n1. **Cipher suite mismatch.** The situation is `suiteMatches = false`. RFC 8446 §4.2.4 says the client \"MUST check that the cipher suite supplied in the ServerHello is the same as that in the HelloRetryRequest and otherwise abort the handshake with an 'illegal_parameter' alert.\" Per §6.2, \"abort the handshake with an X alert\" means the client MUST send X if it sends any alert. It does not require sending an alert, so the guarantee is that the client aborts, and any alert it sends is `illegal_parameter`. Both `abortIllegalParameter` and `abortNoAlert` satisfy this.\n\n2. **Group mismatch after a key_share HelloRetryRequest.** The situation is `retryHadKeyShare = true` and `groupMatches = false`. RFC 8446 §4.2.8 says that when a HelloRetryRequest containing `key_share` was received, the client \"MUST verify that the selected NamedGroup in the ServerHello is the same as that in the HelloRetryRequest. If this check fails, the client MUST abort the handshake with an 'illegal_parameter' alert.\" The same abort rule as in case 1 applies.\n\n3. **No other mandatory client rule.** When the HelloRetryRequest had no `key_share`, the RFC states the server-side constraint that `server_share` must be in a group the client offered, but it gives the client no explicit mandatory reaction. A `groupMatches = false` value in that case is therefore not a client violation under this model. Likewise, the RFC has no mandatory rule requiring a client to continue on an otherwise valid ServerHello, so any reaction there conforms.\n\nThe SHOULD about not offering PSKs for other hashes is not a client reaction here and is ignored.\n\n```lean\ndef abortsWithIllegalParameterOrSilently (r : HelloAfterRetry.Reaction) : Bool :=\n  r == HelloAfterRetry.Reaction.abortIllegalParameter ||\n  r == HelloAfterRetry.Reaction.abortNoAlert\n\ndef S (x : HelloAfterRetry) : Bool :=\n  -- Assumption 1 (suite not offered / changed) ⟹ abort; any alert must be illegal_parameter\n  (x.suiteMatches || abortsWithIllegalParameterOrSilently x.reaction) &&\n  -- Assumption 2 (key_share HRR, ServerHello group differs) ⟹ same abort guarantee\n  (!(x.retryHadKeyShare && !x.groupMatches) ||\n    abortsWithIllegalParameterOrSilently x.reaction)\n```",
+ "input_tokens": 8805,
+ "output_tokens": 4730,
+ "cost_usd": 0.00257768,
+ "seconds": 22.26
+}

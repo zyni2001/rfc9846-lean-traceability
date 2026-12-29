@@ -1,0 +1,15 @@
+{
+ "key": "0265abcc59fec6d4d4837a76",
+ "purpose": "stage_c:KeyShareOffer:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7061,
+ "text": "The relation is a conjunction of three mandatory constraints from the RFC text:\n\n1. **Each share matches a supported group, in the same order.** Every `KeyShareEntry` MUST correspond to a group in `supported_groups` and MUST appear in the same order. The shares may be a non-contiguous subset and may omit the most preferred groups, so `shares` must be a subsequence of `supported`. This also rules out shares for groups not listed.\n2. **No duplicate groups.** Clients MUST NOT offer multiple `KeyShareEntry` values for the same group, so `shares` must have no repeats.\n3. **Encoding bound.** `client_shares<0..2^16-1>` bounds the encoded vector to at most 65535 bytes. Each `KeyShareEntry` takes at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of `key_exchange`), so the share count must satisfy `5 * shares.length ≤ 65535`.\n\nPermitted behaviours that stay `true`:\n- An empty `shares` list (the MAY for requesting a HelloRetryRequest).\n- Omitting the most preferred groups, and any non-contiguous subsequence.\n- Empty `supported` is not constrained by this section, since its bound is in RFC 8446 §4.2.7 and not in the given text.\n\nThe RFC's \"generated independently\" requirement and the abort-alert rules concern key material and server or retry behaviour, not this initial offer, so they are not encoded.\n\n```lean\n/-- `xs` is a (not necessarily contiguous) subsequence of `ys`, preserving order. -/\ndef ksIsSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | x :: xs, y :: ys =>\n    if x == y then ksIsSubseq xs ys else ksIsSubseq (x :: xs) ys\n\n/-- No value occurs twice in the list. -/\ndef ksNoDup : List Nat → Bool\n  | [] => true\n  | x :: xs => !(xs.contains x) && ksNoDup xs\n\n/-- `S x = true` iff the client's ClientHello key_share offer violates no mandatory rule of RFC 9846 §4.3.8:\n  * every KeyShareEntry group is listed in supported_groups and appears in the same order (subsequence);\n  * no group is offered in more than one KeyShareEntry (no duplicates);\n  * the encoded client_shares vector fits the syntax bound 2^16-1 bytes,\n    where each KeyShareEntry occupies at least 5 bytes (group 2 + length 2 + key_exchange ≥ 1). -/\ndef S (x : KeyShareOffer) : Bool :=\n  ksIsSubseq x.shares x.supported\n    && ksNoDup x.shares\n    && decide (5 * x.shares.length ≤ 65535)\n```",
+ "input_tokens": 3442,
+ "output_tokens": 4172,
+ "cost_usd": 0.0027742,
+ "seconds": 22.08
+}

@@ -1,0 +1,15 @@
+{
+ "key": "5a6427839270ff09c0c2aec0",
+ "purpose": "stage_c:SignatureOffer:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16681,
+ "text": "The RFC permits these offers:\n- **Category 0** (TLS 1.3 handshake schemes) in any position.\n- **Category 1** (RSASSA-PKCS1-v1_5 with SHA-2). The RFC says these \"MAY appear\" for TLS 1.2 backward compatibility, so they conform.\n- **Category 2** (SHA-1) only as the lowest-priority tail. The RFC says clients \"MUST list them as the lowest priority (listed after all other algorithms).\" Its use is otherwise a SHOULD NOT, which does not make the offer nonconforming.\n- Duplicate entries, since the RFC imposes no rule against them.\n\nThe RFC forbids these:\n- **Category 3** (MD5, SHA-224, DSA and similar pairs): \"They MUST NOT be offered or negotiated by any implementation.\"\n- **An empty list**: `SignatureSchemeList` is declared as `<2..2^16-2>` octets. Each scheme takes 2 octets, so the list must hold between 1 and 32767 entries.\n- **Out-of-order legacy entries**: any category 0 or 1 entry after a category 2 entry violates the lowest-priority rule.\n\nThe preference-order statement (\"descending order of preference\") cannot be checked on categories alone beyond the legacy-tail rule, so the encoding does not test it. Private-use code points are not represented in the domain, so they are not checked either.\n\n```lean\ndef hasNoDeprecated : List Nat → Bool\n  | [] => true\n  | c :: cs => c != 3 && hasNoDeprecated cs\n\ndef legacyLast : List Nat → Bool\n  | [] => true\n  | c :: cs => (c != 2 || cs.all (fun d => d == 2)) && legacyLast cs\n\ndef S (x : SignatureOffer) : Bool :=\n  Nat.ble 1 x.schemes.length && Nat.ble x.schemes.length 32767 &&\n  hasNoDeprecated x.schemes && legacyLast x.schemes\n```",
+ "input_tokens": 7083,
+ "output_tokens": 4931,
+ "cost_usd": 0.00266115,
+ "seconds": 23.99
+}

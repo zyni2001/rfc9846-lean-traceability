@@ -1,0 +1,15 @@
+{
+ "key": "090c97b260bdbd27d351fe21",
+ "purpose": "stage_c:KeyUpdateReceive:weaken-strengthen:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15859,
+ "text": "`S` splits on the body length first, then on the value of `request_update`.\n\n| Received message | Conforming reactions | Basis |\n|---|---|---|\n| Body of 0 or 2 bytes | `abortDecodeError`, `abortNoAlert` | The message cannot be parsed, so §6 requires `decode_error`. |\n| 1 byte, value 0 (`update_not_requested`) | `updatesNoResponse`, `updatesOwesResponse` | The client MUST update its receiving keys. It may also send its own KeyUpdate at any time after Finished. |\n| 1 byte, value 1 (`update_requested`) | `updatesOwesResponse` | The client MUST update its receiving keys and MUST respond before its next Application Data record. |\n| 1 byte, any other value | `abortIllegalParameter`, `abortNoAlert` | §4.7.3 requires `illegal_parameter`. |\n\n\"Terminate with an X alert\" means that X must be sent if any alert is sent (§6.2), so aborting with no alert conforms.\n\nTwo judgement calls:\n- **2-byte body with an invalid first byte:** I require `decode_error` rather than `illegal_parameter`. §6.2 reserves `illegal_parameter` for errors in messages that conform to the syntax.\n- **Epoch limit:** A client at the 2^48-1 sending limit must not send a KeyUpdate in response. The domain does not describe the client's epoch, so I assume the ordinary case where the limit is not reached. Under that assumption, `updatesNoResponse` to `update_requested` is a violation.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength with\n  | .one =>\n    match x.firstByte with\n    | .b0 =>\n      -- must update receiving keys; sending an unrequested KeyUpdate is permitted\n      x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n    | .b1 =>\n      -- must update receiving keys and owes a response\n      x.reaction == .updatesOwesResponse\n    | _ =>\n      -- invalid value: illegal_parameter if any alert is sent\n      x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  | _ =>\n    -- wrong length: decode_error if any alert is sent\n    x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6255,
+ "output_tokens": 2541,
+ "cost_usd": 0.050426,
+ "seconds": 19.76
+}

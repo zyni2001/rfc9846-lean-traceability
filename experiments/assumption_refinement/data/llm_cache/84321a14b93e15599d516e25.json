@@ -1,0 +1,15 @@
+{
+ "key": "84321a14b93e15599d516e25",
+ "purpose": "stage_e_judge:SecondClientHello",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 10538,
+ "text": "```json\n[{\"id\": 414, \"label\": \"prohibited\", \"section\": \"4.2.2\", \"quote\": \"replacing the list of shares with a list containing a single KeyShareEntry from the indicated group.\", \"reason\": \"The HelloRetryRequest supplied a key_share, so the client MUST replace its client_shares with a single entry for the indicated group, but here they are unchanged.\"}, {\"id\": 415, \"label\": \"prohibited\", \"section\": \"4.2.2\", \"quote\": \"replacing the list of shares with a list containing a single KeyShareEntry from the indicated group.\", \"reason\": \"The padding resize is permitted, but the unchanged client_shares after a HelloRetryRequest with key_share still violates the mandatory replacement rule.\"}, {\"id\": 560, \"label\": \"prohibited\", \"section\": \"4.2.2\", \"quote\": \"replacing the list of shares with a list containing a single KeyShareEntry from the indicated group.\", \"reason\": \"Copying the cookie is required and fine, but leaving client_shares unchanged after a HelloRetryRequest with key_share violates the mandatory replacement rule.\"}, {\"id\": 561, \"label\": \"prohibited\", \"section\": \"4.2.2\", \"quote\": \"replacing the list of shares with a list containing a single KeyShareEntry from the indicated group.\", \"reason\": \"The cookie copy and padding change are allowed, but the unchanged client_shares after a HelloRetryRequest with key_share violates the mandatory replacement rule.\"}]\n```\n\nAll four points share the same decisive defect: the HelloRetryRequest carried a key_share, yet client_shares were left unchanged. The RFC requires the client to replace the list with one entry for the indicated group. The padding changes (414 vs. 415, 560 vs. 561) and the copied cookie are permitted, so they do not change the outcome. This assumes the first ClientHello did not already contain exactly that one group entry, which would make \"unchanged\" compliant.",
+ "input_tokens": 4670,
+ "output_tokens": 2240,
+ "cost_usd": 0.0020537999999999997,
+ "seconds": 14.37
+}

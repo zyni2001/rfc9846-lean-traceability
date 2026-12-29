@@ -1,0 +1,15 @@
+{
+ "key": "191e813f43edab58ff63a38e",
+ "purpose": "coverage:ClientCertificate",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You map protocol requirements to finite behavioral models. You are strict.",
+ "prompt_chars": 13319,
+ "text": "```json\n{\"covered\": [\"R-4.5.1-2\", \"R-4.5.1-3\", \"R-4.5.1-4\", \"R-4.5.1-5\", \"R-4.5.1-30\", \"R-4.5.2-2\"]}\n```\n\nI left out R-4.5.2-3 (CertificateVerify comes directly between Certificate and Finished) as a strict call. It is about message order, and the domain only records whether each message is sent. Some points, such as a CertificateVerify with an omitted Certificate, would be inconsistent with it, but the domain cannot express the adjacency and ordering it requires.",
+ "input_tokens": 6424,
+ "output_tokens": 822,
+ "cost_usd": 0.033912,
+ "seconds": 9.07
+}

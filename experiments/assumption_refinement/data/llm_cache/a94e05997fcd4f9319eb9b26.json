@@ -1,0 +1,15 @@
+{
+ "key": "a94e05997fcd4f9319eb9b26",
+ "purpose": "stage_c:KeyShareOffer:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 12034,
+ "text": "The client's behavior is fully determined by the two lists, so `S` checks these mandatory rules:\n\n- **Duplicate groups (MUST NOT):** no group may appear twice in `client_shares`.\n- **Shares in supported_groups (MUST):** every share's group must be listed in `supported_groups`.\n- **Same order (MUST):** `client_shares` must be an order-preserving subsequence of `supported_groups`. Gaps and omitted preferred groups are permitted.\n- **No duplicate supported_groups entries (MUST NOT):** the sender rule in 4.3.7 applies.\n- **Syntax bounds:** `named_group_list<2..2^16-1>` is a byte length, and each NamedGroup is 2 bytes, so the list has at least 1 entry and at most 32767. Each NamedGroup must fit in 16 bits. `client_shares<0..2^16-1>` bounds the byte length, and each KeyShareEntry takes at least 5 bytes (2 for the group, 2 for the key_exchange length, at least 1 byte of key). The domain does not model key_exchange contents, so only this minimum bound is checked.\n\nPermitted behaviors that stay conforming: an empty `client_shares` (MAY, for requesting a HelloRetryRequest), omitting the most preferred groups, and non-contiguous subsets. Groups are abstract, so `S` does not restrict them to the named values in the enum. Key freshness, key generation, and reuse are not visible in this domain and are not checked.\n\n```lean\ndef noDupNat : List Nat → Bool\n  | [] => true\n  | a :: as => !(as.contains a) && noDupNat as\n\ndef isSubseqNat : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs =>\n    if a == b then isSubseqNat as bs else isSubseqNat (a :: as) bs\n\ndef S (x : KeyShareOffer) : Bool :=\n  -- named_group_list<2..2^16-1>: byte length, 2 bytes per NamedGroup\n  decide (1 ≤ x.supported.length) &&\n  decide (2 * x.supported.length ≤ 65535) &&\n  -- client_shares<0..2^16-1>: each KeyShareEntry is at least 5 bytes\n  decide (5 * x.shares.length ≤ 65535) &&\n  -- NamedGroup is a 16-bit value\n  x.supported.all (fun g => decide (g < 65536)) &&\n  x.shares.all (fun g => decide (g < 65536)) &&\n  -- supported_groups MUST NOT contain duplicates\n  noDupNat x.supported &&\n  -- MUST NOT offer multiple shares for the same group\n  noDupNat x.shares &&\n  -- MUST NOT offer shares for groups not in supported_groups\n  x.shares.all (fun g => x.supported.contains g) &&\n  -- MUST appear in the same order as supported_groups (subsequence)\n  isSubseqNat x.shares x.supported\n```",
+ "input_tokens": 5354,
+ "output_tokens": 5670,
+ "cost_usd": 0.0039056,
+ "seconds": 28.81
+}

@@ -1,0 +1,15 @@
+{
+ "key": "c868a8fe3c786e583f23c755",
+ "purpose": "stage_c:ClientCertificate:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6772,
+ "text": "## Permitted behaviors by situation\n\nLet *r* = requested, *s* = suitable, *c* = certificate, *v* = sendsCertificateVerify, *f* = sendsFinished.\n\n1. **Not requested (r = false):** The client MUST NOT send a Certificate message, so `c` must be `omitted`. Because a Certificate message is sent only when requested, the Certificate message is sent if and only if `r` holds. Whether `s` is true does not matter.\n2. **Requested, not suitable (r = true, s = false):** The client MUST send a Certificate with `emptyList`. Omitting it or sending certificates violates the rule.\n3. **Requested, suitable (r = true, s = true):** The client must send a Certificate message, so `c` is `emptyList` or `nonEmptyList`. The RFC does not require certificates when a suitable one exists. It only says what to do when none is available, so `emptyList` is not a violation here.\n4. **CertificateVerify:** Section 4.4.3 (not in the excerpt) requires a client to send CertificateVerify whenever it authenticates with a certificate, meaning the Certificate is non-empty. A CertificateVerify has no key to sign with when the list is empty, so it is not sent in that case. Hence `v` holds exactly when `c` is `nonEmptyList`.\n5. **Finished:** The Finished message MUST be sent regardless of whether the Certificate is empty, so `f` must be true in every situation.\n\nThe relation is the conjunction of these constraints. Note that `nonEmptyList` is possible only when `r` and `s` both hold, which follows from rules 1 and 2.\n\n```lean\ndef certPresenceRule (x : ClientCertificate) : Bool :=\n  match x.requested, x.certificate with\n  | true, .omitted => false\n  | true, _ => true\n  | false, .omitted => true\n  | false, _ => false\n\ndef unsuitableRule (x : ClientCertificate) : Bool :=\n  !(x.requested && !x.suitable) || x.certificate == .emptyList\n\ndef certVerifyRule (x : ClientCertificate) : Bool :=\n  x.sendsCertificateVerify == (x.certificate == .nonEmptyList)\n\ndef finishedRule (x : ClientCertificate) : Bool :=\n  x.sendsFinished\n\ndef S (x : ClientCertificate) : Bool :=\n  certPresenceRule x && unsuitableRule x && certVerifyRule x && finishedRule x\n```",
+ "input_tokens": 3269,
+ "output_tokens": 4069,
+ "cost_usd": 0.0021921999999999996,
+ "seconds": 20.44
+}

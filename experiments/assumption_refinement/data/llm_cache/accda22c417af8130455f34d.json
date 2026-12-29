@@ -1,0 +1,15 @@
+{
+ "key": "accda22c417af8130455f34d",
+ "purpose": "stage_c:KeyShareOffer:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7061,
+ "text": "The requirements that can be checked from this domain are these. The client MUST list each key share in the same relative order as its group in `supported_groups`, but the shares may be a non-contiguous subsequence, so omitting the most preferred groups is allowed. The client MUST NOT offer two shares for the same group. The client MUST NOT offer a share for a group absent from `supported_groups`. An empty `client_shares` is permitted. The wire-syntax bounds also apply: each NamedGroup is a uint16, `named_group_list<2..2^16-1>` is a byte length, so it holds at least one group, and each KeyShareEntry is at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of key_exchange). The rules on independent key generation and on key reuse across connections concern values that are not in this domain, so they do not affect `S`.\n\n```lean\n-- Helper: greedy test that `ys` contains `xs` as a subsequence (order kept, gaps allowed).\ndef ksoSkipTo (a : Nat) : List Nat → Option (List Nat)\n  | [] => none\n  | b :: bs => if a == b then some bs else ksoSkipTo a bs\n\ndef ksoIsSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | a :: as, ys =>\n    match ksoSkipTo a ys with\n    | none => false\n    | some rest => ksoIsSubseq as rest\n\n-- Helper: true iff some value occurs twice.\ndef ksoHasDup : List Nat → Bool\n  | [] => false\n  | a :: as => as.contains a || ksoHasDup as\n\ndef S (x : KeyShareOffer) : Bool :=\n  let sup := x.«supported»\n  let sh := x.«shares»\n  -- named_group_list<2..2^16-1>: at least one 2-byte group, byte length at most 65535\n  decide (1 ≤ sup.length) && decide (2 * sup.length ≤ 65535)\n  -- every NamedGroup fits in uint16\n  && sup.all (fun g => decide (g < 65536))\n  && sh.all (fun g => decide (g < 65536))\n  -- client_shares: each KeyShareEntry is at least 5 bytes, total at most 65535\n  && decide (5 * sh.length ≤ 65535)\n  -- shares appear in supported_groups order, as a (possibly empty) subsequence\n  && ksoIsSubseq sh sup\n  -- at most one share per group\n  && !ksoHasDup sh\n```",
+ "input_tokens": 3449,
+ "output_tokens": 5911,
+ "cost_usd": 0.00311519,
+ "seconds": 30.39
+}

@@ -1,0 +1,15 @@
+{
+ "key": "04a4bd6588325cf2e72ec1fc",
+ "purpose": "stage_c:HelloAfterRetry:weaken-strengthen:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22582,
+ "text": "The RFC's mandatory rules here are:\n\n- **Cipher suite (4.2.3):** a mismatch with the HelloRetryRequest suite MUST abort with `illegal_parameter`.\n- **Group (4.3.8):** when the HelloRetryRequest had a `key_share`, a mismatched group MUST abort with `illegal_parameter`. When it had none, the server_share must still be a group the client sent a share for. A client without the matching private key cannot continue, so it must abort too.\n- **Alert wording (6.2):** \"abort with an X alert\" means the endpoint MUST send X *if it sends any alert*. Sending no alert is therefore a conforming abort, and a different alert is not.\n- **Valid case:** the RFC imposes no mandatory continue-or-abort rule on a valid ServerHello, so every reaction conforms there.\n\nThe draft rejected `abortNoAlert` on mismatches, which the 6.2 wording permits. Weakening that gives the final version below. It also accepts every reaction in the valid case, since the RFC permits aborting for other reasons.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if (!x.suiteMatches || !x.groupMatches) then\n    x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter ||\n    x.reaction == HelloAfterRetry.Reaction.abortNoAlert\n  else true\n```",
+ "input_tokens": 8809,
+ "output_tokens": 6064,
+ "cost_usd": 0.0047936,
+ "seconds": 29.39
+}

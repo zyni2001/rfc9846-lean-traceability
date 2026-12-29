@@ -1,0 +1,15 @@
+{
+ "key": "d5284f9d634b62cb86d4ecd0",
+ "purpose": "document:tls.ClientComp",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You audit a Lean 4 formalization of a TLS 1.3 client against RFC 9846. You are precise and cite exact text.",
+ "prompt_chars": 18590,
+ "text": "These verdicts rest only on the comments and report text you supplied. I did not inspect the Lean source, so I have not checked the call sites of `requireEndOfRecord` or how `send` is interpreted.\n\n```json\n[\n  {\n    \"id\": 30,\n    \"status\": \"report-scope\",\n    \"evidence\": \"Application operations are modeled via seven core OpenSSL functions: SSL_connect, SSL_read_ex, SSL_write_ex, SSL_shutdown, SSL_get_error, BIO_write, and BIO_read.\",\n    \"valid\": true,\n    \"reason\": \"The model has no early-data action, and the declared API scope omits SSL_write_early_data; this is an unsupported optional feature rather than a violation of the quoted placement rule.\"\n  },\n  {\n    \"id\": 31,\n    \"status\": \"undocumented\",\n    \"evidence\": \"\",\n    \"valid\": false,\n    \"reason\": \"The RFC requires that alignment be verified, not that the types enforce it, and the hypothetical program does not show that any actual client path omits the check (line 111 states the requirement, not that the check is optional for callers).\"\n  },\n  {\n    \"id\": 32,\n    \"status\": \"undocumented\",\n    \"evidence\": \"\",\n    \"valid\": false,\n    \"reason\": \"The type admits an empty list element, but the RFC limits what is transmitted, and the witness relies on a hypothetical interpreter without showing that the client ever constructs or sends an empty message.\"\n  },\n  {\n    \"id\": 33,\n    \"status\": \"undocumented\",\n    \"evidence\": \"\",\n    \"valid\": \"unclear\",\n    \"reason\": \"`send` cannot select a version, but 0x0301 is only a MAY and the interpreter could choose it from connection state, which the supplied text does not show (line 38's version override applies to fatal alerts, not to `send`).\"\n  }\n]\n```",
+ "input_tokens": 7988,
+ "output_tokens": 2113,
+ "cost_usd": 0.053078,
+ "seconds": 19.21
+}

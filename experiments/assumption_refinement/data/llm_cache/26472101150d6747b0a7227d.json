@@ -1,0 +1,15 @@
+{
+ "key": "26472101150d6747b0a7227d",
+ "purpose": "stage_c:SecondClientHello:policy-split:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20103,
+ "text": "The RFC's only mandatory rule for the second ClientHello is in Section 4.2.2: the client MUST send the same ClientHello without modification, except for the listed changes. Those changes are:\n\n- **key_share:** if the HelloRetryRequest had a key_share, the client MUST replace the list with one entry for the selected group. If it did not, the key_share must stay unchanged.\n- **cookie:** if the HelloRetryRequest had a cookie, the client MUST copy its contents (Section 4.3.2). If it did not, no cookie may be sent.\n- **random, legacy_session_id, cipher_suites:** none of these is in the list of permitted changes, so each MUST be unchanged.\n- **padding:** adding, removing, or resizing it is optional, so `paddingChanged` is unconstrained.\n- **early_data and pre_shared_key:** the first ClientHello offered neither, so the domain leaves nothing to check.\n\nThe \"abort\" wording does not apply to this domain. An aborting client sends an alert instead of a second ClientHello, so it is outside the situations `S` describes. The SHOULD on not offering PSKs for other hashes is also not a mandatory rule, so it is not checked.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  let keyShareOk : Bool :=\n    if x.retryHasKeyShare then x.keyShare == .singleForSelected\n    else x.keyShare == .unchanged\n  let cookieOk : Bool :=\n    if x.retryHasCookie then x.cookie == .copied\n    else x.cookie == .absent\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyShareOk && cookieOk\n```",
+ "input_tokens": 7973,
+ "output_tokens": 2811,
+ "cost_usd": 0.0029999000000000002,
+ "seconds": 15.83
+}

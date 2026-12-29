@@ -1,0 +1,15 @@
+{
+ "key": "0e499cb5a91eae25cf52c3ba",
+ "purpose": "stage_c:HelloExtensions:assume-guarantee:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23109,
+ "text": "The client-side mandatory rules that constrain the ClientHello's extension set are these. Each is an implication from a triggering situation to the guarantee the client owes:\n\n1. **Always (any ClientHello).** Sec. 9.2 says `supported_versions` is REQUIRED for all ClientHello messages. Guarantee: `supportedVersions = true`.\n2. **Attempting TLS 1.3** (Sec. 4.2.1 definition: `supported_versions` with 0x0304 present). Without `pre_shared_key`, the client MUST include both `signature_algorithms` and `supported_groups` (Sec. 9.2).\n3. **Attempting TLS 1.3 and `supported_groups` present.** The client MUST also send `key_share`.\n4. **Attempting TLS 1.3 and `key_share` present.** The client MUST also send `supported_groups` (\"and vice versa\"). An empty `client_shares` list is allowed, so this is a presence check only.\n5. **`pre_shared_key` present.** The client MUST send `psk_key_exchange_modes` (Sec. 4.3.9).\n6. **`pre_shared_key` present.** It MUST be the last extension (Sec. 4.3). Guarantee: `pskNotLast = false`.\n7. **Always.** No two extensions in the block may share a type (Sec. 4.3). Guarantee: `duplicateType = false`.\n\nServer-side rules (the `missing_extension` abort, the `illegal_parameter` checks on server responses, and the `decode_error` trailing-data rule), the SHOULD/MAY items, and the `server_name` support requirement do not constrain the client's ClientHello extension set or are not represented in `HelloExtensions`, so they are not encoded.\n\n```lean\n/-- Material implication on Bool. -/\ndef imp (a b : Bool) : Bool := !a || b\n\ndef S (x : HelloExtensions) : Bool :=\n  -- \"Attempting\" per Sec. 4.2.1: supported_versions with 0x0304 present\n  let attempting := x.supportedVersions\n  -- Sec. 9.2: supported_versions REQUIRED for all ClientHello\n  imp true x.supportedVersions &&\n  -- Sec. 9.2: attempting without PSK => signature_algorithms and supported_groups\n  imp (attempting && !x.preSharedKey) (x.signatureAlgorithms && x.supportedGroups) &&\n  -- Sec. 9.2: attempting and supported_groups => key_share\n  imp (attempting && x.supportedGroups) x.keyShare &&\n  -- Sec. 9.2: attempting and key_share => supported_groups (\"and vice versa\")\n  imp (attempting && x.keyShare) x.supportedGroups &&\n  -- Sec. 4.3.9: pre_shared_key => psk_key_exchange_modes MUST be provided\n  imp x.preSharedKey x.pskModes &&\n  -- Sec. 4.3 / 4.3.11: pre_shared_key MUST be the last extension\n  imp x.preSharedKey (!x.pskNotLast) &&\n  -- Sec. 4.3: no more than one extension of the same type\n  imp true (!x.duplicateType)\n```",
+ "input_tokens": 8888,
+ "output_tokens": 6590,
+ "cost_usd": 0.0035085100000000003,
+ "seconds": 29.34
+}

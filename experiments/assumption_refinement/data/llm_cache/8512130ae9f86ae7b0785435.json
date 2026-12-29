@@ -1,0 +1,15 @@
+{
+ "key": "8512130ae9f86ae7b0785435",
+ "purpose": "stage_c:HelloAfterRetry:assume-guarantee:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5192,
+ "text": "**Assumptions and guarantees**\n\n1. **Cipher suite changed.** If the ServerHello's `cipher_suite` differs from the HelloRetryRequest's (`suiteMatches = false`), Section 4.2.4 says the client \"MUST check\" this and \"otherwise abort the handshake with an 'illegal_parameter' alert.\" The guarantee is `reaction = .abortIllegalParameter`.\n\n2. **Group not acceptable.** If the ServerHello's `server_share` group fails the `groupMatches` condition (`groupMatches = false`), the key_share rules require the client to abort with `illegal_parameter`. The guarantee is again `reaction = .abortIllegalParameter`. The `groupMatches` field already covers both cases (HelloRetryRequest with or without a key_share), so `retryHadKeyShare` adds no separate obligation.\n\n3. **Otherwise.** When both conditions hold, the excerpt imposes no mandatory rule on the client's reaction, so any reaction conforms. This matches the rule that behavior the RFC leaves open conforms.\n\nFor assumptions 1 and 2, \"abort the handshake with an alert\" means sending that fatal alert. Abort without an alert (`.abortNoAlert`) and abort with a different alert (`.abortOtherAlert`) therefore violate the guarantee. Each implication is `¬trigger → guarantee`, written with `rfcImp`, and `S` is the conjunction of the two.\n\n```lean\n/-- Boolean implication: `p → q`. -/\ndef rfcImp (p q : Bool) : Bool := !p || q\n\ndef S (x : HelloAfterRetry) : Bool :=\n  -- cipher suite changed ⇒ MUST abort with illegal_parameter\n  rfcImp (!x.suiteMatches) (x.reaction == .abortIllegalParameter) &&\n  -- unacceptable server_share group ⇒ MUST abort with illegal_parameter\n  rfcImp (!x.groupMatches) (x.reaction == .abortIllegalParameter)\n```",
+ "input_tokens": 2861,
+ "output_tokens": 8470,
+ "cost_usd": 0.00438824,
+ "seconds": 39.8
+}

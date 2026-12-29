@@ -1,0 +1,15 @@
+{
+ "key": "ba2417cbfb440cf871c6b7b7",
+ "purpose": "stage_c:HelloExtensions:policy-split:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4420,
+ "text": "The client-side mandatory rules in the RFC text reduce to these conditions on the ClientHello:\n\n- **supported_versions** is REQUIRED in every ClientHello.\n- **signature_algorithms and supported_groups** MUST both be present when no PSK is offered.\n- **supported_groups and key_share** MUST appear together, in both directions. An empty key_share list is allowed.\n- **pre_shared_key** requires **psk_key_exchange_modes**, since both are REQUIRED for PSK key agreement.\n- **pre_shared_key** MUST be the last extension (RFC 9846 §4.2.11, not quoted in the provided text).\n- **No duplicate extension types** may appear in a block (§4.2).\n\nLeft open:\n- The server_name rule (§9.2) binds implementations to support the extension. The domain has no server_name field and the rule is not a per-ClientHello send requirement, so it is not encoded.\n- The abort rule with `missing_extension` binds servers only, so it places no constraint on the client's ClientHello.\n- A PSK-only ClientHello may omit signature_algorithms, since no certificate authentication is offered.\n- psk_key_exchange_modes without pre_shared_key is not forbidden.\n- signature_algorithms_cert has no field in the domain.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- supported_versions is REQUIRED for all ClientHello messages (Sec. 9.2)\n  x.supportedVersions\n  -- without PSK: signature_algorithms and supported_groups MUST both be present (Sec. 9.2)\n  && (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups))\n  -- supported_groups MUST come with key_share, and vice versa (Sec. 9.2)\n  && (x.supportedGroups == x.keyShare)\n  -- PSK key agreement REQUIRES psk_key_exchange_modes (Sec. 9.2)\n  && (!x.preSharedKey || x.pskModes)\n  -- pre_shared_key MUST be the last extension (Sec. 4.2.11)\n  && !x.pskNotLast\n  -- no two extensions of the same type in a block (Sec. 4.2)\n  && !x.duplicateType\n```",
+ "input_tokens": 2650,
+ "output_tokens": 4604,
+ "cost_usd": 0.00245408,
+ "seconds": 22.65
+}

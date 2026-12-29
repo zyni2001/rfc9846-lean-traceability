@@ -1,0 +1,15 @@
+{
+ "key": "76d14d7684678212cdad63c4",
+ "purpose": "stage_e_judge:KeyShareOffer",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 11849,
+ "text": "```json\n[{\"id\": 1107, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Each KeyShareEntry value MUST correspond to a group offered in the \\\"supported_groups\\\" extension\", \"reason\": \"The single share for group 2 corresponds to the one group listed in supported_groups, so the offer violates no mandatory rule.\"},\n{\"id\": 560, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Clients MAY send an empty client_shares list\", \"reason\": \"An empty client_shares list is explicitly allowed as a MAY, and the key_share extension is still present alongside supported_groups as Section 9.2 requires.\"},\n{\"id\": 1080, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Clients MAY send an empty client_shares list\", \"reason\": \"An empty client_shares list is explicitly allowed as a MAY, and the key_share extension is still present alongside supported_groups as Section 9.2 requires.\"},\n{\"id\": 40, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Clients MAY send an empty client_shares list\", \"reason\": \"An empty client_shares list is explicitly allowed as a MAY, and the key_share extension is still present alongside supported_groups as Section 9.2 requires.\"},\n{\"id\": 574, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Each KeyShareEntry value MUST correspond to a group offered in the \\\"supported_groups\\\" extension\", \"reason\": \"The share for group 1 matches the single supported group 1 in the same order, so no MUST or MUST NOT is violated.\"},\n{\"id\": 41, \"label\": \"permitted\", \"section\": \"4.3.8\", \"quote\": \"Each KeyShareEntry value MUST correspond to a group offered in the \\\"supported_groups\\\" extension\", \"reason\": \"The share for group 0 matches the single supported group 0 in the same order, so no MUST or MUST NOT is violated.\"}]\n```",
+ "input_tokens": 5273,
+ "output_tokens": 1693,
+ "cost_usd": 0.0019009,
+ "seconds": 9.73
+}

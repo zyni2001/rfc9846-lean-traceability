@@ -1,0 +1,15 @@
+{
+ "key": "bc655cd4a7ad5e2794304093",
+ "purpose": "stage_c:KeyUpdateSend:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6867,
+ "text": "The client's mandatory KeyUpdate duties in this domain are two:\n\n1. **Response duty (§4.7.3):** after receiving `update_requested`, the client MUST send a KeyUpdate with `update_not_requested` before its next Application Data record. So if `owesResponse` and `thenApplicationData` hold, `sends` must be `keyUpdateNotRequested`. Sending nothing, or sending `update_requested`, violates this.\n2. **No re-request (§4.7.3):** until the peer's next KeyUpdate arrives, the client MUST NOT send `update_requested` again. So `ownRequestPending` forbids `sends = keyUpdateRequested`.\n\nOther points:\n- **Aborting:** an endpoint that aborts sends an alert and no Application Data, so it never reaches the `thenApplicationData` case. Since an aborting endpoint is not sending Application Data, the response duty does not apply to it.\n- **Crossing requests and unsolicited KeyUpdates:** a client may send `update_requested` while owing a response, provided it has no pending request of its own. It may also send `update_not_requested` when nothing is owed. Both conform.\n- **Key limits (§4.7.3, §5.5):** the domain states that usage limits are far away, so the 2^48−1 epoch cap is not modeled.\n- **Not in the domain:** encryption under old keys, the old-key-before-new-key receive rule, and the post-KeyUpdate traffic-key rule cannot be expressed with these fields, so they are not modeled.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- §4.7.3: after receiving update_requested, the client MUST send update_not_requested\n  -- before its next Application Data record.\n  let responseOk :=\n    !(x.owesResponse && x.thenApplicationData && !(x.sends == .keyUpdateNotRequested))\n  -- §4.7.3: until the peer's next KeyUpdate, the client MUST NOT send another\n  -- update_requested KeyUpdate.\n  let requestOk :=\n    !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n  responseOk && requestOk\n```",
+ "input_tokens": 3384,
+ "output_tokens": 5075,
+ "cost_usd": 0.00269578,
+ "seconds": 26.2
+}

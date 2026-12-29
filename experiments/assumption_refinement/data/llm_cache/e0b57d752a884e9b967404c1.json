@@ -1,0 +1,15 @@
+{
+ "key": "e0b57d752a884e9b967404c1",
+ "purpose": "stage_c:HelloAfterRetry:weaken-strengthen:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22582,
+ "text": "The rules that bear on this domain are:\n\n- **Cipher suite** (RFC 8446 §4.2.3, via §4.2.4): a ServerHello whose cipher suite differs from the HelloRetryRequest's must abort with `illegal_parameter`. Under §6.2, \"abort with an X alert\" means the implementation MUST send X *if it sends any alert*, so sending no alert also conforms. Continuing, or sending a different alert, violates the rule.\n- **Group, HRR had key_share** (§4.2.8): the ServerHello's group must equal the HRR's `selected_group`. A mismatch must abort with `illegal_parameter`, with the same no-alert allowance.\n- **Group, HRR had no key_share**: `server_share` must be in a group the client offered a share for (§4.3.8 syntax bound). A mismatch forbids continuing. The RFC names no alert for this case, so any abort conforms.\n- **Everything else**: the RFC imposes no mandatory continue or abort. Behavior the RFC leaves open conforms.\n\nThe draft was strict about naming alerts. The final version also accepts `abortNoAlert` where §6.2 allows it. A SHOULD-level alert is not a mandate, so the draft's implicit requirement to send an alert was weakened to match the RFC.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  -- Cipher suite mismatch: client must not continue; if it aborts with an\n  -- alert, that alert must be illegal_parameter (no alert is also allowed).\n  let suiteOk : Bool :=\n    if x.suiteMatches then true\n    else match x.reaction with\n      | .abortIllegalParameter => true\n      | .abortNoAlert => true\n      | _ => false\n  -- Group mismatch:\n  let groupOk : Bool :=\n    if x.groupMatches then true\n    else if x.retryHadKeyShare then\n      -- must abort; any alert sent must be illegal_parameter\n      match x.reaction with\n      | .abortIllegalParameter => true\n      | .abortNoAlert => true\n      | _ => false\n    else\n      -- group was not offered a share: must not continue; no specific alert mandated\n      match x.reaction with\n      | .continues => false\n      | _ => true\n  suiteOk && groupOk\n```",
+ "input_tokens": 8814,
+ "output_tokens": 4653,
+ "cost_usd": 0.0025394600000000003,
+ "seconds": 24.38
+}

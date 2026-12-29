@@ -1,0 +1,15 @@
+{
+ "key": "efbe7348f94462a75f62b6aa",
+ "purpose": "stage_c:CcsReceive:assume-guarantee:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15728,
+ "text": "**Assumptions and guarantees**\n\nThe RFC conditions are the drop window (after the first ClientHello and before the peer's Finished), protected or non-0x01 records, and records after the server's Finished. Each assumption is paired with the client's guarantee:\n\n1. **A1, unprotected 0x01 record in the window** (`awaitingServerHello` or `beforeServerFinished`): the client MUST drop it, so the reaction must be `.drops`.\n2. **A2, protected change_cipher_spec in any phase**: the client MUST abort with `unexpected_message`. Per §6.2, \"terminate the connection with an X alert\" means the client MUST send X if it sends any alert, and it may send none. So the allowed reactions are `.abortUnexpectedMessage` or `.abortNoAlert`.\n3. **A3, unprotected record whose payload is not the single byte 0x01**: the client MUST abort with `unexpected_message`, with the same allowed reactions as A2.\n4. **A4, unprotected 0x01 record after the server's Finished**: the record is an unexpected record type (§5), so the client MUST terminate with `unexpected_message`, with the same allowed reactions. Dropping it is forbidden.\n\nEach pair is encoded as `¬assumption ∨ guarantee`, and `S` is the conjunction of the four.\n\n```lean\ndef isWindow (p : CcsReceive.Phase) : Bool :=\n  p == .awaitingServerHello || p == .beforeServerFinished\n\n/-- Under §6.2, \"terminate with X alert\" allows sending no alert at all. -/\ndef mayAbortUnexpected (r : CcsReceive.Reaction) : Bool :=\n  r == .abortUnexpectedMessage || r == .abortNoAlert\n\ndef S (x : CcsReceive) : Bool :=\n  -- A1: unprotected 0x01 inside the drop window => MUST drop\n  ((!(!x.isProtected && x.singleByteOne && isWindow x.phase)) || x.reaction == .drops) &&\n  -- A2: protected change_cipher_spec => MUST abort with unexpected_message (if any alert)\n  ((!x.isProtected) || mayAbortUnexpected x.reaction) &&\n  -- A3: unprotected, not single byte 0x01 => MUST abort with unexpected_message (if any alert)\n  (x.isProtected || x.singleByteOne || mayAbortUnexpected x.reaction) &&\n  -- A4: unprotected 0x01 after server Finished => unexpected record type, MUST terminate\n  ((!(!x.isProtected && x.singleByteOne && x.phase == .afterServerFinished)) || mayAbortUnexpected x.reaction)\n```",
+ "input_tokens": 6222,
+ "output_tokens": 5110,
+ "cost_usd": 0.0037992,
+ "seconds": 24.37
+}

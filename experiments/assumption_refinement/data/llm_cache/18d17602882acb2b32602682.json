@@ -1,0 +1,15 @@
+{
+ "key": "18d17602882acb2b32602682",
+ "purpose": "stage_c:CompatibilityMode:policy-split:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13392,
+ "text": "**Mandatory rules encoded**\n\n1. **Non-compatibility mode** (§4.2.2, legacy_session_id): \"Otherwise, it MUST be set as a zero-length list.\" So `sessionId` must be `empty`. This overrides the SHOULD to echo a cached session ID.\n2. **Compatibility mode** (§4.2.2 and E.4): \"this field MUST be non-empty,\" so `sessionId` must not be `empty`.\n3. **Compatibility mode without a cached pre-1.3 session**: \"a client not offering a pre-TLS 1.3 session MUST generate a new 32-byte value,\" so `sessionId` must be `fresh32`.\n4. **Compatibility mode with a cached session**: the client SHOULD send the cached value, so any non-empty value is allowed. Only the MUST of non-emptiness applies. The SHOULD is not encoded, and a departure from it conforms.\n\n**Left open**\n\n- `sendsCcs` is unconstrained. Appendix E.4 introduces the dummy change_cipher_spec as something implementations \"can\" do to look more like TLS 1.2. §5 also says \"either side can send change_cipher_spec at any time,\" and CCS is a defined record type, so sending or not sending it violates no MUST.\n- `hasCachedOldSession` does not force the client to offer the session, since offering is a SHOULD. Therefore a cached-session client with a non-empty value other than the cached one (`otherNonEmpty`) is allowed, as a SHOULD departure.\n- The abort-alert clause and the server-only CCS requirement do not constrain client-side fields in this domain.\n\n```lean\ndef sessionIdOk (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    if x.hasCachedOldSession then\n      !(x.sessionId == CompatibilityMode.SessionId.empty)\n    else\n      x.sessionId == CompatibilityMode.SessionId.fresh32\n  else\n    x.sessionId == CompatibilityMode.SessionId.empty\n\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdOk x\n```",
+ "input_tokens": 5555,
+ "output_tokens": 7123,
+ "cost_usd": 0.00374282,
+ "seconds": 34.11
+}

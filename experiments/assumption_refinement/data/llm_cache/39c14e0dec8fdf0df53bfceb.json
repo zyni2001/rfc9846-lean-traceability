@@ -1,0 +1,15 @@
+{
+ "key": "39c14e0dec8fdf0df53bfceb",
+ "purpose": "stage_c:HelloAfterRetry:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5214,
+ "text": "The RFC imposes two mandatory outcomes on this ServerHello, depending on whether it matches the retried handshake:\n\n- **Mismatch.** If the cipher suite differs from the HelloRetryRequest's (§4.2.4), or the server_share group does not satisfy the key_share rule (§4.2.8), the client MUST abort with an `illegal_parameter` alert. `abortNoAlert` and `abortOtherAlert` violate this, and so does continuing.\n- **Full match.** If both checks pass, the ServerHello is otherwise valid and no mandatory rule requires an abort. The handshake proceeds, so the client must continue.\n\n`retryHadKeyShare` needs no separate check. `groupMatches` already encodes the key_share-versus-share-sent condition from the field comment. The `supported_versions` retention rule concerns a value this domain does not model, so it adds no constraint here.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then\n    x.reaction == .continues\n  else\n    x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 2863,
+ "output_tokens": 5727,
+ "cost_usd": 0.00301638,
+ "seconds": 28.16
+}

@@ -1,0 +1,15 @@
+{
+ "key": "be1e9aedb01b67489baa7a2e",
+ "purpose": "stage_c:SignatureOffer:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16681,
+ "text": "The RFC's mandatory rules on the `signature_algorithms` list are:\n\n- **Category 3 (MUST NOT be offered):** Section 4.3.3 says the deprecated unallocated pairs (MD5, SHA-224, DSA) \"MUST NOT be offered or negotiated by any implementation.\" Any category-3 entry violates the RFC.\n- **Category 2 (SHA-1 legacy):** These MAY appear for TLS 1.2 backward compatibility. Negotiating them is only a SHOULD NOT, so offering them is conforming. However, \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms in SignatureSchemeList).\" Every legacy entry must therefore come after every non-legacy entry.\n- **Category 0 and category 1:** Both are permitted with no mandatory placement or count rule. The RSASSA-PKCS1-v1_5 SHA-2 schemes are allowed to appear, and the descending-preference statement is descriptive rather than a MUST, so it adds no constraint.\n- **Length (syntax bound):** `SignatureSchemeList supported_signature_algorithms<2..2^16-2>` bounds the byte length, and each scheme is 2 bytes. That gives 1 to 32767 entries. An empty list or a list longer than 32767 entries is a syntax violation.\n\nSince duplicates and other orderings are not restricted, `S` checks exactly these three conditions. Category values outside 0 to 3 do not occur in the domain, so the definition does not address them.\n\n```lean\ndef legacyLast : List Nat → Bool\n  | [] => true\n  | c :: cs => if c == 2 then cs.all (fun d => d == 2) else legacyLast cs\n\ndef S (x : SignatureOffer) : Bool :=\n  let n := x.schemes.length\n  decide (1 ≤ n ∧ n ≤ 32767) && !(x.schemes.any (fun c => c == 3)) && legacyLast x.schemes\n```",
+ "input_tokens": 7086,
+ "output_tokens": 3321,
+ "cost_usd": 0.0018567500000000001,
+ "seconds": 18.33
+}

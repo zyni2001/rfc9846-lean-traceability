@@ -1,0 +1,15 @@
+{
+ "key": "c15ce6e1e531c282f09cab78",
+ "purpose": "stage_c:SignatureOffer:assume-guarantee:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16659,
+ "text": "**Assumptions and guarantees**\n\n1. **A deprecated TLS 1.2 pair (category 3) is in the list.** RFC 9846 §4.3.3 says these \"MUST NOT be offered or negotiated by any implementation.\" The guarantee is that no such entry appears.\n2. **A legacy SHA-1 value (category 2) is in the list.** The RFC says these MAY appear for backward compatibility, but clients \"MUST list them as the lowest priority (listed after all other algorithms).\" The guarantee is that every entry after the first legacy entry is also legacy. The RFC's \"SHOULD NOT negotiate\" is not a mandatory rule, so it adds no constraint here.\n3. **The client sends `signature_algorithms`.** Every value of this domain describes that situation. The syntax bound `SignatureScheme supported_signature_algorithms<2..2^16-2>` bounds the vector's byte length. Each entry is two bytes, so the entry count must lie in 1..32767.\n\nCategory 0 and category 1 entries are permitted and carry no constraint. The RFC's \"descending order of preference\" is descriptive, not a MUST. The RFC's abort rules do not apply because this domain describes only the offer, not a handshake failure.\n\n```lean\n/-- Material implication on Bool: `a → b`. -/\ndef imp (a b : Bool) : Bool := !a || b\n\n/-- Holds when every category-2 (legacy) entry is followed only by category-2 entries,\n    i.e. legacy values are listed as the lowest priority. -/\ndef legacyLast : List Nat → Bool\n  | [] => true\n  | 2 :: rest => rest.all (fun c => c == 2)\n  | _ :: rest => legacyLast rest\n\n/-- Situation: the client sends `signature_algorithms` (true for every value in this domain). -/\ndef sendsSigAlgs (_x : SignatureOffer) : Bool := true\n\n/-- Situation: some entry is a deprecated TLS 1.2 pair (category 3). -/\ndef hasDeprecated (x : SignatureOffer) : Bool := x.schemes.contains 3\n\n/-- Situation: some entry is a legacy SHA-1 value (category 2). -/\ndef hasLegacy (x : SignatureOffer) : Bool := x.schemes.contains 2\n\ndef S (x : SignatureOffer) : Bool :=\n  -- 1. Deprecated pairs MUST NOT be offered: deprecated present → false.\n  imp (hasDeprecated x) false &&\n  -- 2. Legacy values MUST be listed last: legacy present → all later entries legacy.\n  imp (hasLegacy x) (legacyLast x.schemes) &&\n  -- 3. Syntax bound: 2..2^16-2 bytes, i.e. 1..32767 two-byte entries.\n  imp (sendsSigAlgs x)\n    (decide (1 ≤ x.schemes.length) && decide (x.schemes.length ≤ 32767))\n```",
+ "input_tokens": 7075,
+ "output_tokens": 5631,
+ "cost_usd": 0.0042303,
+ "seconds": 28.76
+}

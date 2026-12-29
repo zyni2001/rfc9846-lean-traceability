@@ -1,0 +1,15 @@
+{
+ "key": "3b3d3cfa220ce4314beecd82",
+ "purpose": "stage_c:ClientCertificate:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6657,
+ "text": "The excerpt gives four mandatory client rules. The first three come directly from §4.5.1. The fourth, the CertificateVerify rule, is not in the excerpt: it comes from the CertificateVerify section (§4.4.3 in RFC 8446). Since the domain has a `sendsCertificateVerify` field, I included it. Remove that conjunct if you want to restrict `S` to the excerpt.\n\n- **Certificate iff requested:** the client sends a Certificate message exactly when the server sent a CertificateRequest.\n- **Empty list when unsuitable:** if a request arrived but no suitable certificate is available, the Certificate message must have an empty `certificate_list`. The RFC does not forbid an empty list when a suitable certificate exists, so that case is left open.\n- **Finished always:** a Finished message must be sent whether or not the Certificate message is empty.\n- **CertificateVerify:** it is sent exactly when the Certificate message is non-empty.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- Client MUST send Certificate if and only if the server requested it\n  let certificateIffRequested :=\n    x.requested == (x.certificate != ClientCertificate.Certificate.omitted)\n  -- If requested but no suitable certificate, MUST send an empty certificate_list\n  let emptyWhenUnsuitable :=\n    !(x.requested && !x.suitable) || (x.certificate == ClientCertificate.Certificate.emptyList)\n  -- A Finished message MUST be sent regardless of whether Certificate is empty\n  let finishedAlwaysSent := x.sendsFinished\n  -- CertificateVerify is sent exactly when the Certificate message is non-empty\n  let certificateVerifyIffNonEmpty :=\n    x.sendsCertificateVerify == (x.certificate == ClientCertificate.Certificate.nonEmptyList)\n  certificateIffRequested && emptyWhenUnsuitable && finishedAlwaysSent && certificateVerifyIffNonEmpty\n```",
+ "input_tokens": 3237,
+ "output_tokens": 3073,
+ "cost_usd": 0.0016935000000000001,
+ "seconds": 17.39
+}

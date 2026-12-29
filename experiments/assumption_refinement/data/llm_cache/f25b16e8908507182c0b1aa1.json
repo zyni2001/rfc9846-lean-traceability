@@ -1,0 +1,15 @@
+{
+ "key": "f25b16e8908507182c0b1aa1",
+ "purpose": "stage_c:SecondClientHello:weaken-strengthen:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20115,
+ "text": "The RFC's rules for the second ClientHello are in §4.2.2 and §4.2.4. Under the \"same ClientHello without modification\" rule, the random, legacy_session_id, and cipher_suites must stay unchanged. The listed exceptions are the key_share replacement, the cookie copy, and optional padding changes. The key_share and cookie fields are tied to whether the HelloRetryRequest carried the corresponding extension:\n\n- **key_share:** If the HRR had a key_share, the client MUST replace the list with a single entry for the selected group. If it did not, the client may not change the shares.\n- **cookie:** If the HRR had a cookie, the client MUST copy its contents. If it did not, no cookie may be sent.\n- **padding:** Adding, removing, or resizing padding is optional, so it never causes a violation.\n\nI checked the draft against both directions. No permitted behavior is rejected: unchanged shares without an HRR key_share, a copied cookie with an HRR cookie, and any padding change all pass. No prohibited behavior is accepted: an unchanged share after an HRR key_share, an altered cookie, a missing required cookie, and an unexpected cookie or share change all fail. Abort alerts are not part of the second ClientHello, so the domain does not model them.\n\n```lean\n/-- Under an HRR key_share, the list must be replaced by one entry for the selected group.\n    Without one, the shares must be unchanged. -/\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == .singleForSelected\n  else\n    x.keyShare == .unchanged\n\n/-- Under an HRR cookie, the contents must be copied into the new ClientHello.\n    Without one, no cookie may be sent. -/\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == .copied\n  else\n    x.cookie == .absent\n\n/-- S x = true exactly when the second ClientHello violates no mandatory rule of RFC 9846 §4.2.2 / §4.2.4.\n    Padding changes are optional and are never a violation. -/\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyShareOk x && cookieOk x\n```",
+ "input_tokens": 7990,
+ "output_tokens": 4043,
+ "cost_usd": 0.00222698,
+ "seconds": 20.65
+}

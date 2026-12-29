@@ -1,0 +1,15 @@
+{
+ "key": "d9f9518d5949e54520057d7a",
+ "purpose": "stage_c:AlertReceive:weaken-strengthen:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5651,
+ "text": "The domain's three fields give the following rules.\n\n- **Level:** TLS 1.3 says the `level` field \"can safely be ignored,\" so `S` does not depend on it.\n- **close_notify:** The RFC says the receiver SHOULD indicate end-of-data. Only a SHOULD is stated, so every reaction conforms.\n- **Error alerts:** Listed alerts and unknown codes MUST be treated as error alerts when received, regardless of level. The receiver MUST NOT allow further data to be sent or received, so only `errorClose` conforms. `user_canceled` is in the Section 6.2 list, so it is treated the same way.\n\nI checked the draft against both directions. It accepts all permitted close_notify reactions and rejects `endOfData` and `keepsReading` for error alerts. Nothing needed weakening or strengthening.\n\nThe excerpt you provided is from the TLS 1.3 alert section. I formalized it as given and did not verify the RFC number. The excerpt also omits Section 6.1, which requires the receiver of close_notify to reply with its own close_notify. The `Reaction` type cannot express that reply, so this formalization does not cover it.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify => true\n  | _ => x.reaction == .errorClose\n```",
+ "input_tokens": 2971,
+ "output_tokens": 6615,
+ "cost_usd": 0.0034622200000000002,
+ "seconds": 31.55
+}

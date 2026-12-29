@@ -1,0 +1,15 @@
+{
+ "key": "0910acb5bbd11b7dc8b64ab0",
+ "purpose": "stage_c:AlertReceive:policy-split:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5639,
+ "text": "The RFC's mandatory rules for a received alert depend only on the alert's description, not its level. The level \"can safely be ignored,\" and every error alert MUST be treated as an error \"regardless of the AlertLevel.\"\n\n- **Error alerts (`listedError`, `userCanceled`, and `unknownCode`):** Section 6 says alerts listed in Section 6.2 MUST be treated as error alerts, and unknown alert types MUST be treated as error alerts. An error alert MUST NOT allow any further data to be sent or received. So only `errorClose` conforms. `keepsReading` violates the MUST NOT, and `endOfData` violates the requirement to treat the alert as an error.\n- **`closeNotify`:** The RFC says the implementation SHOULD indicate end-of-data. That is a SHOULD, so departing from it conforms, and all three reactions conform.\n\nThe definition uses only the excerpt you provided. Section 6.1 of the full RFC has further MUSTs about `close_notify`, which I did not encode because they are not in the given text. The `level` field is left unconstrained, since the RFC leaves it to be ignored.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify => true\n  | _ => x.reaction == .errorClose\n```",
+ "input_tokens": 2964,
+ "output_tokens": 3427,
+ "cost_usd": 0.00186853,
+ "seconds": 19.01
+}

@@ -1,0 +1,15 @@
+{
+ "key": "6cf8d459d3ceae5f4b013e4e",
+ "purpose": "stage_c:ProtectedRecord:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5235,
+ "text": "The mandatory rules in the excerpt are the zero-length rule, the `unexpected_message` termination rule, and the inner-plaintext size bound. Everything else in the excerpt is sender-side or permissive. The padding scan can never fail here, because every enumerated content type has a non-zero value, so it adds no constraint. The record-size limit is not reduced by an extension in this situation. An abort on an otherwise valid record violates no mandatory rule, so it conforms.\n\n```lean\n/-- Rule 1: Handshake and Alert records must not have zero-length content. -/\ndef zeroLengthForbidden (x : ProtectedRecord) : Bool :=\n  (x.type == .handshake || x.type == .alert) && x.contentLength == 0\n\n/-- TLSInnerPlaintext = content || ContentType || zero padding. -/\ndef innerPlaintextLength (x : ProtectedRecord) : Nat :=\n  x.contentLength + 1 + x.paddingLength\n\n/-- Rule 2: the full encoded TLSInnerPlaintext must not exceed 2^14 + 1 octets. -/\ndef innerPlaintextTooLong (x : ProtectedRecord) : Bool :=\n  decide (innerPlaintextLength x > 2 ^ 14 + 1)\n\n/-- A client conforms when:\n    (a) a zero-length Handshake/Alert record makes it terminate with unexpected_message, and\n    (b) an over-length TLSInnerPlaintext is not passed on as accepted content. -/\ndef S (x : ProtectedRecord) : Bool :=\n  let zeroOk  := !zeroLengthForbidden x || x.reaction == .abortUnexpectedMessage\n  let boundOk := !innerPlaintextTooLong x || x.reaction != .accepts\n  zeroOk && boundOk\n```",
+ "input_tokens": 2791,
+ "output_tokens": 10106,
+ "cost_usd": 0.00520535,
+ "seconds": 46.06
+}

@@ -1,0 +1,15 @@
+{
+ "key": "d0ea5770aa065fa6ac8dc637",
+ "purpose": "stage_c:SecondClientHello:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20132,
+ "text": "The relation requires the second ClientHello to match the first except for the modifications the RFC lists. Random, legacy_session_id, and cipher_suites are not on that list, so they must be unchanged. The key_share and cookie rules are tied to what the HelloRetryRequest contained. Padding is optional, so it is unconstrained. I also read \"would not result in any change\" as referring to what the HelloRetryRequest itself triggers, so with neither a key_share nor a cookie in the HelloRetryRequest, the client must abort rather than send a second ClientHello, even if it changed only the padding.\n\n```lean\n/-- key_share rule: if the HelloRetryRequest supplied key_share, the client MUST replace the\n    list with one entry for the selected group; otherwise the list MUST be unchanged. -/\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == SecondClientHello.KeyShare.singleForSelected\n  else\n    x.keyShare == SecondClientHello.KeyShare.unchanged\n\n/-- cookie rule: if the HelloRetryRequest supplied a cookie, the client MUST copy its contents;\n    otherwise the client MUST NOT include a cookie. -/\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == SecondClientHello.Cookie.copied\n  else\n    x.cookie == SecondClientHello.Cookie.absent\n\n/-- The HelloRetryRequest triggers a change to the ClientHello. Otherwise the client MUST abort\n    with illegal_parameter instead of sending a second ClientHello. -/\ndef triggersChange (x : SecondClientHello) : Bool :=\n  x.retryHasKeyShare || x.retryHasCookie\n\n/-- Mandatory rules: random, legacy_session_id, and cipher_suites are not on the list of\n    permitted modifications, so they must be unchanged. The padding change is optional and\n    is not constrained. -/\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites\n    && keyShareOk x && cookieOk x && triggersChange x\n```",
+ "input_tokens": 7978,
+ "output_tokens": 5289,
+ "cost_usd": 0.0028483400000000004,
+ "seconds": 27.68
+}

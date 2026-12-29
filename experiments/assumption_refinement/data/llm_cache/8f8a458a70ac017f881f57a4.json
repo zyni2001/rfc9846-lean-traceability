@@ -1,0 +1,15 @@
+{
+ "key": "8f8a458a70ac017f881f57a4",
+ "purpose": "stage_c:ClientCertificate:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16286,
+ "text": "**Permitted behaviors.** The client accepted the server's Finished and the handshake runs to completion, so aborting with an alert is not among the cases.\n\n| requested | suitable | Certificate | CertificateVerify | Finished |\n|---|---|---|---|---|\n| no | either | omitted | not sent | sent |\n| yes | no | emptyList | not sent | sent |\n| yes | yes | nonEmptyList | sent | sent |\n| yes | yes | emptyList | not sent | sent |\n\n**Reasoning behind each rule:**\n\n- **Certificate presence:** the client MUST send the message if and only if the server requested it (§4.5.1).\n- **No suitable certificate:** the list MUST be empty (§4.5.1).\n- **Suitable certificate available:** an empty list is still allowed. No mandatory rule in the text forces the client to authenticate, and §4.5.1.2 explicitly lets a client continue anonymously in the fallback-chain case. Treating this as open in general is my reading of the text's silence.\n- **Non-empty list:** CertificateVerify is mandatory (§4.5.2).\n- **Omitted Certificate:** CertificateVerify is forbidden, because it MUST appear immediately after Certificate.\n- **Empty list:** CertificateVerify is also forbidden. This is an inference, not an explicit prohibition. The signature algorithm MUST be compatible with the key in the sender's end-entity certificate, and an empty list has no such certificate.\n- **Finished:** it is always required in a completed handshake.\n\n```lean\n/-- Certificate message: sent iff requested; non-empty only if a suitable certificate exists. -/\ndef certificateOk (x : ClientCertificate) : Bool :=\n  match x.certificate with\n  | .omitted      => !x.requested\n  | .emptyList    => x.requested\n  | .nonEmptyList => x.requested && x.suitable\n\n/-- CertificateVerify is sent exactly when the client's certificate_list is non-empty. -/\ndef certificateVerifyOk (x : ClientCertificate) : Bool :=\n  x.sendsCertificateVerify == (x.certificate == .nonEmptyList)\n\ndef S (x : ClientCertificate) : Bool :=\n  certificateOk x && certificateVerifyOk x && x.sendsFinished\n```",
+ "input_tokens": 6310,
+ "output_tokens": 1760,
+ "cost_usd": 0.020559200000000003,
+ "seconds": 14.56
+}

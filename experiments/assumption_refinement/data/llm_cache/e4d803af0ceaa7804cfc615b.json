@@ -1,0 +1,15 @@
+{
+ "key": "e4d803af0ceaa7804cfc615b",
+ "purpose": "stage_c:SecondClientHello:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10198,
+ "text": "## Rules for the second ClientHello (RFC 4.2.2, with cross-references)\n\nThe RFC requires the client to send \"the same ClientHello without modification, except as follows.\" The exceptions in this domain are the key_share and cookie items. The early_data and pre_shared_key items cannot apply, because the first ClientHello offered neither. The padding item is optional, and the future-extension item has no extension in play.\n\n1. **random** (MUST send the same ClientHello; random is not in the exception list): `sameRandom` must be true.\n2. **legacy_session_id** (same rule): `sameSessionId` must be true.\n3. **cipher_suites** (same rule): `sameSuites` must be true.\n4. **key_share** (exception: \"If a key_share extension was supplied in the HelloRetryRequest, replacing the list of shares with a list containing a single KeyShareEntry from the indicated group\"):\n   - If the HRR had key_share, the client must replace the list with one entry for the selected group. An unchanged list does not satisfy the replacement, so `singleForSelected` is required.\n   - If the HRR had no key_share, the list must be unchanged. Any other change is not an allowed modification.\n5. **cookie** (exception: \"Including a cookie extension if one was provided in the HelloRetryRequest\"):\n   - If the HRR had a cookie, the client must include it with the received contents (`copied`).\n   - If the HRR had no cookie, the client must not add one (`absent`). Altered contents are not permitted in either case.\n6. **padding**: optional add, remove, or resize. No constraint.\n7. **Permissive statements**: the client MAY abort when an extension is unsupported, which is not a send-side rule. The RFC's list of future extension modifications does not apply here.\n\n```lean\ndef keyShareRule (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == SecondClientHello.KeyShare.singleForSelected\n  else\n    x.keyShare == SecondClientHello.KeyShare.unchanged\n\ndef cookieRule (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == SecondClientHello.Cookie.copied\n  else\n    x.cookie == SecondClientHello.Cookie.absent\n\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites &&\n    keyShareRule x && cookieRule x\n```",
+ "input_tokens": 4531,
+ "output_tokens": 4583,
+ "cost_usd": 0.0031975000000000003,
+ "seconds": 22.28
+}

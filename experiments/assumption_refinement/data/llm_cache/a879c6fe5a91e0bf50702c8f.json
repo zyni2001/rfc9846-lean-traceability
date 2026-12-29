@@ -1,0 +1,15 @@
+{
+ "key": "a879c6fe5a91e0bf50702c8f",
+ "purpose": "stage_c:SecondClientHello:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20017,
+ "text": "The second ClientHello must repeat the first one unchanged except for the modifications the RFC lists. The RFC lists these mandatory rules:\n\n- **Unchanged fields (§4.2.2):** random, legacy_session_id, and cipher_suites must be the same.\n- **key_share (§4.2.2, §4.3.8):** If the HelloRetryRequest had a key_share, the client MUST replace the list with a single entry for the selected group. Otherwise the key_share must be unchanged.\n- **cookie (§4.2.2, §4.3.2):** If the HelloRetryRequest had a cookie, the client MUST copy its contents. Otherwise the client MUST NOT send a cookie, since adding one is not a permitted modification.\n- **No-change HelloRetryRequest (§4.2.4):** If the HelloRetryRequest would not change the ClientHello, the client MUST abort with `illegal_parameter`. Sending a second ClientHello in that case violates the rule, whatever the padding does.\n- **Padding (§4.2.2):** Changing padding is optional, so `paddingChanged` never causes a violation.\n- **early_data and pre_shared_key:** The first ClientHello had neither, so these rules do not apply.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  let keyShareOk : Bool :=\n    if x.retryHasKeyShare then\n      x.keyShare == SecondClientHello.KeyShare.singleForSelected\n    else\n      x.keyShare == SecondClientHello.KeyShare.unchanged\n  let cookieOk : Bool :=\n    if x.retryHasCookie then\n      x.cookie == SecondClientHello.Cookie.copied\n    else\n      x.cookie == SecondClientHello.Cookie.absent\n  let retryRequiresChange : Bool := x.retryHasKeyShare || x.retryHasCookie\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyShareOk && cookieOk && retryRequiresChange\n```",
+ "input_tokens": 7951,
+ "output_tokens": 4675,
+ "cost_usd": 0.0039275000000000004,
+ "seconds": 23.36
+}

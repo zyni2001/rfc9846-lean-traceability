@@ -1,0 +1,15 @@
+{
+ "key": "6bbe8ee1eb7beed922621fdb",
+ "purpose": "stage_c:SecondClientHello:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20017,
+ "text": "`S` requires the following, based on the quoted text:\n\n| Item | Rule | Source |\n|---|---|---|\n| A retry with neither `key_share` nor `cookie` | It would cause no change to the ClientHello, so the client MUST abort with `illegal_parameter`. Sending any second ClientHello therefore violates the rule. | §4.2.4 |\n| `random`, `legacy_session_id`, `cipher_suites` | They must be unchanged, because none of the listed exceptions covers them. | §4.2.2 |\n| `key_share` with a retry `key_share` | It must be replaced by a single new entry for the selected group. | §4.2.2, §4.3.8 |\n| `key_share` without a retry `key_share` | It must be unchanged. | §4.2.2 |\n| `cookie` with a retry `cookie` | The received contents must be copied. | §4.3.2 |\n| `cookie` without a retry `cookie` | No cookie may be added. | §4.2.2 |\n| `padding` | It may be added, removed or resized freely. | §4.2.2 |\n\nThe domain calls the HelloRetryRequest \"valid\" but still allows one with neither extension. I applied the §4.2.4 abort rule to that case. A padding change does not rescue it, because the retry request does not cause that change.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  -- §4.2.4: a HelloRetryRequest that causes no change must be answered by an abort,\n  -- not by a second ClientHello.\n  (x.retryHasKeyShare || x.retryHasCookie) &&\n  -- §4.2.2: same ClientHello without modification, except for the listed cases.\n  x.sameRandom &&\n  x.sameSessionId &&\n  x.sameSuites &&\n  -- §4.2.2 / §4.3.8: key_share handling.\n  (if x.retryHasKeyShare then\n    x.keyShare == .singleForSelected\n  else\n    x.keyShare == .unchanged) &&\n  -- §4.2.2 / §4.3.2: cookie handling.\n  (if x.retryHasCookie then\n    x.cookie == .copied\n  else\n    x.cookie == .absent)\n  -- x.paddingChanged is unconstrained: padding changes are optional and permitted.\n```",
+ "input_tokens": 7899,
+ "output_tokens": 1599,
+ "cost_usd": 0.019135400000000004,
+ "seconds": 13.35
+}

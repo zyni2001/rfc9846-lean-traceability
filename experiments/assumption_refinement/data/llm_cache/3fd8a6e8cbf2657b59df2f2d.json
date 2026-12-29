@@ -1,0 +1,15 @@
+{
+ "key": "3fd8a6e8cbf2657b59df2f2d",
+ "purpose": "stage_c:AlertReceive:policy-split:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15156,
+ "text": "The quoted text is the TLS 1.3 alert section, which is RFC 8446. I formalized it as written.\n\nOnly three mandatory rules apply to a client receiving a protected alert on an established connection. The `level` field is ignorable per Section 6, so `S` does not depend on it.\n\n1. **Error alerts (listed in 6.2 and unknown codes).** These MUST be treated as error alerts regardless of level, and the client MUST NOT allow further data to be sent or received. Only `errorClose` conforms. `endOfData` and `keepsReading` both violate this.\n2. **close_notify.** Data received after it MUST be ignored. So `keepsReading` violates the RFC. `endOfData` conforms, since the indication to the application is only a SHOULD. `errorClose` conforms because the RFC attaches no mandatory reaction to it, and any send obligation depends on alerts the reaction does not describe.\n3. **user_canceled.** It is a closure alert with no mandatory receiver reaction. The SHOULD to keep reading is a SHOULD, so every reaction conforms.\n\nAbort semantics from 6.2 matter here: an endpoint that fails the connection MAY send no alert, so `errorClose` does not by itself require sending anything.\n\n```lean\n/-- The RFC's mandatory receiver rules for one alert description and reaction. -/\ndef reactionOK (d : AlertReceive.Description) (r : AlertReceive.Reaction) : Bool :=\n  match d with\n  | .closeNotify => r != .keepsReading\n  | .userCanceled => true\n  | .listedError => r == .errorClose\n  | .unknownCode => r == .errorClose\n\ndef S (x : AlertReceive) : Bool :=\n  reactionOK x.description x.reaction\n```",
+ "input_tokens": 5953,
+ "output_tokens": 6624,
+ "cost_usd": 0.00349692,
+ "seconds": 30.2
+}

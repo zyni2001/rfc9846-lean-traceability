@@ -1,0 +1,15 @@
+{
+ "key": "b58bf686bafb9d2edc967eb0",
+ "purpose": "stage_c:HelloAfterRetry:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5190,
+ "text": "**Rules extracted from the RFC text:**\n\n1. **Cipher suite (HRR text, \"Upon receiving the ServerHello\"):** If the ServerHello cipher_suite differs from the HelloRetryRequest's, the client MUST abort with an \"illegal_parameter\" alert. Exception: none. Only `abortIllegalParameter` conforms in this case.\n2. **Key share group (cross-referenced Section 4.2.8):** The domain's `groupMatches` already folds in both cases. If the HRR had a key_share, the ServerHello group must equal the selected_group. If it had none, the group must be one the client sent a share for. A failure requires an abort with \"illegal_parameter\". `retryHadKeyShare` therefore does not change the required reaction, so the encoding does not branch on it.\n3. **Both checks pass:** The quoted text imposes no mandatory reaction, so no rule is violated by any reaction. `S` is `true`.\n4. **Other rules:** The HRR's selected_version retention rule, the SHOULD about PSK hashes, and the HRR-only cipher-suite rule concern other messages or are SHOULDs, so they are not part of this domain.\n\n**Notes:**\n- The quoted text is TLS 1.3's HelloRetryRequest section. I could not confirm that RFC 9846 is the TLS 1.3 document. The formalization follows the text you provided.\n- An abort \"with an illegal_parameter alert\" requires sending exactly that alert. That rules out `abortOtherAlert` and `abortNoAlert` in the mismatch case.\n\n```lean\n/-- Mandatory rules (HRR text, cipher suite; Section 4.2.8, group):\n    if the cipher suite or the group check fails, the client MUST abort\n    with an \"illegal_parameter\" alert. Both checks passing imposes no\n    mandatory reaction, so every reaction conforms in that case. -/\ndef mismatchRequiresIllegalParameter (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then true\n  else x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter\n\ndef S (x : HelloAfterRetry) : Bool :=\n  mismatchRequiresIllegalParameter x\n```",
+ "input_tokens": 2866,
+ "output_tokens": 6925,
+ "cost_usd": 0.0040355,
+ "seconds": 34.91
+}

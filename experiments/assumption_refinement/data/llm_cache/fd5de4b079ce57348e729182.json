@@ -1,0 +1,15 @@
+{
+ "key": "fd5de4b079ce57348e729182",
+ "purpose": "stage_c:ClientCertificate:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16286,
+ "text": "The domain covers a completed certificate-based handshake, so no abort path applies. The relation requires:\n\n- **Finished:** the client MUST always send Finished, so `sendsFinished` must be `true`.\n- **Certificate presence:** the client MUST send Certificate if and only if the server sent a CertificateRequest. So an unrequested handshake has `omitted`, and a requested one has a Certificate message.\n- **No suitable certificate:** the client MUST send a Certificate with an empty `certificate_list`.\n- **Suitable certificate:** the RFC permits either a non-empty list or an anonymous (empty) response, so both are allowed.\n- **CertificateVerify:** the client MUST send it when the Certificate is non-empty. The RFC ties the signature to the key of the certificate sent, so it has no meaning after an empty list or without a Certificate. The relation therefore requires it exactly when the list is non-empty.\n\n```lean\n/-- Client-side Certificate/CertificateVerify rule from RFC 9846 §4.4.2, §4.5.1, §4.5.2. -/\ndef clientCertificateRuleOK (x : ClientCertificate) : Bool :=\n  if x.requested then\n    -- Certificate MUST be sent when requested (not omitted).\n    x.certificate != ClientCertificate.Certificate.omitted &&\n    -- Without a suitable certificate, the empty list MUST be sent.\n    (x.suitable || x.certificate == ClientCertificate.Certificate.emptyList) &&\n    -- CertificateVerify MUST be sent exactly when the Certificate is non-empty.\n    (x.sendsCertificateVerify == (x.certificate == ClientCertificate.Certificate.nonEmptyList))\n  else\n    -- No request: the Certificate MUST NOT be sent, so no CertificateVerify either.\n    x.certificate == ClientCertificate.Certificate.omitted && !x.sendsCertificateVerify\n\n/-- S x = true iff the client's flight violates no mandatory rule of the RFC. -/\ndef S (x : ClientCertificate) : Bool :=\n  -- Finished MUST be sent regardless of whether the Certificate is empty.\n  x.sendsFinished && clientCertificateRuleOK x\n```\n\n```lean\ndef clientCertificateRuleOK (x : ClientCertificate) : Bool :=\n  if x.requested then\n    x.certificate != ClientCertificate.Certificate.omitted &&\n    (x.suitable || x.certificate == ClientCertificate.Certificate.emptyList) &&\n    (x.sendsCertificateVerify == (x.certificate == ClientCertificate.Certificate.nonEmptyList))\n  else\n    x.certificate == ClientCertificate.Certificate.omitted && !x.sendsCertificateVerify\n\ndef S (x : ClientCertificate) : Bool :=\n  x.sendsFinished && clientCertificateRuleOK x\n```",
+ "input_tokens": 6368,
+ "output_tokens": 6478,
+ "cost_usd": 0.00342712,
+ "seconds": 30.84
+}

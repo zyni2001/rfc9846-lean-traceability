@@ -1,0 +1,15 @@
+{
+ "key": "3407392727b8485b9c1ef64e",
+ "purpose": "stage_e_refine:AlertReceive",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16898,
+ "text": "## Rules that bind a client's reaction\n\n1. **Level is ignored (§6).** \"the 'level' field can safely be ignored.\" No rule depends on `level`, so `S` does not read it.\n2. **Error class (§6, §6.2).** Every alert listed in §6.2 is fatal and must be treated as an error when received, regardless of level. Every unknown alert must also be treated as an error. The required reaction is therefore `errorClose`. Upon receipt of a fatal alert, both parties MUST immediately close the connection, and no further data may be sent or received. Exception: none in the domain.\n3. **Data after close_notify (§6.1).** \"Any data received after a closure alert has been received MUST be ignored.\" `keepsReading` delivers such data, so it is prohibited. `endOfData` and `errorClose` are allowed.\n4. **Indicate end-of-data on close_notify (§6.1).** This is a SHOULD, so `errorClose` (departing from it) conforms.\n5. **user_canceled (§6.1).** \"Receiving implementations SHOULD continue to read data from the peer until a close_notify is received.\" This is a SHOULD, so every reaction conforms. The sender-side MUST (\"must be followed by a close_notify\") does not bind the receiver.\n6. **End-of-data before close_notify (§6.1).** The MUST applies only if the application protocol permits data after closure. The domain has no such condition, so it does not make any reaction a violation.\n7. **Aborting (§6.2).** \"SHOULD send the alert\" is not mandatory, and \"MUST send alert X if it sends any alert\" makes sending optional. Closing as failed without sending an alert is therefore not a violation.\n\nThe rule behind the three counterexamples is that error-class alerts (listed or unknown) must be treated as errors regardless of level. The fix is one predicate, `isErrorAlert`, and not a per-case patch.\n\n```lean\ndef isErrorAlert (d : AlertReceive.Description) : Bool :=\n  match d with\n  | AlertReceive.Description.listedError => true\n  | AlertReceive.Description.unknownCode => true\n  | _ => false\n\ndef S (x : AlertReceive) : Bool :=\n  if isErrorAlert x.description then\n    x.reaction == AlertReceive.Reaction.errorClose\n  else\n    match x.description with\n    | AlertReceive.Description.closeNotify =>\n        x.reaction != AlertReceive.Reaction.keepsReading\n    | _ => true\n```",
+ "input_tokens": 6557,
+ "output_tokens": 6727,
+ "cost_usd": 0.0046747,
+ "seconds": 31.69
+}

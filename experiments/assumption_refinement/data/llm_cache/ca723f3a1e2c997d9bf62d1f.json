@@ -1,0 +1,15 @@
+{
+ "key": "ca723f3a1e2c997d9bf62d1f",
+ "purpose": "stage_e_judge:SecondClientHello",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 10538,
+ "text": "Each point has `retryHasKeyShare := true` and `keyShare := unchanged`. The quoted 4.2.2 text makes replacing the key_share list a conditional modification, so leaving it unchanged departs from the required modification. The cookie and padding settings are consistent with the RFC, so only the key_share choice drives the labels.\n\n```json\n[\n  {\"id\": 414, \"label\": \"prohibited\", \"section\": \"4.2.2\", \"quote\": \"replacing the list of shares with a list containing a single KeyShareEntry from the indicated group.\", \"reason\": \"The HelloRetryRequest carried a key_share, so the retried ClientHello must replace the share list with one entry for the indicated group, but the client left client_shares unchanged; the cookie (absent, as none was sent) and unchanged padding raise no issue.\"},\n  {\"id\": 560, \"label\": \"prohibited\", \"section\": \"4.2.2\", \"quote\": \"replacing the list of shares with a list containing a single KeyShareEntry from the indicated group.\", \"reason\": \"Although the cookie was correctly copied and padding was left alone, the HelloRetryRequest's key_share required replacing client_shares with a single entry for the indicated group, and the client did not do so.\"},\n  {\"id\": 561, \"label\": \"prohibited\", \"section\": \"4.2.2\", \"quote\": \"replacing the list of shares with a list containing a single KeyShareEntry from the indicated group.\", \"reason\": \"The padding change is an allowed optional modification, but the unchanged client_shares violates the required key_share replacement after a HelloRetryRequest that carried a key_share.\"},\n  {\"id\": 415, \"label\": \"prohibited\", \"section\": \"4.2.2\", \"quote\": \"replacing the list of shares with a list containing a single KeyShareEntry from the indicated group.\", \"reason\": \"The padding resize is permitted, but leaving client_shares unchanged when the HelloRetryRequest carried a key_share violates the required replacement.\"}\n]\n```",
+ "input_tokens": 4665,
+ "output_tokens": 4647,
+ "cost_usd": 0.0032563,
+ "seconds": 23.26
+}

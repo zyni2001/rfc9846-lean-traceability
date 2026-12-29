@@ -1,0 +1,15 @@
+{
+ "key": "ca3adcde89cbc5960b777a96",
+ "purpose": "stage_c:HelloAfterRetry:weaken-strengthen:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5197,
+ "text": "The mandatory rules that bear on a ServerHello after a HelloRetryRequest are these:\n\n- **Cipher suite:** the client MUST check that the ServerHello's `cipher_suite` equals the HelloRetryRequest's, and otherwise MUST abort with an `illegal_parameter` alert. A suite that was not offered is covered by the same rule.\n- **Group:** when the HelloRetryRequest had a `key_share`, the ServerHello's share group must equal `selected_group`. When it had none, the group must be one the client sent a share for. A mismatch is an illegal parameter, so the client MUST abort with `illegal_parameter`.\n- **Alert content:** an abort for these conditions is specified as an `illegal_parameter` alert. Continuing, aborting with any other alert, or aborting silently violates the rule.\n- **Valid case:** when both checks pass, the RFC imposes no further mandatory behavior. Continuing is allowed, and so is any other choice the RFC leaves open, so every reaction conforms.\n\nFollowing the method, I first drafted a rule that required `continues` whenever both checks pass. That rejected permitted behavior, so I weakened it to allow any reaction in the valid case. I then checked the prohibited cases: a mismatch with an alert other than `illegal_parameter`, or with no alert, was accepted by the first draft, so the rule requires exactly `abortIllegalParameter` whenever either check fails.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then\n    true\n  else\n    x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter\n```",
+ "input_tokens": 2872,
+ "output_tokens": 6511,
+ "cost_usd": 0.0038297,
+ "seconds": 31.16
+}

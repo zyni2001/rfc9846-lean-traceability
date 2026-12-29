@@ -1,0 +1,15 @@
+{
+ "key": "807e230911dadb96a1acb1cb",
+ "purpose": "stage_c:SignatureOffer:assume-guarantee:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16659,
+ "text": "**Assumptions and guarantees**\n\n| # | Triggering situation | What the client owes | Source |\n|---|---|---|---|\n| A1 | The client sends `signature_algorithms`, which is true of every `x` in this domain. | The list fits `supported_signature_algorithms<2..2^16-2>`. Each entry is 2 octets, so it has 1 to 32767 entries. | §4.3.3, syntax |\n| A2 | The client offers any scheme list. | No entry is an unallocated deprecated TLS 1.2 pair (category 3), because these \"MUST NOT be offered or negotiated\". | §4.3.3 |\n| A3 | The list contains a legacy SHA-1 scheme (category 2). | Every SHA-1 entry comes after all non-SHA-1 entries. The order among SHA-1 entries is free. | §4.3.3 |\n\n**Behavior left unrestricted**\n- RSASSA-PKCS1-v1_5 SHA-2 schemes (category 1) MAY appear, at any position.\n- Offering SHA-1 schemes is permitted. The \"SHOULD NOT negotiate\" wording is not mandatory.\n- A list made up only of category 1 or category 2 entries breaks no rule in the given text.\n- The text does not forbid duplicate entries.\n- The domain only defines categories 0 to 3. I add no rule for other numbers, except that for ordering they count as \"other algorithms\".\n\nThe requirement to send the extension at all is already met by the domain. The CertificateVerify rules do not concern the contents of this ClientHello extension.\n\n```lean\n/-- Every legacy SHA-1 entry (category 2) is listed after all other entries. -/\ndef sha1ListedLast : List Nat → Bool\n  | [] => true\n  | c :: rest =>\n    if c == 2 then rest.all (fun d => d == 2)\n    else sha1ListedLast rest\n\ndef S (x : SignatureOffer) : Bool :=\n  -- A1: the extension is sent (always here) → syntax bound <2..2^16-2> in octets\n  let sent : Bool := true\n  let a1 : Bool :=\n    !sent || (decide (1 ≤ x.schemes.length) && decide (x.schemes.length ≤ 32767))\n  -- A2: schemes are offered → no unallocated deprecated TLS 1.2 pair\n  let a2 : Bool :=\n    !sent || x.schemes.all (fun c => c != 3)\n  -- A3: SHA-1 schemes are offered → they have the lowest priority\n  let a3 : Bool :=\n    !(x.schemes.contains 2) || sha1ListedLast x.schemes\n  a1 && a2 && a3\n```",
+ "input_tokens": 7029,
+ "output_tokens": 1580,
+ "cost_usd": 0.04391200000000001,
+ "seconds": 14.07
+}

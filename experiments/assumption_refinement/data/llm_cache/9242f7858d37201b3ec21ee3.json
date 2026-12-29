@@ -1,0 +1,15 @@
+{
+ "key": "9242f7858d37201b3ec21ee3",
+ "purpose": "stage_c:HelloAfterRetry:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22599,
+ "text": "**Permitted behaviors by situation**\n\n1. **Cipher suite not equal to the HelloRetryRequest's suite** (`suiteMatches = false`). The RFC says the client MUST abort with `illegal_parameter`. Per Section 6.2, \"MUST send alert X if it sends any alert\" means the client may send no alert at all, and SHOULD send the alert but is not required to. Permitted reactions: `abortIllegalParameter`, `abortNoAlert`. Forbidden: `continues`, `abortOtherAlert`.\n\n2. **HelloRetryRequest carried a key_share, and the ServerHello group differs from `selected_group`** (`retryHadKeyShare = true`, `groupMatches = false`). The RFC says the client MUST verify the group and MUST abort with `illegal_parameter` on mismatch. The same alert-sending latitude applies. Permitted reactions: `abortIllegalParameter`, `abortNoAlert`.\n\n3. **HelloRetryRequest had no key_share, and the group is not one the client sent a share for** (`retryHadKeyShare = false`, `groupMatches = false`). The RFC places the \"MUST NOT send a KeyShareEntry for a group not offered\" obligation on the server. It gives the client no explicit mandatory check here, so every reaction is permitted.\n\n4. **All checks pass.** The RFC imposes no mandatory client reaction, so every reaction is permitted.\n\nThe relation is therefore: if the situation is a mandatory-abort case (1 or 2), the reaction must be `abortIllegalParameter` or `abortNoAlert`; otherwise any reaction conforms.\n\n```lean\n/-- True exactly when a mandatory RFC 9846 abort applies to this situation:\n    a cipher suite mismatch, or an HRR-with-key_share group mismatch. -/\ndef mandatoryAbortApplies (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || (x.retryHadKeyShare && !x.groupMatches)\n\n/-- `S x = true` iff the client's reaction violates no mandatory rule of RFC 9846. -/\ndef S (x : HelloAfterRetry) : Bool :=\n  if mandatoryAbortApplies x then\n    (x.reaction == .abortIllegalParameter) || (x.reaction == .abortNoAlert)\n  else\n    true\n```",
+ "input_tokens": 8810,
+ "output_tokens": 4279,
+ "cost_usd": 0.00235242,
+ "seconds": 21.46
+}

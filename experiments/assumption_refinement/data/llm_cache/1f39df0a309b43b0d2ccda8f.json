@@ -1,0 +1,15 @@
+{
+ "key": "1f39df0a309b43b0d2ccda8f",
+ "purpose": "stage_c:ClientCertificate:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6657,
+ "text": "The clauses that constrain the client's authentication flight are:\n\n1. **Certificate presence (iff).** The client MUST send a Certificate message if and only if the server sent a CertificateRequest. So `requested` must match \"not omitted.\"\n2. **No suitable certificate.** If a certificate was requested but none is suitable, the client MUST send a Certificate with an empty `certificate_list`.\n3. **Finished.** A Finished MUST be sent regardless of whether the Certificate is empty.\n4. **CertificateVerify.** The RFC's client-authentication text (§4.4.3, not quoted in the excerpt) says clients MUST send CertificateVerify whenever the Certificate is non-empty. It imposes no requirement when the Certificate is omitted or empty, so the definition does not forbid it there.\n\nThe RFC does not require a suitable client to send a non-empty certificate list, so a `suitable` client that sends an empty list is not counted as a violation.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- Certificate message: sent iff requested; if requested but unsuitable, must be empty\n  let certificateOk : Bool :=\n    if x.requested then\n      x.certificate != .omitted &&\n        (x.suitable || x.certificate == .emptyList)\n    else\n      x.certificate == .omitted\n  -- CertificateVerify is required whenever the Certificate is non-empty\n  let certificateVerifyOk : Bool :=\n    if x.certificate == .nonEmptyList then\n      x.sendsCertificateVerify\n    else\n      true\n  -- Finished MUST be sent regardless of the Certificate message\n  let finishedOk : Bool := x.sendsFinished\n  certificateOk && certificateVerifyOk && finishedOk\n```",
+ "input_tokens": 3238,
+ "output_tokens": 3862,
+ "cost_usd": 0.0020882,
+ "seconds": 19.91
+}

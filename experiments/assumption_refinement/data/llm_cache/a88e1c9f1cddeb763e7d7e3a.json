@@ -1,0 +1,15 @@
+{
+ "key": "a88e1c9f1cddeb763e7d7e3a",
+ "purpose": "stage_c:KeyUpdateSend:weaken-strengthen:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5734,
+ "text": "**Mandatory rules that constrain what the client sends:**\n\n1. **Owed response (MUST):** If the client owes a response (`owesResponse`) and its next Application Data record comes directly after this point (`thenApplicationData`), the KeyUpdate it sends now must be `update_not_requested`. Sending nothing, or sending `update_requested`, violates the rule.\n2. **No repeated request (MUST NOT):** While the client's own `update_requested` is pending (`ownRequestPending`), it must not send another `update_requested`.\n\n**Permitted behavior, checked against the draft:**\n- Sending nothing while owing a response is fine when no Application Data follows. The obligation only attaches before the next Application Data record.\n- Sending `update_not_requested` to discharge the owed response is accepted.\n- Aborting: an endpoint that aborts sends an alert, not a KeyUpdate and not Application Data. That leaves `thenApplicationData` false, so the draft accepts it.\n- The key-usage limit, the Finished precondition, and the key-derivation rules are outside this domain and are not modeled.\n\n**Prohibited behavior, checked against the draft:**\n- `update_requested` while `ownRequestPending` is rejected.\n- Application Data after an owed response with no `update_not_requested` is rejected, including after a bare `update_requested`.\n\nI did not need to weaken or strengthen the first draft, so the final version is the draft.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  let noRepeatRequest : Bool :=\n    !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n  let owedBeforeData : Bool :=\n    !(x.owesResponse && x.thenApplicationData && !(x.sends == .keyUpdateNotRequested))\n  noRepeatRequest && owedBeforeData\n```",
+ "input_tokens": 2980,
+ "output_tokens": 6178,
+ "cost_usd": 0.0036848000000000002,
+ "seconds": 30.58
+}

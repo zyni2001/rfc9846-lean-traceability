@@ -1,0 +1,15 @@
+{
+ "key": "124d816ed830b0be2966b26a",
+ "purpose": "stage_c:SignatureOffer:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16566,
+ "text": "`S` checks three mandatory rules on the offered list:\n\n1. **Syntax bound (§4.3.3).** `supported_signature_algorithms<2..2^16-2>` is measured in bytes and each scheme takes 2 bytes, so the list must have 1 to 32767 entries. An empty list does not conform.\n2. **Deprecated TLS 1.2 pairs (category 3).** They \"MUST NOT be offered or negotiated by any implementation\", so none may appear.\n3. **SHA-1 ordering (category 2).** Clients offering these MUST list them after all other algorithms. From the first category 2 entry onward, every entry must be category 2.\n\nThe following are deliberately not restricted:\n\n- **RSASSA-PKCS1-v1_5 (category 1):** these MAY appear for TLS 1.2 backward compatibility, in any position relative to category 0.\n- **Offering SHA-1 at all:** this is permitted if the entries are listed last. The SHOULD NOT on negotiating them is not mandatory.\n- **A list without any category 0 scheme:** the supplied text has no rule requiring one in the offer.\n\nThe domain defines only categories 0–3. Numbers above 3 have no stated meaning, so `S` adds no ban on them and counts them as \"other algorithms\" for the SHA-1 ordering rule.\n\n```lean\n/-- supported_signature_algorithms<2..2^16-2>: 2 bytes per entry, so 1..32767 entries. -/\ndef lengthOk (l : List Nat) : Bool :=\n  decide (1 ≤ l.length) && decide (l.length ≤ 32767)\n\n/-- Deprecated, unallocated TLS 1.2 pairs MUST NOT be offered. -/\ndef noDeprecated (l : List Nat) : Bool :=\n  l.all (fun c => c != 3)\n\n/-- SHA-1 schemes MUST be listed after all other algorithms. -/\ndef sha1Last (l : List Nat) : Bool :=\n  (l.dropWhile (fun c => c != 2)).all (fun c => c == 2)\n\ndef S (x : SignatureOffer) : Bool :=\n  lengthOk x.schemes && noDeprecated x.schemes && sha1Last x.schemes\n```",
+ "input_tokens": 6998,
+ "output_tokens": 1356,
+ "cost_usd": 0.041548,
+ "seconds": 12.78
+}

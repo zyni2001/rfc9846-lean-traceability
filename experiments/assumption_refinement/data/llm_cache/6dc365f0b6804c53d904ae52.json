@@ -1,0 +1,15 @@
+{
+ "key": "6dc365f0b6804c53d904ae52",
+ "purpose": "match:cases",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You audit a Lean 4 formalization of a TLS 1.3 client against RFC 9846. You are precise and cite exact text.",
+ "prompt_chars": 99343,
+ "text": "```json\n[\n  {\"note\": 0, \"proposal\": null, \"reason\": \"Note is about the nonempty keyShareGroups requirement. Proposal 34 concerns the nonempty supported groups list, a different condition.\"},\n  {\"note\": 1, \"proposal\": 19, \"reason\": \"Both: a CertificateRequest always gets an empty Certificate, with no client credentials. Proposals 36 and 75 overlap.\"},\n  {\"note\": 2, \"proposal\": null, \"reason\": \"Note is about cfg.host serving both SNI and the reference identity. Proposal 87 is only about server_name always being sent.\"},\n  {\"note\": 3, \"proposal\": null, \"reason\": \"No proposal targets the fixed [1,1] PSK mode list. Proposal 35 concerns missing PSK configuration and only mentions modes in passing.\"},\n  {\"note\": 4, \"proposal\": 91, \"reason\": \"The closed outgoing extension set explicitly includes the omission of certificate_authorities.\"},\n  {\"note\": 5, \"proposal\": 27, \"reason\": \"Post-handshake client authentication is unsupported; only NewSessionTicket and KeyUpdate are accepted.\"},\n  {\"note\": 6, \"proposal\": null, \"reason\": \"No proposal covers an empty write emitting no application data records.\"},\n  {\"note\": 7, \"proposal\": 86, \"reason\": \"Compatibility mode is always on with a 32-byte session ID. Proposal 26 covers the CCS half.\"},\n  {\"note\": 8, \"proposal\": 91, \"reason\": \"The closed extension set explicitly includes never offering signature_algorithms_cert.\"}\n]\n```",
+ "input_tokens": 38533,
+ "output_tokens": 1710,
+ "cost_usd": 0.17122800000000002,
+ "seconds": 14.94
+}

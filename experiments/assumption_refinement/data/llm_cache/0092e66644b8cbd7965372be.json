@@ -1,0 +1,15 @@
+{
+ "key": "0092e66644b8cbd7965372be",
+ "purpose": "stage_c:CcsReceive:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4538,
+ "text": "The RFC gives two rules, and they cover every combination of fields:\n\n1. **Drop case.** An unencrypted change_cipher_spec record whose payload is the single byte 0x01 MUST be dropped without further processing when it arrives after the first ClientHello and before the peer's Finished. That covers `awaitingServerHello` and `beforeServerFinished`. Dropping is mandated, so abort is not an option there.\n2. **Abort case.** Every other change_cipher_spec record must lead to an abort with an \"unexpected_message\" alert. This covers:\n   - any protected record, in any phase, since a protected change_cipher_spec MUST abort;\n   - any unprotected record whose payload is not the single byte 0x01;\n   - any change_cipher_spec after the peer's Finished, which the RFC treats as an unexpected record type.\n\n   The RFC says the client MUST terminate with that specific alert, so `abortOtherAlert` and `abortNoAlert` do not conform.\n\nThe relation below encodes these two cases.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  let dropCase :=\n    (x.phase == .awaitingServerHello || x.phase == .beforeServerFinished)\n      && !x.isProtected && x.singleByteOne\n  if dropCase then x.reaction == .drops\n  else x.reaction == .abortUnexpectedMessage\n```",
+ "input_tokens": 2516,
+ "output_tokens": 4987,
+ "cost_usd": 0.0026432900000000004,
+ "seconds": 24.14
+}

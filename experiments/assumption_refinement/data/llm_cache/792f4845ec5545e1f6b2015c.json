@@ -1,0 +1,15 @@
+{
+ "key": "792f4845ec5545e1f6b2015c",
+ "purpose": "stage_c:CompatibilityMode:assume-guarantee:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13399,
+ "text": "The quoted text is from RFC 8446, the TLS 1.3 specification, not RFC 9846. I formalized the quoted text.\n\n**Assumptions and guarantees**\n\n1. **Middlebox compatibility mode (`compatMode = true`).** Section 4.2.2 says legacy_session_id \"MUST be non-empty.\" Guarantee: `sessionId ≠ empty`.\n2. **Compatibility mode with no cached pre-1.3 session.** Section 4.2.2 says a client \"not offering a pre-TLS 1.3 session MUST generate a new 32-byte value.\" Guarantee: `sessionId = fresh32`.\n3. **Not in compatibility mode.** Section 4.2.2 says that otherwise the field \"MUST be set as a zero-length list.\" The SHOULD to echo a cached session does not override this MUST, so a non-compatibility client with a cached session must still send `empty`. Guarantee: `sessionId = empty`.\n4. **Dummy change_cipher_spec (`sendsCcs`).** Appendix E.4 introduces this as something implementations \"can\" do to resemble TLS 1.2. The RFC uses no mandatory keyword for it, and Section 5 says either side \"can send change_cipher_spec at any time.\" I left `sendsCcs` unconstrained. If you read the E.4 bullet as mandatory for compatibility-mode clients, the `sendsCcs` field would need an extra implication.\n\nBehavior that only departs from a SHOULD (for example, a compatibility-mode client with a cached session sending a fresh value instead of echoing it) is not a violation, so it does not appear as a constraint.\n\n```lean\ndef imp (p q : Bool) : Bool := !p || q\n\ndef S (x : CompatibilityMode) : Bool :=\n  imp x.compatMode (x.sessionId != CompatibilityMode.SessionId.empty) &&\n  imp (x.compatMode && !x.hasCachedOldSession)\n      (x.sessionId == CompatibilityMode.SessionId.fresh32) &&\n  imp (!x.compatMode) (x.sessionId == CompatibilityMode.SessionId.empty)\n```",
+ "input_tokens": 5548,
+ "output_tokens": 7712,
+ "cost_usd": 0.00403573,
+ "seconds": 36.46
+}

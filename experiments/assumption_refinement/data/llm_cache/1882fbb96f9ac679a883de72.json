@@ -1,0 +1,15 @@
+{
+ "key": "1882fbb96f9ac679a883de72",
+ "purpose": "stage_c:SecondClientHello:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10107,
+ "text": "The client's second ClientHello must match the first except for the changes the RFC lists. The RFC requires `random`, `legacy_session_id`, and `cipher_suites` to be unchanged. The `key_share` list may be unchanged, or replaced by a single entry for the selected group, but only when the HelloRetryRequest carried a `key_share`. Any other change is a violation. The cookie must be copied from the HelloRetryRequest when one was sent, and must be absent otherwise. Padding changes and an abort are permitted, so they don't affect the result.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  let keyOk : Bool :=\n    match x.keyShare with\n    | .unchanged => true\n    | .singleForSelected => x.retryHasKeyShare\n    | .otherChange => false\n  let cookieOk : Bool :=\n    match x.retryHasCookie, x.cookie with\n    | true, .copied => true\n    | false, .absent => true\n    | _, _ => false\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyOk && cookieOk\n```",
+ "input_tokens": 4510,
+ "output_tokens": 4615,
+ "cost_usd": 0.0024781800000000004,
+ "seconds": 23.18
+}

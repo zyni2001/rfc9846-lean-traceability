@@ -1,0 +1,15 @@
+{
+ "key": "7e59eeee4537792b985aa8cd",
+ "purpose": "stage_c:ProtectedRecord:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 21243,
+ "text": "The mandatory rules that apply to a successfully deprotected record on an established connection are:\n\n1. **Record size (5.1, 6.2):** A decrypted TLSPlaintext whose content exceeds 2^14 bytes requires the client to terminate with `record_overflow`. The domain says no negotiated limit was reduced, so padding does not count toward this limit. Padding therefore affects behavior only through the zero-length rule.\n2. **Zero-length Handshake or Alert (5.1, 5.4):** A Handshake or Alert record with zero-length content must terminate the connection with `unexpected_message`, even if it carries padding. Sending an alert is only a SHOULD (6.2), so `abortNoAlert` is also permitted. Any other alert is a violation.\n3. **Everything else conforms.** Zero-length Application Data is explicitly permitted. An `undefined` content type has no mandatory handling in the RFC. The padding-scan rule is satisfied because the scan finds the nonzero type octet. Accepting a valid record is not a mandatory violation, and aborting one violates no MUST, so both are allowed.\n\n```lean\n/-- S x = true exactly when the client's reaction violates no mandatory rule\n    (MUST / MUST NOT / SHALL / syntax bound) of RFC 9846 for this record. -/\ndef S (x : ProtectedRecord) : Bool :=\n  let r := x.reaction\n  let isHS := x.type == ProtectedRecord.Type_.handshake\n  let isAlert := x.type == ProtectedRecord.Type_.alert\n  -- 5.1 / 6.2: TLSPlaintext content > 2^14 => terminate with record_overflow.\n  -- Alert sending is SHOULD, so sending no alert is also permitted.\n  -- No limit was reduced, so padding is not counted here.\n  let overflowOk : Bool :=\n    if x.contentLength > 16384 then\n      r == ProtectedRecord.Reaction.abortRecordOverflow ||\n        r == ProtectedRecord.Reaction.abortNoAlert\n    else true\n  -- 5.1 / 5.4: zero-length Handshake or Alert (padding or not) => terminate with\n  -- unexpected_message. Sending no alert is also permitted.\n  let emptyOk : Bool :=\n    if (isHS || isAlert) && x.contentLength == 0 then\n      r == ProtectedRecord.Reaction.abortUnexpectedMessage ||\n        r == ProtectedRecord.Reaction.abortNoAlert\n    else true\n  overflowOk && emptyOk\n```",
+ "input_tokens": 8226,
+ "output_tokens": 10348,
+ "cost_usd": 0.00538184,
+ "seconds": 49.86
+}

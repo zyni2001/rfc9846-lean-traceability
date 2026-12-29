@@ -1,0 +1,15 @@
+{
+ "key": "ecce157c83974612cd69c7f2",
+ "purpose": "stage_c:HelloAfterRetry:weaken-strengthen:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5197,
+ "text": "The RFC's mandatory rules here are about the ServerHello's cipher suite and key share group, both checked against the HelloRetryRequest and the first ClientHello:\n\n- **Cipher suite:** the ServerHello's suite must equal the HRR's suite. Otherwise the client MUST abort with `illegal_parameter`.\n- **Key share group:** the ServerHello's group must match the HRR's `selected_group` when the HRR carried a `key_share`. When it did not, the group must be one the client sent a share for. A mismatch in either case is the same violation, which the domain already encodes in `groupMatches`, so `retryHadKeyShare` does not affect the verdict.\n- **Abort semantics:** \"abort the handshake with an X alert\" means the endpoint must send fatal alert X and close. Aborting with a different alert, or silently, does not satisfy that.\n- **Valid exchange:** when both checks pass, the RFC mandates no particular reaction. Continuing is the normal path, but it is not compelled, so any reaction conforms.\n\n**Draft:** accept only `continues` when both checks pass, and only `abortIllegalParameter` when either fails.\n\n**Weakening:** a valid exchange should not force `continues`, since the RFC does not mandate it, so every reaction conforms when both checks pass.\n\n**Strengthening:** on a mismatch, `abortOtherAlert` and `abortNoAlert` are rejected, since the RFC names `illegal_parameter` and requires sending it.\n\nThe final definition is below.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then\n    true\n  else\n    x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 2867,
+ "output_tokens": 8608,
+ "cost_usd": 0.004456919999999999,
+ "seconds": 38.59
+}

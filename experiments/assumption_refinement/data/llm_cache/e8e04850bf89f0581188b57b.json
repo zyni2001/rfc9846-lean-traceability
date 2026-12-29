@@ -1,0 +1,15 @@
+{
+ "key": "e8e04850bf89f0581188b57b",
+ "purpose": "stage_c:KeyUpdateReceive:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15876,
+ "text": "The KeyUpdate body is a one-byte `KeyUpdateRequest` enum, so the RFC permits exactly these behaviors for each situation:\n\n- **Body length 0 or 2 (any first byte):** The message fails the syntax, so the client MUST terminate with `decode_error`. Under §6.2, \"terminate the connection with an X alert\" means the client MUST send X if it sends any alert. Sending no alert is therefore allowed, since sending nothing does not conflict with that rule. Permitted: `abortDecodeError`, `abortNoAlert`.\n- **Body length 1, first byte 2 or 255:** Values outside the enum are semantically invalid, so the client MUST terminate with `illegal_parameter`, with the same rule on any alert sent. Permitted: `abortIllegalParameter`, `abortNoAlert`.\n- **Body length 1, first byte 0 (`update_not_requested`):** The client MUST update its receiving keys. Recording an owed KeyUpdate is not forbidden, because either peer may send a KeyUpdate. Permitted: `updatesNoResponse`, `updatesOwesResponse`.\n- **Body length 1, first byte 1 (`update_requested`):** The client MUST update its receiving keys and MUST send its own KeyUpdate before its next Application Data, so it must record that it owes one. Permitted: `updatesOwesResponse`.\n- **First byte is irrelevant when the body is empty**, so `S` ignores it in that case.\n\nAny abort on a valid message violates the MUST to update receiving keys.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength with\n  | .zero | .two =>\n      x.reaction == KeyUpdateReceive.Reaction.abortDecodeError ||\n      x.reaction == KeyUpdateReceive.Reaction.abortNoAlert\n  | .one =>\n      match x.firstByte with\n      | .b0 =>\n          x.reaction == KeyUpdateReceive.Reaction.updatesNoResponse ||\n          x.reaction == KeyUpdateReceive.Reaction.updatesOwesResponse\n      | .b1 =>\n          x.reaction == KeyUpdateReceive.Reaction.updatesOwesResponse\n      | .b2 | .b255 =>\n          x.reaction == KeyUpdateReceive.Reaction.abortIllegalParameter ||\n          x.reaction == KeyUpdateReceive.Reaction.abortNoAlert\n```",
+ "input_tokens": 6308,
+ "output_tokens": 5365,
+ "cost_usd": 0.0028704000000000004,
+ "seconds": 26.21
+}

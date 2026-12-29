@@ -1,0 +1,15 @@
+{
+ "key": "abd1ebb4e5c73ae4bb13ddb7",
+ "purpose": "stage_c:CompatibilityMode:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13306,
+ "text": "The mandatory rules that constrain this domain are the `legacy_session_id` requirements in Section 4.2.2 and the Appendix E.4 requirement that the server echo a non-empty session ID. Only the `legacy_session_id` rules constrain the client's values here:\n\n- **Compatibility mode:** the field MUST be non-empty. With no cached session, the client MUST generate a new 32-byte value, so only `fresh32` conforms. With a cached session, any non-empty value conforms, since the SHOULD to echo the cached value is a recommendation.\n- **Not in compatibility mode:** the field MUST be zero-length when no cached session exists. With a cached session, the SHOULD to send that value is only a recommendation, so any value conforms.\n- **`cachedValue` without a cached session** violates both branches, since the client has nothing to send.\n- **`sendsCcs`** is not constrained. The dummy change_cipher_spec is described as an optional compatibility technique, and E.4 says either side may send it at any time, so the flag never affects conformance.\n\nI read the \"Otherwise, it MUST be set as zero-length\" sentence as covering only the case with no cached session, because the preceding SHOULD governs the cached case. This reading is an interpretation, and the code follows it.\n\n```lean\ndef sessionIdConforms (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    if x.hasCachedOldSession then\n      x.sessionId != CompatibilityMode.SessionId.empty\n    else\n      x.sessionId == CompatibilityMode.SessionId.fresh32\n  else\n    if x.hasCachedOldSession then\n      true\n    else\n      x.sessionId == CompatibilityMode.SessionId.empty\n\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdConforms x\n```",
+ "input_tokens": 5523,
+ "output_tokens": 4039,
+ "cost_usd": 0.00219917,
+ "seconds": 21.72
+}

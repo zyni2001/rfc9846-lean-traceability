@@ -1,0 +1,15 @@
+{
+ "key": "84d7295579e21959c3890d5a",
+ "purpose": "match:tls.Records.Protection",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You audit a Lean 4 formalization of a TLS 1.3 client against RFC 9846. You are precise and cite exact text.",
+ "prompt_chars": 6639,
+ "text": "```json\n[\n  {\"note\": 62, \"proposal\": 149, \"reason\": \"Both: the last sequence number (2^64-1) is never used, so the connection ends one record before a wrap.\"},\n  {\"note\": 63, \"proposal\": 150, \"reason\": \"Both: choose to validate the protected record's legacy version, which the RFC permits.\"},\n  {\"note\": 64, \"proposal\": 148, \"reason\": \"Both: the sender's only limit is sequence exhaustion, with no AES-GCM usage bound or key update.\"},\n  {\"note\": 65, \"proposal\": 145, \"reason\": \"Both: a ciphertext too short to hold a tag plus the content type is rejected early (line 192).\"},\n  {\"note\": 66, \"proposal\": 144, \"reason\": \"Both: the size is checked only on stripped content, not on the full TLSInnerPlaintext with type and padding.\"}\n]\n```",
+ "input_tokens": 3340,
+ "output_tokens": 550,
+ "cost_usd": 0.018855999999999998,
+ "seconds": 6.94
+}

@@ -1,0 +1,15 @@
+{
+ "key": "cd6041531ef210e2c520c20d",
+ "purpose": "match:tls.Records.Input",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You audit a Lean 4 formalization of a TLS 1.3 client against RFC 9846. You are precise and cite exact text.",
+ "prompt_chars": 6258,
+ "text": "```json\n[\n  {\"note\": 53, \"proposal\": null, \"reason\": \"Concerns version checking with read keys installed, including on compatibility CCS. Proposal 128 covers only the case where dropsCCS is false, and 132 concerns the alert choice.\"},\n  {\"note\": 54, \"proposal\": 128, \"reason\": \"Both describe rejecting an unprotected record whose legacy_record_version major byte is not 3.\"},\n  {\"note\": 55, \"proposal\": 131, \"reason\": \"Both say the 33rd consecutive skipped or empty record aborts the connection.\"},\n  {\"note\": 56, \"proposal\": 129, \"reason\": \"Both say an empty unprotected CCS is dropped instead of rejected.\"},\n  {\"note\": 57, \"proposal\": 130, \"reason\": \"Both say a valid CCS arriving before ServerHello or HelloRetryRequest, before the client's own CCS or read keys, gets unexpected_message.\"},\n  {\"note\": 58, \"proposal\": null, \"reason\": \"No proposal covers handshake reads after a closure alert.\"},\n  {\"note\": 59, \"proposal\": null, \"reason\": \"No proposal covers framing or protection checks on records received after closure.\"}\n]\n```",
+ "input_tokens": 3171,
+ "output_tokens": 855,
+ "cost_usd": 0.02123,
+ "seconds": 10.23
+}

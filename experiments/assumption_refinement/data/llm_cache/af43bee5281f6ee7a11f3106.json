@@ -1,0 +1,15 @@
+{
+ "key": "af43bee5281f6ee7a11f3106",
+ "purpose": "stage_c:CompatibilityMode:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 9748,
+ "text": "**Mandatory client rules (RFC 9846 §4.2.2, plus the cross-referenced Appendix D.4 for the dummy change_cipher_spec)**\n\n1. **Non-empty session ID in compatibility mode.** \"In compatibility mode (see Appendix E.4), this field MUST be non-empty.\" Exception: none.\n2. **Fresh 32-byte session ID when no cached session exists.** \"a client not offering a pre-TLS 1.3 session MUST generate a new 32-byte value.\" This applies in compatibility mode only. A client with no cached pre-TLS 1.3 session must send `fresh32`. Sending a cached value, which it doesn't have, or `otherNonEmpty` violates this.\n3. **Empty session ID outside compatibility mode.** \"Otherwise, it MUST be set as a zero-length list.\" \"Otherwise\" means \"not in compatibility mode.\" This overrides the non-mandatory SHOULD to echo a cached session ID, so outside compatibility mode the field must be `empty` whether or not a session is cached.\n4. **Dummy change_cipher_spec in compatibility mode.** Appendix D.4 states unconditionally that the client sends a dummy CCS record. It is placed before the second flight if no early data is offered, or after the first ClientHello if early data is offered. Either way a CCS is sent, so the early-data distinction does not change the check. Outside compatibility mode the RFC imposes no requirement, so either value conforms.\n\n**Not constraining:** The SHOULD to echo a cached session ID means `cachedValue`, `fresh32`, and `otherNonEmpty` all conform when a cache exists in compatibility mode. The client MAY abort on unsupported extensions, which is permitted behavior and not a violation. The domain has no fields for those, so they add no conditions.\n\n```lean\ndef sessionIdConforms (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    if x.hasCachedOldSession then\n      x.sessionId != .empty\n    else\n      x.sessionId == .fresh32\n  else\n    x.sessionId == .empty\n\ndef ccsConforms (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    x.sendsCcs\n  else\n    true\n\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdConforms x && ccsConforms x\n```",
+ "input_tokens": 4367,
+ "output_tokens": 4827,
+ "cost_usd": 0.00258218,
+ "seconds": 24.6
+}

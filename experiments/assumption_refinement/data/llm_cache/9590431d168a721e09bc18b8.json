@@ -1,0 +1,15 @@
+{
+ "key": "9590431d168a721e09bc18b8",
+ "purpose": "stage_c:ClientCertificate:policy-split:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16257,
+ "text": "The RFC's mandatory rules for the client's authentication flight reduce to four checks:\n\n1. **Certificate presence (§4.5.1):** The client MUST send a Certificate message if and only if the server sent a CertificateRequest. So if `requested` is false, the message must be omitted.\n2. **Empty list (§4.5.1):** If a CertificateRequest was received but no suitable certificate is available, the client MUST send a Certificate with an empty `certificate_list`. If the client sends a Certificate at all when no suitable certificate is available, the list must be empty. When a suitable certificate exists, the client may send it or continue anonymously, since §4.5.1.2 permits anonymous continuation.\n3. **CertificateVerify (§4.5.2):** The client MUST send CertificateVerify whenever the Certificate is non-empty. It must immediately follow the Certificate, and it signs with the key of the certificate just sent. So it must be sent exactly when the list is non-empty. It is not sent when the Certificate is omitted or empty.\n4. **Finished (§4.5.1):** A Finished message MUST be sent regardless of whether the Certificate is empty. Since the flight occurs in a handshake that runs to completion, `sendsFinished` must be true.\n\nThe chain-ordering, extension, and RawPublicKey rules are not represented by the domain's fields. Neither are the optional policies (SHOULD-level issuer matching, the fallback-chain MAY, and the choice between certificates), so they are left open.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- §4.5.1: Certificate is sent iff the server requested it.\n  -- If requested, it is not omitted; with no suitable certificate it must be empty.\n  let certOK : Bool :=\n    if x.requested then\n      (x.certificate != .omitted) && (x.suitable || x.certificate == .emptyList)\n    else\n      x.certificate == .omitted\n  -- §4.5.2: CertificateVerify is sent exactly when the Certificate list is non-empty.\n  let cvOK : Bool :=\n    x.sendsCertificateVerify == (x.certificate == .nonEmptyList)\n  -- §4.5.1: Finished MUST always be sent.\n  let finOK : Bool := x.sendsFinished\n  certOK && cvOK && finOK\n```",
+ "input_tokens": 6367,
+ "output_tokens": 5869,
+ "cost_usd": 0.0042077,
+ "seconds": 29.47
+}

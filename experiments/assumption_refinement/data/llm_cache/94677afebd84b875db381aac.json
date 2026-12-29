@@ -1,0 +1,15 @@
+{
+ "key": "94677afebd84b875db381aac",
+ "purpose": "stage_c:KeyShareOffer:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 12034,
+ "text": "The client rules that apply to an initial ClientHello offering key shares are:\n\n1. **Supported groups (4.3.7):** `named_group_list` has no duplicate entries. Its wire length is `<2..2^16-1>` bytes, so it holds between 1 and 32767 two-byte `NamedGroup` values, and each value fits in 16 bits.\n2. **Key shares (4.3.8):** each `KeyShareEntry` corresponds to a group in `supported_groups`. The shares appear in the same relative order as the supported groups, but may be a non-contiguous subset. Each group has at most one entry. The list may be empty, which the RFC permits. Each entry takes at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of `key_exchange`), so `client_shares<0..2^16-1>` holds at most 13107 entries. Each group also fits in 16 bits.\n3. **Extension pairing (9.2):** the domain sends both extensions with exactly these lists, so the pairing rule is satisfied by construction.\n\nThe following are not encoded because the domain cannot express them or they do not apply to this offer:\n- Key-share reuse across connections, since the domain has no notion of connections.\n- Key-exchange contents, since the domain has only group numbers.\n- HelloRetryRequest and ServerHello rules, since they do not govern a client's initial offer.\n- The `illegal_parameter` abort, which is permitted for servers, not required of clients.\n- Any SHOULD or RECOMMENDED behavior, such as the server-side ordering advice.\n\n```lean\ndef noDup : List Nat → Bool\n  | [] => true\n  | x :: xs => !(xs.contains x) && noDup xs\n\n/-- `ys` contains `xs` as a subsequence (order preserved, gaps allowed). -/\ndef isSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: xs, b :: ys => if a == b then isSubseq xs ys else isSubseq (a :: xs) ys\n\ndef allBelow16 (gs : List Nat) : Bool :=\n  gs.all (fun g => decide (g < 65536))\n\ndef S (x : KeyShareOffer) : Bool :=\n  -- supported_groups: named_group_list<2..2^16-1>, no duplicates\n  decide (1 ≤ x.supported.length) &&\n  decide (x.supported.length ≤ 32767) &&\n  noDup x.supported &&\n  allBelow16 x.supported &&\n  -- client_shares<0..2^16-1>: each entry >= 5 bytes\n  decide (x.shares.length ≤ 13107) &&\n  allBelow16 x.shares &&\n  -- each share corresponds to a supported group, in the same order, at most once\n  x.shares.all (fun g => x.supported.contains g) &&\n  noDup x.shares &&\n  isSubseq x.shares x.supported\n```\n\n```lean\n-- END OF ANSWER\n```",
+ "input_tokens": 5358,
+ "output_tokens": 5914,
+ "cost_usd": 0.00313635,
+ "seconds": 29.43
+}

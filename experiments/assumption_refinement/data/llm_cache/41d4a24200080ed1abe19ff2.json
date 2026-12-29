@@ -1,0 +1,15 @@
+{
+ "key": "41d4a24200080ed1abe19ff2",
+ "purpose": "stage_c:SecondClientHello:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20017,
+ "text": "The rules that bind the second ClientHello are:\n\n- **Unchanged fields:** The only permitted modifications are the listed ones, so `random`, `legacy_session_id`, and `cipher_suites` must be unchanged.\n- **key_share:** If the HelloRetryRequest carried `key_share`, the client MUST replace the list with a single entry for the indicated group. Otherwise the list must be unchanged.\n- **cookie:** If the HelloRetryRequest carried a cookie, the client MUST copy its contents. Otherwise no cookie may be sent.\n- **No-change abort:** A client MUST abort with `illegal_parameter` if the HelloRetryRequest would not result in any change to the ClientHello. Here that means it carried neither `key_share` nor `cookie`. A second ClientHello sent in that case violates the rule, so `S` is false. The alert is the only permitted output of an abort, so a sent ClientHello cannot satisfy it.\n- **Padding:** Adding, removing, or resizing padding is optional, so `paddingChanged` does not affect `S`. The first ClientHello had no early_data or pre_shared_key, so there is nothing to remove or update.\n\n```lean\n/-- The HelloRetryRequest changes the ClientHello only if it carried key_share or cookie.\n    Otherwise the client MUST abort with illegal_parameter, so sending a second ClientHello violates the RFC. -/\ndef hrrCausesChange (x : SecondClientHello) : Bool :=\n  x.retryHasKeyShare || x.retryHasCookie\n\n/-- If the HelloRetryRequest carried key_share, the client MUST replace the shares with\n    a single entry for the selected group. Otherwise client_shares MUST be unchanged. -/\ndef keyShareRuleOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == .singleForSelected\n  else\n    x.keyShare == .unchanged\n\n/-- If the HelloRetryRequest carried a cookie, the client MUST copy its contents.\n    Otherwise the client MUST NOT send a cookie extension. -/\ndef cookieRuleOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == .copied\n  else\n    x.cookie == .absent\n\n/-- S x = true exactly when the second ClientHello violates no mandatory rule of RFC 9846.\n    paddingChanged is unconstrained because padding changes are optional. -/\ndef S (x : SecondClientHello) : Bool :=\n  hrrCausesChange x &&\n  x.sameRandom &&\n  x.sameSessionId &&\n  x.sameSuites &&\n  keyShareRuleOk x &&\n  cookieRuleOk x\n```",
+ "input_tokens": 7951,
+ "output_tokens": 6553,
+ "cost_usd": 0.00348064,
+ "seconds": 31.87
+}

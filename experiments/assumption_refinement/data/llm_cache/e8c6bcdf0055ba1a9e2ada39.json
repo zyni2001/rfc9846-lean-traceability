@@ -1,0 +1,15 @@
+{
+ "key": "e8c6bcdf0055ba1a9e2ada39",
+ "purpose": "stage_c_repair:KeyShareOffer:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7295,
+ "text": "The earlier error came from referring to a `C.S` name that doesn't exist. `S` is now a top-level definition, and the domain structure is not repeated. The rules encoded are:\n\n1. **Key shares are a subsequence of `supported_groups`** (MUST, and MUST appear in the same order): each share's group is in the supported list, and the shares appear in the same relative order. Non-contiguous subsets and omitted preferred groups are allowed.\n2. **No duplicate groups in `client_shares`** (MUST NOT offer multiple entries for the same group).\n3. **Syntax bounds**: each `NamedGroup` is a uint16, so every group value must be below 65536. `named_group_list<2..2^16-1>` is a byte length, so it holds between 1 and 32767 groups. A `KeyShareEntry` is at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of `key_exchange`), so `client_shares<0..2^16-1>` allows at most 13107 entries.\n4. **Empty `client_shares` conforms** (MAY). Nothing else in the domain is a mandatory rule: independent key generation and non-reuse of shares are not visible in this data, and the HelloRetryRequest and ServerHello rules do not apply to a ClientHello.\n\n```lean\ndef ksSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: l, b :: m => if a == b then ksSubseq l m else ksSubseq (a :: l) m\n\ndef ksNodup : List Nat → Bool\n  | [] => true\n  | a :: l => !(l.contains a) && ksNodup l\n\ndef S (x : KeyShareOffer) : Bool :=\n  ksSubseq x.shares x.supported\n    && ksNodup x.shares\n    && x.supported.all (fun g => decide (g < 65536))\n    && x.shares.all (fun g => decide (g < 65536))\n    && decide (1 ≤ x.supported.length)\n    && decide (x.supported.length ≤ 32767)\n    && decide (x.shares.length * 5 ≤ 65535)\n```",
+ "input_tokens": 3537,
+ "output_tokens": 4527,
+ "cost_usd": 0.0029707,
+ "seconds": 23.76
+}

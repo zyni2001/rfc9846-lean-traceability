@@ -1,0 +1,15 @@
+{
+ "key": "bb4442746e664b299c25518c",
+ "purpose": "stage_c:CompatibilityMode:exceptions:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13397,
+ "text": "**Rules that apply**\n\n| # | Source | Rule | Scope and exceptions | Strength |\n|---|--------|------|----------------------|----------|\n| R1 | §4.2.2 | A client with a cached session ID from a pre-TLS 1.3 server sets `legacy_session_id` to that value. | Only when such an ID is cached, with or without compatibility mode. | SHOULD, so departing from it conforms |\n| R2 | §4.2.2, E.4 | `legacy_session_id` is non-empty. | Compatibility mode only. | MUST |\n| R3 | §4.2.2 | A client not offering a pre-TLS 1.3 session generates a new 32-byte value. | Compatibility mode only. This includes a client that has a cached ID but chooses not to offer it. | MUST |\n| R4 | §4.2.2 | Otherwise the field is zero-length. | Applies outside compatibility mode when the cached ID is not being offered. | MUST |\n| R5 | E.4 | A dummy `change_cipher_spec` is sent immediately before the second flight. | Compatibility mode, no early data. | Descriptive (\"can increase the chance…\"), not mandatory |\n| R6 | E.4, §5 | Either side can send `change_cipher_spec` at any time during the handshake. | Applies with or without compatibility mode. | Permission |\n\n**Resulting allowed session IDs**\n\n| Compatibility mode | Cached old session | Allowed values |\n|---|---|---|\n| on | yes | cached value, or fresh 32 bytes |\n| on | no | fresh 32 bytes |\n| off | yes | cached value, or empty |\n| off | no | empty |\n\n**Interpretive choices**\n- Sending the \"cached value\" when nothing is cached is not allowed. It is neither a newly generated value nor a zero-length field.\n- `otherNonEmpty` is never allowed.\n- `sendsCcs` is unconstrained. E.4 puts no MUST on the client's dummy record; its only MUST there binds the server.\n\nI have not compiled the code below in Lean.\n\n```lean\n/-- R1: offering the cached pre-TLS 1.3 session ID is possible only if one exists. -/\ndef offersCachedSession (x : CompatibilityMode) : Bool :=\n  x.hasCachedOldSession && x.sessionId == .cachedValue\n\n/-- R2–R4: legacy_session_id when the cached session is not offered\n    (R1 is only a SHOULD, so not offering it is permitted). -/\ndef sessionIdOk (x : CompatibilityMode) : Bool :=\n  if offersCachedSession x then\n    true\n  else if x.compatMode then\n    x.sessionId == .fresh32      -- R2, R3\n  else\n    x.sessionId == .empty        -- R4\n\n/-- R5, R6: no mandatory rule restricts whether the client sends the dummy CCS. -/\ndef ccsOk (_x : CompatibilityMode) : Bool := true\n\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdOk x && ccsOk x\n```",
+ "input_tokens": 5490,
+ "output_tokens": 2009,
+ "cost_usd": 0.042046,
+ "seconds": 15.82
+}

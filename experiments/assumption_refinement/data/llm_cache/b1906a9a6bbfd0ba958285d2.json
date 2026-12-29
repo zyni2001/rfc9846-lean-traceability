@@ -1,0 +1,15 @@
+{
+ "key": "b1906a9a6bbfd0ba958285d2",
+ "purpose": "stage_c:SecondClientHello:weaken-strengthen:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20115,
+ "text": "The definition follows the \"same ClientHello without modification, except as follows\" rule in §4.2.2, together with the specific MUSTs in §4.2.4, §4.3.2 and §4.3.8.\n\n- **Unchanged fields:** `random`, `legacy_session_id` and `cipher_suites` must stay the same. The only exception that could touch the offered suites concerns PSKs, and none were offered here. It removes PSK entries, not cipher suites.\n- **Key share:** if the HelloRetryRequest has `key_share`, the list must be replaced by a single new entry for the selected group. Otherwise it must be unchanged.\n- **Cookie:** if a cookie was provided, its contents must be copied. If none was provided, adding one is a modification the RFC does not allow.\n- **Padding:** adding, removing or resizing it is always permitted.\n- **No-change retry:** a HelloRetryRequest with neither `key_share` nor `cookie` would change nothing that is required. The client MUST then abort with `illegal_parameter`, so sending a second ClientHello is rejected. The domain's \"valid HelloRetryRequest\" premise should already exclude this case. A padding change alone is treated as not making such a request valid, which is my reading of §4.2.4.\n\n```lean\n/-- The HelloRetryRequest calls for some change. Otherwise the client MUST abort\n    rather than send a second ClientHello (§4.2.4). -/\ndef retryCausesChange (x : SecondClientHello) : Bool :=\n  x.retryHasKeyShare || x.retryHasCookie\n\n/-- §4.2.2 / §4.3.8: replace the shares exactly when the retry had key_share. -/\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == .singleForSelected\n  else\n    x.keyShare == .unchanged\n\n/-- §4.2.2 / §4.3.2: copy the cookie if one was provided, else send none. -/\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == .copied\n  else\n    x.cookie == .absent\n\n/-- `paddingChanged` is unconstrained, since §4.2.2 permits any padding change. -/\ndef S (x : SecondClientHello) : Bool :=\n  retryCausesChange x &&\n  x.sameRandom &&\n  x.sameSessionId &&\n  x.sameSuites &&\n  keyShareOk x &&\n  cookieOk x\n```",
+ "input_tokens": 7931,
+ "output_tokens": 1674,
+ "cost_usd": 0.04846,
+ "seconds": 14.9
+}

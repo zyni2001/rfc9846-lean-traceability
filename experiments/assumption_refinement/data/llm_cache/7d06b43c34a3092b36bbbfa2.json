@@ -1,0 +1,15 @@
+{
+ "key": "7d06b43c34a3092b36bbbfa2",
+ "purpose": "stage_c:CcsReceive:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15635,
+ "text": "The rule depends on whether the record is a droppable compatibility record.\n\n**Droppable record.** This is an unprotected record with the single byte `0x01` that arrives after the first ClientHello and before the server's Finished. Section 5 says the client MUST drop it without further processing, so only `drops` conforms. This applies both before and after the ServerHello.\n\n**Every other case** requires an abort with `unexpected_message`:\n- **Protected record or different value, before the server's Finished:** Section 5 says the client MUST abort the handshake with that alert.\n- **Any change_cipher_spec after the server's Finished:** it MUST be treated as an unexpected record type, which means terminating with `unexpected_message`.\n\n**What counts as aborting \"with\" that alert.** Section 6.2 says the alert MUST be `unexpected_message` if any alert is sent. Sending an alert at all is only a SHOULD. So `abortUnexpectedMessage` and `abortNoAlert` conform, while `abortOtherAlert` does not.\n\nThe domain allows a protected record while the client is still awaiting the ServerHello. I apply the protected-record rule to it as written.\n\n```lean\n/-- The record is the compatibility-mode record that Section 5 says MUST be dropped:\n    unprotected, single byte 0x01, received before the server's Finished\n    (the client has already sent its first ClientHello). -/\ndef mustDrop (x : CcsReceive) : Bool :=\n  (x.phase != .afterServerFinished) && !x.isProtected && x.singleByteOne\n\n/-- \"Abort/terminate with an unexpected_message alert\": if any alert is sent it\n    MUST be unexpected_message; sending no alert departs only from a SHOULD (§6.2). -/\ndef abortsWithUnexpectedMessage (r : CcsReceive.Reaction) : Bool :=\n  r == .abortUnexpectedMessage || r == .abortNoAlert\n\ndef S (x : CcsReceive) : Bool :=\n  if mustDrop x then\n    x.reaction == .drops\n  else\n    abortsWithUnexpectedMessage x.reaction\n```",
+ "input_tokens": 6134,
+ "output_tokens": 1292,
+ "cost_usd": 0.0158655,
+ "seconds": 12.09
+}

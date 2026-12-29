@@ -1,0 +1,15 @@
+{
+ "key": "a437d348939c1934d785cb88",
+ "purpose": "stage_c:KeyShareOffer:assume-guarantee:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7039,
+ "text": "**Assumptions and guarantees.** The domain fixes the situation: the client sends an initial ClientHello whose `supported_groups` and `client_shares` are the given lists. Each assumption below is a triggering situation, and each guarantee is the client's mandatory obligation in it.\n\n1. **Nonempty `client_shares`.** The client MUST send a KeyShareEntry only for a group listed in `supported_groups`. Each share's group must be a member of `supported`.\n2. **Nonempty `client_shares`.** Each KeyShareEntry MUST appear in the same order as its group in `supported_groups`. The shares must therefore form an order-preserving subsequence of `supported`. This subsequence form is non-contiguous and may omit the most preferred groups, which the RFC permits.\n3. **Any `client_shares`, including empty.** The client MUST NOT offer multiple KeyShareEntry values for the same group, so the share groups must be pairwise distinct.\n\nThe empty list is explicitly allowed by the MAY clause, so when `client_shares` is empty, the first two guarantees hold vacuously and the client incurs no obligation. The RFC's \"MUST abort with illegal_parameter\" applies to the server's checks and the client's HelloRetryRequest handling, not to this offer, so it is not encoded. The MUST that key_exchange values be generated independently is not observable in this domain, so it is not encoded either.\n\n```lean\ndef kso_subseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | x :: xs, y :: ys => if x == y then kso_subseq xs ys else kso_subseq (x :: xs) ys\n\ndef kso_nodup : List Nat → Bool\n  | [] => true\n  | x :: xs => !(xs.contains x) && kso_nodup xs\n\ndef kso_impl (p q : Bool) : Bool := !p || q\n\ndef S (x : KeyShareOffer) : Bool :=\n  kso_impl (!x.shares.isEmpty) (x.shares.all (fun g => x.supported.contains g)) &&\n  kso_impl (!x.shares.isEmpty) (kso_subseq x.shares x.supported) &&\n  kso_impl true (kso_nodup x.shares)\n```",
+ "input_tokens": 3444,
+ "output_tokens": 3601,
+ "cost_usd": 0.0024891,
+ "seconds": 20.08
+}

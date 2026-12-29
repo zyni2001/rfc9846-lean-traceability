@@ -1,0 +1,15 @@
+{
+ "key": "1f4ef991a2b08fa04c97c3f5",
+ "purpose": "stage_e_refine:ProtectedRecord",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22588,
+ "text": "## Assumptions and guarantees\n\nBoth rules apply to a record that deprotected successfully on an established connection, with `TLSCiphertext.length` within its limit.\n\n1. **Zero-length Handshake or Alert content.** Assumption: `contentLength = 0` and `type` is `handshake` or `alert`. Guarantee: the client does not pass the record on. Section 5.1 says the receiver \"MUST terminate the connection with an 'unexpected_message' alert.\" Under Section 6.2, \"terminate the connection with an X alert\" means the client MUST send X if it sends any alert. Sending no alert is therefore also allowed. The reaction must be `abortUnexpectedMessage` or `abortNoAlert`.\n\n2. **Inner plaintext above 2^14 + 1.** Assumption: `contentLength + 1 + paddingLength > 2^14 + 1`. Section 5.4 states a syntax bound: \"the full encoded TLSInnerPlaintext MUST NOT exceed 2^14 + 1 octets.\" Section 6.2 says a fatal error requires the client to close the connection without further data. The RFC does not name a specific alert for this case. Sending `record_overflow` is the appropriate choice, but it is only a SHOULD. Any alert or no alert therefore conforms. The one forbidden reaction is passing the content on (`accepts`).\n\nThe previous rule required `abortRecordOverflow` or `abortNoAlert` for overflow. That was too narrow, because it treated the SHOULD-level choice of alert as mandatory. The corrected rule requires only that the client not accept the record. Both counterexamples are now consistent with the rule, and the zero-length rule is unchanged.\n\nChecking the counterexample: `16383 + 1 + 2 = 16386 > 16385`, and the reaction `abortUnexpectedMessage` is not `accepts`, so `S` returns `true`.\n\n```lean\ndef isZeroLengthHandshakeOrAlert (x : ProtectedRecord) : Bool :=\n  x.contentLength == 0 &&\n    (x.type == ProtectedRecord.Type_.handshake ||\n     x.type == ProtectedRecord.Type_.alert)\n\ndef exceedsInnerPlaintextLimit (x : ProtectedRecord) : Bool :=\n  decide (x.contentLength + 1 + x.paddingLength > 2 ^ 14 + 1)\n\ndef S (x : ProtectedRecord) : Bool :=\n  ((!(isZeroLengthHandshakeOrAlert x)) ||\n     (x.reaction == ProtectedRecord.Reaction.abortUnexpectedMessage ||\n      x.reaction == ProtectedRecord.Reaction.abortNoAlert)) &&\n  ((!(exceedsInnerPlaintextLimit x)) ||\n     (x.reaction != ProtectedRecord.Reaction.accepts))\n```",
+ "input_tokens": 8838,
+ "output_tokens": 7187,
+ "cost_usd": 0.0053609,
+ "seconds": 34.38
+}

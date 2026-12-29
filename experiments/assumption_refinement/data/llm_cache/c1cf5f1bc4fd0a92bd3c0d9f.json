@@ -1,0 +1,15 @@
+{
+ "key": "c1cf5f1bc4fd0a92bd3c0d9f",
+ "purpose": "stage_c:CompatibilityMode:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13306,
+ "text": "The rules below come from the `legacy_session_id` paragraph of §4.2.2, with Appendix E.4 and §5 for the dummy record.\n\n**Session ID in compatibility mode**\n- The field MUST be non-empty.\n- A client that is not offering the cached pre-TLS 1.3 session MUST generate a new 32-byte value.\n- Sending the cached value is therefore allowed when such a session exists.\n- Sending a fresh 32-byte value despite having a cached session only departs from a SHOULD, so it conforms.\n- An empty or other non-empty value violates a MUST.\n\n**Session ID outside compatibility mode**\n- A client with a cached session SHOULD send its ID, so both the cached value and an empty field conform.\n- Otherwise the field MUST be zero length.\n\n**Impossible combination**\n- `cachedValue` with no cached session is treated as non-conforming. The value sent cannot be a cached ID, and it is not known to be a newly generated one.\n\n**Dummy `change_cipher_spec`**\n- This is an interpretive choice: `sendsCcs` is unconstrained.\n- E.4 presents the client's record as a way implementations \"can increase the chance\" of getting through middleboxes, with no MUST. The only MUST about this record in E.4 applies to the server.\n- E.4 also says either side can send the record at any time during the handshake, so sending it outside compatibility mode is permitted.\n\nI have not compiled the code.\n\n```lean\n/-- legacy_session_id rules of RFC 9846 §4.2.2 (with Appendix E.4). -/\ndef sessionIdConforms (x : CompatibilityMode) : Bool :=\n  match x.sessionId with\n  -- Compatibility mode: MUST be non-empty. Otherwise zero length is correct\n  -- (with a cached session, omitting it only departs from a SHOULD).\n  | .empty => !x.compatMode\n  -- The cached ID (SHOULD) is possible only if such a session exists.\n  | .cachedValue => x.hasCachedOldSession\n  -- A newly generated 32-byte value is allowed only in compatibility mode.\n  | .fresh32 => x.compatMode\n  -- Neither the cached ID, a new 32-byte value, nor zero length.\n  | .otherNonEmpty => false\n\n/-- The client's dummy change_cipher_spec is not subject to any mandatory rule:\n    E.4 describes it without a MUST, and it may be sent at any time during the\n    handshake. -/\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdConforms x\n```",
+ "input_tokens": 5468,
+ "output_tokens": 1879,
+ "cost_usd": 0.0216767,
+ "seconds": 16.01
+}

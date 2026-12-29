@@ -1,0 +1,15 @@
+{
+ "key": "f31601bdbad6b55858d83507",
+ "purpose": "stage_c:ServerHelloChecks:policy-split:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24896,
+ "text": "The RFC imposes three kinds of mandatory client behavior on this ServerHello:\n\n- **Illegal parameter.** The client MUST abort with `illegal_parameter` if the `supported_versions` value is an unoffered or pre-1.3 version (4.3.1), if the legacy_session_id_echo does not match (4.2.3), or if the cipher suite was not offered (4.2.3). It also MUST abort with `illegal_parameter` if a TLS 1.3 ServerHello has a nonzero compression method (4.2.3).\n- **Protocol version.** The client MUST abort with `protocol_version` if the chosen version is not supported (E.1). This covers an absent extension, which means the server negotiated TLS 1.2 or earlier, and an unoffered or pre-1.3 value. It also covers a TLS 1.3 ServerHello whose legacy_version is not 0x0303 (4.2.3).\n- **Alert form.** Per 6.2, \"abort with an X alert\" means the client MUST send X if it sends any alert. So sending no alert is allowed. Sending a different alert is not. When two different specific alerts are both required, only sending no alert conforms.\n\nInterpretive choices:\n\n- A `version = other` value triggers both `illegal_parameter` (4.3.1) and `protocol_version` (E.1), so only \"no alert\" conforms.\n- `groupShared` is left unconstrained. The \"same group\" text in 4.3.8 describes the server's message, and the only client-side group check is for HelloRetryRequest, which is out of scope.\n- When `supported_versions` is present, `legacy_version` is used only for the TLS 1.3 check in 4.2.3. I read it as a mandatory check and not as ignored for the whole handshake.\n- If no abort is mandated, every reaction conforms, because the RFC does not require a client to continue.\n\n```lean\n/-- Some mandatory rule requires an illegal_parameter alert (4.3.1, 4.2.3). -/\ndef needsIllegalParameter (x : ServerHelloChecks) : Bool :=\n  x.version == .other\n  || (x.version == .tls13 && x.compressionZero == false)\n  || x.echoMatches == false\n  || x.suiteOffered == false\n\n/-- Some mandatory rule requires a protocol_version alert (E.1, 4.2.3). -/\ndef needsProtocolVersion (x : ServerHelloChecks) : Bool :=\n  x.version == .absent\n  || x.version == .other\n  || (x.version == .tls13 && x.legacyVersion != .v0303)\n\ndef S (x : ServerHelloChecks) : Bool :=\n  let mustIllegal := needsIllegalParameter x\n  let mustProtocol := needsProtocolVersion x\n  if !(mustIllegal || mustProtocol) then true\n  else match x.reaction with\n    | .continues => false\n    | .abortNoAlert => true\n    | .abortIllegalParameter => !mustProtocol\n    | .abortProtocolVersion => !mustIllegal\n    | .abortOtherAlert => false\n```",
+ "input_tokens": 9619,
+ "output_tokens": 13425,
+ "cost_usd": 0.006933889999999999,
+ "seconds": 60.24
+}

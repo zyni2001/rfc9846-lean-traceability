@@ -1,0 +1,15 @@
+{
+ "key": "541c48d633e2571940e15e5c",
+ "purpose": "stage_c:HelloExtensions:weaken-strengthen:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4432,
+ "text": "The check covers the RFC's mandatory ClientHello rules that the domain's flags can express:\n\n- **supported_versions**: the RFC says it is REQUIRED for all ClientHello messages, so `supportedVersions` must hold.\n- **Duplicate types**: \"There MUST NOT be more than one extension of the same type,\" so `duplicateType` is a violation.\n- **PSK-less hellos**: if `pre_shared_key` is absent, the client MUST include `signature_algorithms` and `supported_groups`. A PSK hello is exempt from this rule.\n- **Groups/shares**: `supported_groups` and `key_share` must be present together (\"vice versa\"). An empty share list is allowed, so the flags are only compared, not checked for content.\n- **PSK modes**: a client offering `pre_shared_key` MUST also send `psk_key_exchange_modes`. Sending `psk_key_exchange_modes` alone is not prohibited.\n- **Position**: `pre_shared_key` MUST be the last extension, so `preSharedKey && pskNotLast` is a violation. I guard with `preSharedKey` because `pskNotLast` is only meaningful when the extension is present.\n\nThe `server_name` requirement concerns implementation support and server behavior, and the domain has no field for it, so it is not encoded. The domain also has no field for the PSK key-exchange mode, so the RFC's \"REQUIRED for DHE or ECDHE\" rules for `supported_groups` in PSK hellos cannot be decided. I leave those cases permitted, since a flag-based check cannot tell whether such a hello uses DHE.\n\nWeakening/strengthening pass: the PSK exemption and the `pskNotLast` guard avoid rejecting permitted hellos, and the explicit `preSharedKey`-dependent clauses keep the mandatory rules from being missed.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  x.supportedVersions &&\n  !x.duplicateType &&\n  (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n  (x.supportedGroups == x.keyShare) &&\n  (!x.preSharedKey || x.pskModes) &&\n  !(x.preSharedKey && x.pskNotLast)\n```",
+ "input_tokens": 2654,
+ "output_tokens": 4761,
+ "cost_usd": 0.0029111,
+ "seconds": 23.87
+}

@@ -1,0 +1,15 @@
+{
+ "key": "581116f879d00a1719fa386b",
+ "purpose": "document:tls.Config",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You audit a Lean 4 formalization of a TLS 1.3 client against RFC 9846. You are precise and cite exact text.",
+ "prompt_chars": 15186,
+ "text": "None of the four is stated by an \"Unspecified in RFC 9846\" or \"OpenSSL deviates from RFC 9846\" comment, so none is \"annotated\". I judged \"valid\" against the quotations as given and did not check them against the RFC text.\n\n```json\n[\n  {\n    \"id\": 34,\n    \"status\": \"comment\",\n    \"evidence\": \"Some groups, each supported.\",\n    \"valid\": true,\n    \"reason\": \"The comment at tls.Config:45 states that the group list is non-empty, which rules out a PSK-only configuration even though the quotation introduces several key exchange modes (a limit on optional functionality, not by itself a protocol violation).\"\n  },\n  {\n    \"id\": 35,\n    \"status\": \"report-scope\",\n    \"evidence\": \"Fixed Configuration: The client uses a fixed configuration that represents common practical usage: TLS 1.3 only, X25519MLKEM768 and X25519 key exchange, RSA certificates, OpenSSL's default cipher suites, and standard certificate and hostname verification.\",\n    \"valid\": true,\n    \"reason\": \"The declared fixed configuration is certificate-based with asymmetric key exchange and includes no PSK or early data, although it does not name them, and tls.Messages:21 (\\\"The client keeps no ticket.\\\") states only the resumption-ticket part.\"\n  },\n  {\n    \"id\": 36,\n    \"status\": \"undocumented\",\n    \"evidence\": \"\",\n    \"valid\": true,\n    \"reason\": \"No supplied comment or report passage mentions client authentication or client credentials, so the missing field is a real limit on an optional feature that is not stated.\"\n  },\n  {\n    \"id\": 37,\n    \"status\": \"comment\",\n    \"evidence\": \"The trust anchors, each a certificate in DER (RFC 5937 §2).\",\n    \"valid\": true,\n    \"reason\": \"The comment at tls.Config:41 states that anchors are DER certificates, so a raw public key cannot be pinned, although RFC 7250 support is optional according to the conditional wording of the quotation.\"\n  }\n]\n```\n\n**Judgment calls to review:**\n- **35 and 36:** Both rest on what the report leaves out. I counted 35 as in scope because the listed key exchange and certificate choices describe a non-PSK handshake. Those choices say nothing either way about client credentials, so I left 36 undocumented. If your rule is that anything outside the fixed configuration is out of scope, 36 becomes \"report-scope\". If the report must name the excluded feature, 35 becomes \"undocumented\", since the ticket comment covers only part of it.\n- **\"valid\":** `true` means the restriction is real relative to the quoted text. It does not mean the client violates a MUST requirement.",
+ "input_tokens": 6700,
+ "output_tokens": 3333,
+ "cost_usd": 0.060126,
+ "seconds": 26.29
+}

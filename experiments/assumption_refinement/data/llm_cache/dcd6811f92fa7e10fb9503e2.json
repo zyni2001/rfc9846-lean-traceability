@@ -1,0 +1,15 @@
+{
+ "key": "dcd6811f92fa7e10fb9503e2",
+ "purpose": "stage_c:SignatureCheck:exceptions:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6620,
+ "text": "## Rules for the client\n\n1. **Receiver verification (§4.4.3):** The receiver MUST verify the signature. The content covered is the transcript hash, and verification uses the end-entity public key.\n2. **Failure alert (§4.4.3):** If verification fails, the receiver MUST terminate the handshake with a `decrypt_error` alert. Any other alert, or no alert, violates this rule.\n3. **Key compatibility (§4.4.3):** The signature algorithm MUST be compatible with the end-entity key. A signature that does not fit the key cannot verify.\n4. **SHA-1 (§4.4.3):** SHA-1 MUST NOT be used in CertificateVerify, and SHA-1 schemes are not valid for CertificateVerify.\n5. **SHA-2 RSASSA-PKCS1-v1_5 (§4.2.3):** These values \"are not defined for use in signed TLS handshake messages.\" They may appear in `signature_algorithms` for TLS 1.2 compatibility, but they are not valid for CertificateVerify. Offering them is allowed; signing with them is not.\n6. **Offered scheme (§4.4.3, server rule):** The server's algorithm MUST be one offered in the client's `signature_algorithms` extension, unless no valid certificate chain can be produced without unsupported algorithms (§4.3.3). The record does not carry that exception, so it is not assumed. Accepting an unoffered scheme therefore violates the rule. Any abort, whether with a fatal alert or without one, conforms.\n7. **Permitted behavior:** Aborting a valid, offered signature is not a violation of any mandatory rule, so it conforms.\n\n**Encoding:** A signature is *valid* when it verifies, fits the key, and uses the `modern` scheme. Every invalid signature must produce `abortDecryptError`. An unoffered scheme must not be accepted.\n\n```lean\n-- A CertificateVerify is valid only if it verifies, fits the key, and uses a\n-- scheme defined for CertificateVerify. SHA-1 schemes are invalid (§4.4.3),\n-- and RSASSA-PKCS1-v1_5 SHA-2 schemes are \"not defined for use in signed TLS\n-- handshake messages\" (§4.2.3).\ndef sigValid (x : SignatureCheck) : Bool :=\n  x.verifies && x.fitsKey && (x.scheme == SignatureCheck.Scheme.modern)\n\ndef S (x : SignatureCheck) : Bool :=\n  -- Verification rule: if the signature is not valid, the client MUST\n  -- terminate with decrypt_error (§4.4.3).\n  (sigValid x || x.reaction == SignatureCheck.Reaction.abortDecryptError)\n  &&\n  -- Offered-scheme rule: an unoffered scheme must not be accepted\n  -- (§4.4.3, exception from §4.3.3 not witnessed by the record).\n  (x.offered || x.reaction != SignatureCheck.Reaction.accepts)\n```",
+ "input_tokens": 3297,
+ "output_tokens": 10908,
+ "cost_usd": 0.005612739999999999,
+ "seconds": 50.37
+}

@@ -1,0 +1,15 @@
+{
+ "key": "f651bac98dc580d3fb91c95b",
+ "purpose": "stage_e_refine:AlertReceive",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16583,
+ "text": "The three counterexamples come from two rules the RFC states.\n\n**Error alerts (Section 6, 6.2).** Alerts listed in Section 6.2 and unknown alert codes \"MUST be treated as error alerts\" regardless of AlertLevel. Section 6.2 says an error alert means the receiver must not allow further data to be sent or received, so only `errorClose` conforms. The level is ignored, since Section 6 says the \"level\" field \"can safely be ignored\" in TLS 1.3. This fixes the first, second, and third counterexamples. The fix is the rule for error alerts, not a special case for those points.\n\n**Closure alerts (Section 6.1).** Section 6.1 defines two classes, closure alerts and error alerts. Closure alerts are `close_notify` and `user_canceled`. The RFC requires that \"any data received after a closure alert has been received MUST be ignored.\" A client that keeps reading and delivering data (`keepsReading`) violates this. Ending the data stream (`endOfData`) or closing as failed (`errorClose`) departs only from SHOULD clauses, so it conforms. The `user_canceled` SHOULD to keep reading until `close_notify` does not override the MUST, so the same rule applies to both closure alerts. This is a change from the previous definition, which accepted any reaction to `user_canceled`.\n\n```lean\n/-- Section 6.1 closure alerts (close_notify, user_canceled): data received after\n    a closure alert MUST be ignored, so the client may not keep reading and\n    delivering data. Section 6.2 alerts and unknown codes MUST be treated as\n    error alerts, so the only conforming reaction is errorClose. AlertLevel is\n    ignored, since the RFC says the level \"can safely be ignored\" in TLS 1.3.\n    SHOULD and RECOMMENDED departures are not violations. -/\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify | .userCanceled => x.reaction != .keepsReading\n  | .listedError | .unknownCode  => x.reaction == .errorClose\n```",
+ "input_tokens": 6435,
+ "output_tokens": 8505,
+ "cost_usd": 0.004442239999999999,
+ "seconds": 37.6
+}

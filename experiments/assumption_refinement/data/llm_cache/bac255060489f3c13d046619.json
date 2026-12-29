@@ -1,0 +1,15 @@
+{
+ "key": "bac255060489f3c13d046619",
+ "purpose": "stage_c:SignatureOffer:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16566,
+ "text": "The formalization checks three mandatory rules from RFC 9846:\n\n1. **Syntax bound (Section 4.3.3):** `supported_signature_algorithms<2..2^16-2>` bounds the vector's length in octets. Each entry is 2 octets, so the entry count `n` must satisfy `2 ≤ 2n ≤ 2^16 - 2`.\n2. **Category 3 is forbidden:** MD5, SHA-224, and DSA \"MUST NOT be offered or negotiated by any implementation.\"\n3. **Legacy ordering (Section 4.3.3):** SHA-1 (category 2) may appear only for backward compatibility, and \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms).\" So no category 0 or 1 entry may follow a category 2 entry. Offering category 1 at all is permitted, and the SHOULD NOT on negotiating legacy algorithms is not a mandatory rule, so neither affects the result.\n\nCategories outside 0 to 3 do not appear in the domain, so the definition treats them as non-conforming.\n\n```lean\n/-- Octet-length bound of `supported_signature_algorithms<2..2^16-2>`.\n    Each SignatureScheme is 2 octets, so the byte length is `2 * n`. -/\ndef wireBytesOK (l : List Nat) : Bool :=\n  decide (2 ≤ 2 * l.length) && decide (2 * l.length ≤ 2 ^ 16 - 2)\n\n/-- Walks the category list in wire order. `seen` records whether a\n    category-2 (legacy SHA-1) entry has already appeared.\n    Category 0 or 1 after a legacy entry violates the lowest-priority rule.\n    Category 3 (MUST NOT be offered) and any unknown category fail. -/\ndef legacyLast : Bool → List Nat → Bool\n  | _, [] => true\n  | seen, c :: cs =>\n    if c == 0 || c == 1 then (!seen) && legacyLast seen cs\n    else if c == 2 then legacyLast true cs\n    else false\n\n/-- `S x = true` exactly when the client's signature_algorithms offer\n    violates no mandatory rule of RFC 9846 Section 4.3.3. -/\ndef S (x : SignatureOffer) : Bool :=\n  wireBytesOK x.schemes && legacyLast false x.schemes\n```",
+ "input_tokens": 7053,
+ "output_tokens": 3372,
+ "cost_usd": 0.0018813499999999997,
+ "seconds": 17.72
+}

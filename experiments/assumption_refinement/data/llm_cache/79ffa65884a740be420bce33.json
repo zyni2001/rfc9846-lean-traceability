@@ -1,0 +1,15 @@
+{
+ "key": "79ffa65884a740be420bce33",
+ "purpose": "stage_c:HelloAfterRetry:exceptions:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5190,
+ "text": "## Rules\n\n1. **Cipher suite (RFC 8446 §4.2.4).** The client MUST check that the ServerHello cipher suite equals the HelloRetryRequest's, and otherwise MUST abort with an `illegal_parameter` alert. The same section says a suite that was not offered also requires an abort. Both cases are covered by the `illegal_parameter` rule, so a mismatch requires `abortIllegalParameter`.\n\n2. **Key-share group (RFC 8446 §4.2.8, cross-referenced from §4.2.4).** The domain field `groupMatches` already encodes the two group conditions: if the HelloRetryRequest had a key_share, the server's group must equal `selected_group`; if it had none, the group must be one the client sent a share for. A failure requires an `illegal_parameter` abort. `retryHadKeyShare` only selects which condition applies, so it is already captured by `groupMatches` and adds no separate rule.\n\n3. **Scope and exceptions.**\n   - The abort must be specifically `illegal_parameter`. `abortOtherAlert` (for example `unexpected_message`) and `abortNoAlert` (no alert) do not satisfy it.\n   - The RFC requires no mandatory reaction when both conditions hold. Continuing conforms, and so does any other reaction the RFC leaves open. Aborting on a valid ServerHello is not prohibited by these rules.\n   - Violating a SHOULD (such as the pre-shared-key hash guidance in §4.2.4) is not a violation.\n\nSo `S x` is false exactly when the suite or group does not match and the reaction is not `abortIllegalParameter`.\n\n```lean\n/-- True when the RFC mandates an abort with an illegal_parameter alert:\n    the cipher suite differs from the HelloRetryRequest's (RFC 8446 §4.2.4),\n    or the key-share group fails the §4.2.8 check (captured by groupMatches). -/\ndef mustAbortIllegalParameter (x : HelloAfterRetry) : Bool :=\n  !x.suiteMatches || !x.groupMatches\n\n/-- S x = true iff the client's behavior violates no mandatory rule. -/\ndef S (x : HelloAfterRetry) : Bool :=\n  !(mustAbortIllegalParameter x &&\n    !(x.reaction == HelloAfterRetry.Reaction.abortIllegalParameter))\n```",
+ "input_tokens": 2860,
+ "output_tokens": 8278,
+ "cost_usd": 0.00429223,
+ "seconds": 38.65
+}

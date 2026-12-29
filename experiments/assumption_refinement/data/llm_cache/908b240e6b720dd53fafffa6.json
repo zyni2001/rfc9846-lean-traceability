@@ -1,0 +1,15 @@
+{
+ "key": "908b240e6b720dd53fafffa6",
+ "purpose": "stage_c:HelloAfterRetry:assume-guarantee:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22577,
+ "text": "**Assumptions and guarantees**\n\n1. **Cipher suite mismatch.** If `suiteMatches = false`, the ServerHello cipher suite differs from the HelloRetryRequest's. Section 4.2.3 says the client MUST abort with an `illegal_parameter` alert. Section 6.2 says \"abort ... with an X alert\" means the client MUST send X *if it sends any alert*, so sending no alert also conforms. The client must therefore abort with `abortIllegalParameter` or `abortNoAlert`.\n\n2. **HRR key_share group mismatch.** If `retryHadKeyShare = true` and `groupMatches = false`, the ServerHello's group differs from the HRR's `selected_group`. Section 4.3.8 says the client MUST abort with `illegal_parameter`, with the same alert rule as above.\n\n3. **No mandated reaction otherwise.** When the HRR had no key_share, the RFC states no client-side abort requirement for the group check. The same holds when all checks pass. The RFC does not require the client to continue, so the formalization imposes no constraint there.\n\n```lean\ndef illegalParamAbortOk (r : HelloAfterRetry.Reaction) : Bool :=\n  r == .abortIllegalParameter || r == .abortNoAlert\n\ndef S (x : HelloAfterRetry) : Bool :=\n  -- Assumption: suiteMatches = false  =>  Guarantee: abort with illegal_parameter (or no alert, per RFC 6.2)\n  let suiteOk : Bool := x.suiteMatches || illegalParamAbortOk x.reaction\n  -- Assumption: retryHadKeyShare ∧ ¬groupMatches  =>  Guarantee: same abort requirement\n  let groupOk : Bool := !(x.retryHadKeyShare && !x.groupMatches) || illegalParamAbortOk x.reaction\n  suiteOk && groupOk\n```",
+ "input_tokens": 8807,
+ "output_tokens": 5335,
+ "cost_usd": 0.00288058,
+ "seconds": 26.0
+}

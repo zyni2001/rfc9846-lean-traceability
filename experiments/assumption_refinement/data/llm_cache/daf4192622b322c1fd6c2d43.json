@@ -1,0 +1,15 @@
+{
+ "key": "daf4192622b322c1fd6c2d43",
+ "purpose": "stage_c:SignatureCheck:exceptions:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24570,
+ "text": "**Rules bearing on the client's reaction to a CertificateVerify:**\n\n1. **Verify (§4.5.2).** The receiver MUST verify the signature. No exception.\n2. **Failure gives decrypt_error (§4.5.2, §6.2).** If verification fails, the receiver MUST terminate with `decrypt_error`. §6.2 says \"terminate the connection with an X alert\" means the implementation MUST send X *if it sends any alert*. So sending no alert also conforms. Sending any other alert does not.\n3. **Incompatible key (§4.5.2, §4.3.3).** The signature algorithm MUST be compatible with the key in the sender's end-entity certificate. This binds the sender, but an incompatible key cannot verify, so the signature is invalid and rule 2 applies.\n4. **SHA-1 is never valid in CertificateVerify (§4.5.2, §4.3.3).** SHA-1 MUST NOT be used in CertificateVerify signatures, and the legacy SHA-1 schemes are \"not valid for CertificateVerify signatures.\" The client therefore must not accept such a signature. The RFC names no specific alert here, so I map it to the §6 rule that a syntactically correct but semantically invalid message MUST produce `illegal_parameter`. Sending no alert also conforms.\n5. **Offered scheme (§4.3.3).** The MUST that the scheme was offered binds the server, with an exception for when no valid chain can be built otherwise. It imposes no client reaction, so it does not constrain S.\n6. **SHOULD / MAY items.** SHOULD NOT negotiate legacy schemes and the alert SHOULDs are not mandatory, so they do not constrain S.\n\n**Encoding:** A signature is valid when it verifies and fits the key. A SHA-1 scheme is never valid here. If the scheme is SHA-1, the reaction must be `abortIllegalParameter` or `abortNoAlert`. Otherwise, a valid signature is unconstrained by this section. An invalid signature requires `abortDecryptError` or `abortNoAlert`.\n\n```lean\ndef S (x : SignatureCheck) : Bool :=\n  if x.scheme == .sha1Legacy then\n    (x.reaction == .abortIllegalParameter) || (x.reaction == .abortNoAlert)\n  else if x.verifies && x.fitsKey then\n    true\n  else\n    (x.reaction == .abortDecryptError) || (x.reaction == .abortNoAlert)\n```",
+ "input_tokens": 9605,
+ "output_tokens": 6574,
+ "cost_usd": 0.0052078,
+ "seconds": 32.46
+}

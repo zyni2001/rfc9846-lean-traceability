@@ -1,0 +1,15 @@
+{
+ "key": "32b975c6c903ea4e1c2a903d",
+ "purpose": "stage_c:ServerHelloChecks:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8544,
+ "text": "**Rules checked (RFC 9846 §4.2.3 plus the cross-referenced §4.1.3, §4.2.1, §4.2.8, and §6.2):**\n\n1. **legacy_version (§4.2.3):** A client receiving a TLS 1.3 ServerHello with legacy_version ≠ 0x0303 MUST abort with `protocol_version`. \"TLS 1.3 ServerHello\" means supported_versions selects 0x0304 (§4.2.3 requires this extension in every TLS 1.3 ServerHello).\n2. **Selected version (§4.2.1, §4.1.3):** A selected version the client did not offer, or a missing supported_versions extension (not a TLS 1.3 ServerHello, and a TLS 1.3-only client cannot accept a lower version), MUST abort with `protocol_version`.\n3. **legacy_session_id_echo (§4.2.3):** A mismatch MUST abort with `illegal_parameter`. No scope exclusion applies.\n4. **cipher_suite (§4.2.3):** An unoffered suite MUST abort with `illegal_parameter`.\n5. **legacy_compression_method (§4.2.3):** For a TLS 1.3 ServerHello, a value other than 0 MUST abort with `illegal_parameter`.\n6. **key_share group (§4.2.8):** A server group the client did not send a share for MUST abort with `illegal_parameter`.\n7. **Abort semantics (§6.2):** \"Abort with alert X\" means sending fatal alert X and closing. Continuing, sending a different alert, or sending none violates the rule. The RFC gives no precedence when two abort rules fire together, so either triggered alert is accepted.\n\n**Out of scope or permitted:** the HelloRetryRequest and downgrade-marker checks (§4.2.3, §4.2.4), PSK behavior, and aborts when no rule fires (permitted, so they conform).\n\n```lean\ndef protocolVersionRequired (x : ServerHelloChecks) : Bool :=\n  x.version == ServerHelloChecks.Version.absent ||\n  x.version == ServerHelloChecks.Version.other ||\n  (x.version == ServerHelloChecks.Version.tls13 &&\n    x.legacyVersion != ServerHelloChecks.LegacyVersion.v0303)\n\ndef illegalParameterRequired (x : ServerHelloChecks) : Bool :=\n  x.echoMatches == false ||\n  x.suiteOffered == false ||\n  x.groupShared == false ||\n  (x.version == ServerHelloChecks.Version.tls13 && x.compressionZero == false)\n\ndef S (x : ServerHelloChecks) : Bool :=\n  let pv := protocolVersionRequired x\n  let ip := illegalParameterRequired x\n  if pv == false && ip == false then true\n  else match x.reaction with\n    | ServerHelloChecks.Reaction.abortProtocolVersion => pv\n    | ServerHelloChecks.Reaction.abortIllegalParameter => ip\n    | _ => false\n```",
+ "input_tokens": 4144,
+ "output_tokens": 12365,
+ "cost_usd": 0.007011099999999999,
+ "seconds": 56.16
+}

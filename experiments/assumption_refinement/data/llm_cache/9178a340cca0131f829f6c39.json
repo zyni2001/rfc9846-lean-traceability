@@ -1,0 +1,15 @@
+{
+ "key": "9178a340cca0131f829f6c39",
+ "purpose": "stage_c:KeyUpdateSend:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5751,
+ "text": "The client's sending behavior is constrained by two mandatory rules in RFC 9846 §4.7.3. Everything else the RFC allows, including sending no KeyUpdate and sending an unsolicited KeyUpdate with `update_not_requested`, conforms.\n\n1. **Response obligation.** If the client owes a response (`owesResponse`) and Application Data follows directly (`thenApplicationData`), the RFC says the receiver MUST first send a KeyUpdate with `update_not_requested`. Sending nothing, or sending `update_requested`, violates this. If no Application Data follows, nothing is yet required, so sending nothing or `update_requested` conforms.\n\n2. **No second request.** While the client's own request is pending (`ownRequestPending`), it MUST NOT send another KeyUpdate with `update_requested`. Sending `update_not_requested` is unaffected.\n\nAborting is handled by the RFC's own definition. An endpoint that aborts sends a fatal alert, which is not a KeyUpdate, and sends no Application Data afterwards. That is encoded as `sends = nothing` with `thenApplicationData = false`, which the response rule permits. The epoch limit of 2^48−1 is outside the domain (\"Key usage limits are far away\"), so it is not encoded.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  !((x.sends == KeyUpdateSend.Sends.keyUpdateRequested && x.ownRequestPending) ||\n    (x.owesResponse && x.thenApplicationData &&\n      !(x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested)))\n```",
+ "input_tokens": 2978,
+ "output_tokens": 5853,
+ "cost_usd": 0.00308091,
+ "seconds": 29.07
+}

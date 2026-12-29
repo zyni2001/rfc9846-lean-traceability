@@ -1,0 +1,15 @@
+{
+ "key": "00b5286f72cc5c71adcc2961",
+ "purpose": "stage_c:KeyUpdateSend:exceptions:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6958,
+ "text": "**Rules that constrain a client's KeyUpdate sending (RFC 8446, §4.7.3 and §5.5):**\n\n1. **Owed response (§4.7.3):** If the client received a KeyUpdate with `update_requested` and has not sent a KeyUpdate since, it MUST send a KeyUpdate with `update_not_requested` before its next Application Data record. Violated when `owesResponse` and `thenApplicationData` are both true and `sends` is not `keyUpdateNotRequested`.\n2. **No repeated request (§4.7.3):** While its own `update_requested` KeyUpdate is pending (no KeyUpdate received since), the client MUST NOT send another `update_requested`. Violated when `ownRequestPending` is true and `sends` is `keyUpdateRequested`.\n\n**Exceptions and scope conditions:**\n- The §5.5 and epoch-limit rules (2^48-1 epochs, 2^24.5 records) are excluded by the domain's premise that limits are far away. The \"SHOULD ignore\" rule is not mandatory anyway.\n- Sending a KeyUpdate is a MAY (\"can be sent by either peer\"), so `keyUpdateNotRequested` with no obligation is conforming.\n- Crossing requests (§4.7.3) are permitted and produce responses. They are not violations in themselves.\n- Key-derivation, old-key encryption, and \"receive before Finished\" rules concern keys or received messages, which this domain does not model.\n- Abort: under the RFC, an endpoint that aborts sends an alert, not a KeyUpdate. The domain records what is sent as a KeyUpdate, so `.nothing` is the value that abort produces and it does not violate any rule.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- Rule 1: owed response must precede the next Application Data record\n  let responseRule :=\n    !(x.owesResponse && x.thenApplicationData) ||\n      (x.sends == .keyUpdateNotRequested)\n  -- Rule 2: no further update_requested while own request is pending\n  let requestRule :=\n    !x.ownRequestPending || (x.sends != .keyUpdateRequested)\n  responseRule && requestRule\n```",
+ "input_tokens": 3411,
+ "output_tokens": 5703,
+ "cost_usd": 0.00301043,
+ "seconds": 28.6
+}

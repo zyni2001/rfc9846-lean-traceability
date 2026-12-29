@@ -1,0 +1,15 @@
+{
+ "key": "b5599b2ab9a08516a136ff87",
+ "purpose": "stage_c:AlertReceive:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5668,
+ "text": "The relation depends only on the alert description. The level never matters, and the reaction is constrained only for error-class alerts.\n\n- **`close_notify`, any level.** The RFC says the level \"can safely be ignored\" and requires only that the client SHOULD indicate end-of-data. `endOfData` conforms. `keepsReading` departs only from a SHOULD, and it is also permitted when the client sent its own `close_notify` first, since the initiator need not wait before closing its read side. `errorClose` departs only from a SHOULD. All three reactions conform.\n- **Error alerts, any level.** `userCanceled` is listed in Section 6.2, so Section 6's MUST applies: it \"MUST be treated as error alerts when received regardless of the AlertLevel.\" The \"generally a warning\" remark is not a normative requirement. Listed alerts and unassigned codes (\"Unknown Alert types MUST be treated as error alerts\") must therefore be errors. Treating the alert as `endOfData` does not treat it as an error, so it violates the MUST. `keepsReading` violates \"MUST NOT allow any further data to be sent or received.\" Only `errorClose` conforms.\n- **Level values.** `AlertLevel` is declared with `(255)`, so every level byte is syntactically valid, and the RFC never makes a receiver's reaction depend on the level in TLS 1.3. The `undefined` level therefore conforms in every case.\n\nThe send-side and closing duties (sending `close_notify` in reply, using `fatal` when sending listed alerts, discarding secrets) concern the client's outputs, not its reaction to a received alert, so the three-valued `Reaction` cannot express them and they are not encoded here.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify  => true\n  | .userCanceled => x.reaction == .errorClose\n  | .listedError  => x.reaction == .errorClose\n  | .unknownCode  => x.reaction == .errorClose\n```",
+ "input_tokens": 2959,
+ "output_tokens": 9657,
+ "cost_usd": 0.00498158,
+ "seconds": 42.22
+}

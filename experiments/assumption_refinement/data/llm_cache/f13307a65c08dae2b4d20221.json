@@ -1,0 +1,15 @@
+{
+ "key": "f13307a65c08dae2b4d20221",
+ "purpose": "stage_c:SignatureOffer:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10232,
+ "text": "The mandatory rules that apply to a client's `signature_algorithms` offer are:\n\n1. **Deprecated pairs (category 3) MUST NOT be offered.** RFC 9846 says MD5, SHA-224, and DSA \"MUST NOT be offered or negotiated by any implementation.\" Any category-3 entry violates the RFC.\n2. **Legacy SHA-1 (category 2) must come last.** The RFC says clients offering these values \"MUST list them as the lowest priority (listed after all other algorithms in SignatureSchemeList).\" So no non-legacy entry may follow a legacy entry. Legacy entries may appear, and they may appear together at the end.\n3. **Syntax bound on the vector.** `supported_signature_algorithms<2..2^16-2>` bounds the encoded length in octets. Each SignatureScheme is 2 octets, so the entry count `n` must satisfy `2 ≤ 2n ≤ 2^16-2`, which gives `1 ≤ n ≤ 32767`.\n\nBehaviors the RFC permits, and which therefore do not make `S` false:\n- Category 0 (TLS 1.3 handshake schemes) and category 1 (RSASSA-PKCS1-v1_5 with SHA-2) in any order. Category 1 \"MAY appear\" in the extension for TLS 1.2 compatibility.\n- Legacy entries (category 2) at the end, even though common implementations avoid them.\n- Duplicates, and any preference order among the non-legacy entries. Descending preference is a description of meaning, not a MUST.\n- Omitting `signature_algorithms_cert`, which is not part of this offer.\n\nThe RFC's abort rules concern alerts and the connection, not the content of an offer, so they do not change this relation. The categories only cover values 0 through 3, so the code does not constrain other values.\n\n```lean\ndef hasDeprecatedPair (l : List Nat) : Bool :=\n  l.any (fun c => c == 3)\n\ndef legacyAtEnd : List Nat → Bool\n  | [] => true\n  | c :: cs =>\n    if c == 2 then cs.all (fun d => d == 2)\n    else legacyAtEnd cs\n\ndef lengthWithinSyntax (l : List Nat) : Bool :=\n  decide (1 ≤ l.length) && decide (l.length ≤ 32767)\n\ndef S (x : SignatureOffer) : Bool :=\n  lengthWithinSyntax x.«schemes» &&\n  !hasDeprecatedPair x.«schemes» &&\n  legacyAtEnd x.«schemes»\n```",
+ "input_tokens": 4866,
+ "output_tokens": 3861,
+ "cost_usd": 0.0021049299999999996,
+ "seconds": 19.5
+}

@@ -1,0 +1,15 @@
+{
+ "key": "7a122c8857ff2c2eb218a086",
+ "purpose": "stage_c:AlertReceive:exceptions:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15161,
+ "text": "## Rules that govern a client's reaction to a received alert\n\n1. **close_notify (§6.1).** Any data received after a closure alert MUST be ignored. Delivering data after close_notify violates this. Indicating end-of-data is a SHOULD, so departing from it conforms. Closing as failed is also a departure from a SHOULD only, so it conforms. AlertLevel is ignorable in TLS 1.3 (§6), so the level field does not affect the verdict.\n\n2. **user_canceled (§6.1).** Receivers SHOULD keep reading until close_notify and MAY log the data. This specific rule governs what happens after user_canceled, so it takes precedence over the general MUST-ignore rule. Continuing to read conforms. Ending at end-of-data or closing as failed only departs from SHOULD, so it conforms too. The alert is not in the §6.2 list, so it is not forced to be an error alert.\n\n3. **Alerts listed in §6.2 (error alerts).** These MUST be treated as error alerts regardless of level. Upon receipt of a fatal alert, both parties MUST immediately close the connection. The receiver MUST NOT allow any further data to be sent or received. Only the `errorClose` reaction satisfies these rules.\n\n4. **Unknown alert codes (§6, §6.2).** These MUST be treated as error alerts, so only `errorClose` conforms.\n\n5. **Not modeled by the domain.** Forgetting keys from failed connections is a MUST, but the `Reaction` type has no field for it. I assume `errorClose` covers it. The SHOULD rules (indicating an error to the application, discarding PSKs) do not change the verdict.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | AlertReceive.Description.closeNotify =>\n      -- MUST ignore data received after a closure alert: continuing to deliver violates this\n      x.reaction != AlertReceive.Reaction.keepsReading\n  | AlertReceive.Description.userCanceled =>\n      -- SHOULD keep reading until close_notify (MAY log); all reactions conform\n      true\n  | AlertReceive.Description.listedError =>\n      -- §6.2: treated as error; MUST immediately close; MUST NOT allow further data\n      x.reaction == AlertReceive.Reaction.errorClose\n  | AlertReceive.Description.unknownCode =>\n      -- MUST be treated as error alert\n      x.reaction == AlertReceive.Reaction.errorClose\n```",
+ "input_tokens": 5949,
+ "output_tokens": 8280,
+ "cost_usd": 0.004324119999999999,
+ "seconds": 39.26
+}

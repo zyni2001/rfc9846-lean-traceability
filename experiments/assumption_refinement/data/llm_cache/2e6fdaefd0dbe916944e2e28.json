@@ -1,0 +1,15 @@
+{
+ "key": "2e6fdaefd0dbe916944e2e28",
+ "purpose": "stage_c:SecondClientHello:policy-split:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10193,
+ "text": "The second ClientHello must match the first except where the HelloRetryRequest allows a change. Those mandatory rules are:\n\n- **random, legacy_session_id, cipher_suites** must be unchanged. None of the listed exceptions covers them.\n- **client_shares:** if the HelloRetryRequest had a `key_share` extension, the list may be unchanged or replaced by one entry for the selected group, but not changed otherwise. If it had no `key_share`, the list must be unchanged.\n- **cookie:** if the HelloRetryRequest had a cookie, the client must include it with the received contents. If it had none, the client must not add one.\n- **padding:** optional to add, remove, or resize, so it imposes no requirement.\n- **early_data and pre_shared_key:** the first ClientHello offered neither, so no rule applies.\n\nI read \"unchanged\" for client_shares, when a key_share was requested, as conforming. The domain does not record whether the original list already held a single entry for the selected group, so this is the only reading that does not reject conforming behavior.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  let randomOk := x.sameRandom\n  let sessionOk := x.sameSessionId\n  let suitesOk := x.sameSuites\n  let keyShareOk :=\n    if x.retryHasKeyShare then\n      x.keyShare == .unchanged || x.keyShare == .singleForSelected\n    else\n      x.keyShare == .unchanged\n  let cookieOk :=\n    if x.retryHasCookie then\n      x.cookie == .copied\n    else\n      x.cookie == .absent\n  randomOk && sessionOk && suitesOk && keyShareOk && cookieOk\n```",
+ "input_tokens": 4525,
+ "output_tokens": 3531,
+ "cost_usd": 0.0026703,
+ "seconds": 17.99
+}

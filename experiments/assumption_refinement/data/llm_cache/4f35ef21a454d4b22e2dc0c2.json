@@ -1,0 +1,15 @@
+{
+ "key": "4f35ef21a454d4b22e2dc0c2",
+ "purpose": "stage_c:SignatureCheck:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6644,
+ "text": "The relation has two cases, decided by whether the server's CertificateVerify is valid under the RFC's rules:\n\n- **Valid** means the signature verifies, the scheme is compatible with the end-entity key, and the scheme is a TLS 1.3 handshake scheme. The client may accept it or abort for reasons outside this rule. It must not send `decrypt_error`, because that alert reports a failed cryptographic check.\n- **Invalid** means any of those three conditions fails. The RFC requires the receiver to terminate with a `decrypt_error` alert, so only `abortDecryptError` conforms.\n\nThree points rest on my reading of the RFC:\n\n- **SHA-1:** The RFC says SHA-1 algorithms \"are not valid for CertificateVerify signatures,\" so a SHA-1 signature cannot count as verified.\n- **RSASSA-PKCS1-v1_5 (`pkcs1Sha2`):** The excerpt does not show this, but RFC 8446 §4.2.3 (carried into RFC 9846) limits these values to certificate signatures and says they are not defined for handshake messages. I treat them as invalid for CertificateVerify.\n- **`offered`:** The \"MUST be one offered\" rule binds the server as sender, and the receiver has no mandate to reject a non-offered scheme. So `offered` does not affect the result.\n\n```lean\n/-- A CertificateVerify signature is valid for the receiver only if it verifies,\n    the scheme fits the end-entity key, and the scheme is a TLS 1.3 handshake\n    scheme. SHA-1 and RSASSA-PKCS1-v1_5 (`pkcs1Sha2`) are not valid for\n    CertificateVerify, so only `.modern` qualifies. -/\ndef validSig (x : SignatureCheck) : Bool :=\n  x.verifies && x.fitsKey && (x.scheme == SignatureCheck.Scheme.modern)\n\n/-- `S x = true` iff the client's reaction violates no mandatory rule.\n    - Invalid signature: the receiver MUST terminate with `decrypt_error`\n      (the only conforming reaction).\n    - Valid signature: the RFC mandates no abort. A `decrypt_error` would\n      misreport a failed cryptographic check, so it is excluded; every other\n      reaction is permitted. -/\ndef S (x : SignatureCheck) : Bool :=\n  if validSig x then\n    x.reaction != SignatureCheck.Reaction.abortDecryptError\n  else\n    x.reaction == SignatureCheck.Reaction.abortDecryptError\n```",
+ "input_tokens": 3296,
+ "output_tokens": 9085,
+ "cost_usd": 0.00470009,
+ "seconds": 42.59
+}

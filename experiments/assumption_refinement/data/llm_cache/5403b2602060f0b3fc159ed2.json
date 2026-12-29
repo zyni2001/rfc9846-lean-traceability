@@ -1,0 +1,15 @@
+{
+ "key": "5403b2602060f0b3fc159ed2",
+ "purpose": "stage_c:KeyUpdateSend:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5727,
+ "text": "**Mandatory rules on a client's KeyUpdate sending (RFC 9846 §4.7.3, with cross-references):**\n\n1. **Response obligation.** If the client received a KeyUpdate with `update_requested` and has not sent a KeyUpdate since (`owesResponse`), it MUST send a KeyUpdate with `update_not_requested` before its next Application Data record. The obligation is violated only if the record is directly afterwards (`thenApplicationData`) and the KeyUpdate sent now is not `update_not_requested`. A non-application-data send is not checked here, because the rule concerns only the next Application Data record.\n\n2. **No repeated request.** After sending `update_requested` and until a KeyUpdate arrives from the peer (`ownRequestPending`), the client MUST NOT send another `update_requested`. Sending `update_requested` while `ownRequestPending` is a violation whatever follows. The crossing-in-flight case does not create an exception: each side still answers with `update_not_requested`, and the send-side rule still applies.\n\n3. **Epoch limit (2^48-1).** This is a MUST NOT, but the domain states key usage limits are far away, so it is not modeled. The SHOULD to ignore `update_requested` near the limit is non-mandatory.\n\n4. **Not representable in this domain:**\n   - Encrypting KeyUpdate with the old keys and using next-generation keys after sending a KeyUpdate concern key handling, not the send decision.\n   - Aborting: an endpoint that terminates after a fatal alert sends only the alert and no further data (RFC 8446 §6.2). An established-connection client has no abort state in this domain, so no abort branch is needed. A KeyUpdate sent in the abort case would also be prohibited.\n\nEach rule is encoded as a Boolean conjunct, and `S` is their conjunction.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- Rule 1: owed response must be update_not_requested before next application data\n  let responseOk :=\n    !(x.owesResponse && x.thenApplicationData) ||\n      x.sends == .keyUpdateNotRequested\n  -- Rule 2: no second update_requested while own request is pending\n  let noRepeatRequest :=\n    !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n  responseOk && noRepeatRequest\n```",
+ "input_tokens": 2972,
+ "output_tokens": 4807,
+ "cost_usd": 0.0029977,
+ "seconds": 25.67
+}

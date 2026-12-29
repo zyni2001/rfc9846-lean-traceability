@@ -1,0 +1,15 @@
+{
+ "key": "d1cebbe2104e925a93035e81",
+ "purpose": "stage_c:CcsReceive:assume-guarantee:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15728,
+ "text": "**Assumptions and guarantees**\n\nThe client receives a change_cipher_spec record. The first ClientHello has already been sent, so every `Phase` value is in scope.\n\n1. **Permitted-drop situation.** The record is unencrypted, its payload is the single byte 0x01, and the phase is `awaitingServerHello` or `beforeServerFinished`. The record is inside the window where the peer's Finished has not yet been received. Guarantee: the client MUST simply drop it (Section 5), so `reaction = drops`.\n\n2. **Every other situation.** This covers a protected record, any payload other than 0x01, and any record after the server's Finished (`afterServerFinished`). Here the RFC requires an abort. A protected record or a wrong value MUST abort with `unexpected_message`. A CCS after the peer's Finished MUST be treated as an unexpected record type, which MUST terminate the connection with `unexpected_message`. Under Section 6.2, \"terminate with an X alert\" means that if an alert is sent, it MUST be X. Sending no alert is therefore also conformant. Guarantee: `reaction` is `abortUnexpectedMessage` or `abortNoAlert`. `drops` and `abortOtherAlert` violate the RFC.\n\n`S x` is the conjunction of the two implications.\n\n```lean\n/-- Situation where the RFC requires the client to drop the record. -/\ndef dropSituation (x : CcsReceive) : Bool :=\n  (x.phase == .awaitingServerHello || x.phase == .beforeServerFinished)\n    && !x.isProtected && x.singleByteOne\n\n/-- Obligation for the permitted-drop situation: the client MUST drop. -/\ndef dropObligation (x : CcsReceive) : Bool :=\n  !dropSituation x || x.reaction == .drops\n\n/-- Obligation for every other situation: the client MUST abort. An abort with an\n    unexpected_message alert, or with no alert at all, conforms; \"terminate with an X\n    alert\" only requires X if an alert is sent (Section 6.2). -/\ndef abortObligation (x : CcsReceive) : Bool :=\n  dropSituation x\n    || x.reaction == .abortUnexpectedMessage\n    || x.reaction == .abortNoAlert\n\ndef S (x : CcsReceive) : Bool :=\n  dropObligation x && abortObligation x\n```",
+ "input_tokens": 6216,
+ "output_tokens": 3817,
+ "cost_usd": 0.0020949099999999997,
+ "seconds": 19.75
+}

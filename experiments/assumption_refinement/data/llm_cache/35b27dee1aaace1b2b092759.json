@@ -1,0 +1,15 @@
+{
+ "key": "35b27dee1aaace1b2b092759",
+ "purpose": "stage_c:HelloAfterRetry:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5214,
+ "text": "The RFC imposes two mandatory rules on this situation, and both name the same alert.\n\n- **Cipher suite:** Section 4.2.4 says the client \"MUST abort the handshake with an 'illegal_parameter' alert\" if the ServerHello's cipher suite differs from the HelloRetryRequest's. Any other reaction violates this rule.\n- **Group:** Section 4.1.4 requires `illegal_parameter` when a HelloRetryRequest with a key_share is followed by a ServerHello whose group differs from `selected_group`. Section 4.2.8 requires the same alert when the HelloRetryRequest had no key_share and the server picks a group the client did not send a share for. In both cases `groupMatches` captures the requirement, so `retryHadKeyShare` changes only how `groupMatches` is computed.\n\nBecause the RFC names `illegal_parameter` in these cases, `abortOtherAlert` and `abortNoAlert` also violate the rule there. Section 6 treats sending a fatal alert on abort as SHOULD, but the specific MUST overrides that.\n\nWhen both checks pass, the RFC states no mandatory reaction. Continuing, or aborting with or without an alert, is therefore permitted. I treat this as the \"permits or leaves open\" case, not as a requirement to continue. Under that reading, the verdict in the matching case is `true` for every reaction.\n\nTwo points are outside the domain and are not modeled. The `selected_version` retention rule in Section 4.2.4 needs a version field that `HelloAfterRetry` does not have. The second-HelloRetryRequest rule also does not apply to this situation.\n\nSo `S x` is `true` exactly when either both checks pass, or the client aborts with `illegal_parameter` on a mismatch.\n\n```lean\n/-- A mismatch in cipher suite or group (RFC 8446 §4.1.4, §4.2.4, §4.2.8) mandates\n    an abort with illegal_parameter. When both match, the RFC mandates no reaction. -/\ndef S (x : HelloAfterRetry) : Bool :=\n  if x.suiteMatches && x.groupMatches then\n    true\n  else\n    x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 2865,
+ "output_tokens": 9481,
+ "cost_usd": 0.0048937799999999995,
+ "seconds": 43.28
+}

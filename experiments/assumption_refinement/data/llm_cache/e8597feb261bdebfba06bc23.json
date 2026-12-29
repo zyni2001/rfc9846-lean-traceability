@@ -1,0 +1,15 @@
+{
+ "key": "e8597feb261bdebfba06bc23",
+ "purpose": "stage_c:KeyUpdateSend:assume-guarantee:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6960,
+ "text": "**Assumptions and guarantees**\n\n1. **Owed response before application data.** RFC 9846 §4.7.3: if the client received a KeyUpdate with `update_requested` and has not sent a KeyUpdate since, and it sends an Application Data record next, it MUST first send a KeyUpdate with `update_not_requested`. Encoded as: `owesResponse ∧ thenApplicationData → sends = keyUpdateNotRequested`. If no application data follows, the RFC imposes no obligation yet, so the implication is vacuous.\n\n2. **No repeated request while one is pending.** §4.7.3: until the peer's subsequent KeyUpdate arrives, the sender MUST NOT send another KeyUpdate with `update_requested`. Encoded as: `ownRequestPending → sends ≠ keyUpdateRequested`.\n\nOther rules in the quoted text are either not observable in this domain or are not violated by a send decision:\n- The epoch limit of 2^48−1 is excluded because the domain says key usage limits are far away.\n- Key-generation and encryption rules are not represented.\n- Sending an unsolicited `update_not_requested` or `update_requested` when neither obligation applies is permitted.\n- An endpoint that aborts sends no KeyUpdate (`sends = nothing`). Aborting cannot satisfy `thenApplicationData = true`, so the rule still applies.\n\n```lean\ndef keyUpdateRespondBeforeAppData (x : KeyUpdateSend) : Bool :=\n  !(x.owesResponse && x.thenApplicationData) || (x.sends == .keyUpdateNotRequested)\n\ndef keyUpdateNoRepeatRequest (x : KeyUpdateSend) : Bool :=\n  !x.ownRequestPending || (x.sends != .keyUpdateRequested)\n\ndef S (x : KeyUpdateSend) : Bool :=\n  keyUpdateRespondBeforeAppData x && keyUpdateNoRepeatRequest x\n```",
+ "input_tokens": 3412,
+ "output_tokens": 4413,
+ "cost_usd": 0.0023654400000000003,
+ "seconds": 22.68
+}

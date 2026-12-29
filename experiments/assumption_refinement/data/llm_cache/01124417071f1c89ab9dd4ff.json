@@ -1,0 +1,15 @@
+{
+ "key": "01124417071f1c89ab9dd4ff",
+ "purpose": "stage_c:KeyUpdateReceive:weaken-strengthen:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15859,
+ "text": "**Rules applied** (all after the server's Finished, so the pre-Finished `unexpected_message` rule does not apply):\n\n1. **Syntax (Section 6):** `KeyUpdate` is a single byte, so a body of length 0 or 2 cannot be parsed. The client MUST terminate with `decode_error`. Under Section 6.2, \"terminate with an X alert\" means the client MUST send X *if it sends any alert*, so sending no alert also conforms. Only `abortDecodeError` and `abortNoAlert` are allowed. Because the body is empty or has no single defined first byte, `firstByte` is ignored here.\n2. **Semantics:** For a one-byte body, values other than 0 and 1 are invalid. The client MUST terminate with `illegal_parameter`, or send no alert. Only `abortIllegalParameter` and `abortNoAlert` are allowed.\n3. **Valid `update_requested` (1):** The client MUST update its receiving keys and MUST send its own KeyUpdate before its next Application Data record. So only `updatesOwesResponse` conforms. `updatesNoResponse` is rejected, and so is any abort.\n4. **Valid `update_not_requested` (0):** The client MUST update its receiving keys. The RFC does not require a response, and a KeyUpdate may be sent by either peer after Finished, so owing one is left open and conforms. Both update reactions conform. Aborts are rejected.\n\n**Draft and revision:** The first draft accepted only `updatesNoResponse` for value 0. That rejected `updatesOwesResponse`, which the RFC permits, so I weakened it. Checking the aborts against Section 6.2 showed that sending no alert is allowed when terminating, so I accepted `abortNoAlert` for the error cases. The final definition is below.\n\n```lean\ndef isMalformedBody (x : KeyUpdateReceive) : Bool :=\n  x.bodyLength == .zero || x.bodyLength == .two\n\ndef isInvalidRequestValue (x : KeyUpdateReceive) : Bool :=\n  x.bodyLength == .one && (x.firstByte == .b2 || x.firstByte == .b255)\n\ndef S (x : KeyUpdateReceive) : Bool :=\n  if isMalformedBody x then\n    x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n  else if isInvalidRequestValue x then\n    x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  else if x.firstByte == .b1 then\n    x.reaction == .updatesOwesResponse\n  else\n    x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n```",
+ "input_tokens": 6316,
+ "output_tokens": 5473,
+ "cost_usd": 0.0039995,
+ "seconds": 26.31
+}

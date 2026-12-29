@@ -1,0 +1,15 @@
+{
+ "key": "1ae8a13be879131ad940bef1",
+ "purpose": "stage_c:HelloAfterRetry:relational:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22599,
+ "text": "The RFC's mandatory rules that apply to this domain are:\n\n1. **Cipher suite mismatch (4.2.4).** A client that receives a cipher suite that was not offered, or a ServerHello whose cipher suite differs from the HelloRetryRequest's, MUST abort with `illegal_parameter`. Under 6.2, \"abort with an X alert\" means the client MUST send X if it sends any alert, so sending no alert is also permitted. Continuing, or sending any other alert, violates the rule.\n\n2. **Group mismatch after a HelloRetryRequest with key_share (4.3.8).** If the HelloRetryRequest contained a `key_share`, the client MUST verify that the ServerHello's selected group matches it, and MUST abort with `illegal_parameter` on failure. The same abort-with-no-alert allowance applies. When the HelloRetryRequest had no `key_share`, the RFC places no client-side mandate on the group check, so no constraint applies.\n\n3. **Valid cases.** When both checks pass, the RFC mandates nothing that forbids continuing, and it does not forbid the client's other choices, so every reaction conforms.\n\nBoth rules are conjunctive, so `S` is the conjunction of the two conditions.\n\n```lean\ndef abortsIllegalOrSilent (r : HelloAfterRetry.Reaction) : Bool :=\n  match r with\n  | .abortIllegalParameter => true\n  | .abortNoAlert => true\n  | _ => false\n\ndef S (x : HelloAfterRetry) : Bool :=\n  (x.suiteMatches || abortsIllegalOrSilent x.reaction) &&\n  (!x.retryHadKeyShare || x.groupMatches || abortsIllegalOrSilent x.reaction)\n```",
+ "input_tokens": 8814,
+ "output_tokens": 4032,
+ "cost_usd": 0.00222972,
+ "seconds": 21.18
+}

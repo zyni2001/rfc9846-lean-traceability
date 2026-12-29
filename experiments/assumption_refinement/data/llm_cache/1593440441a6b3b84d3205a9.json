@@ -1,0 +1,15 @@
+{
+ "key": "1593440441a6b3b84d3205a9",
+ "purpose": "stage_c:KeyUpdateSend:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6982,
+ "text": "The definition encodes the two mandatory rules of RFC 9846 §4.7.3 that restrict what a client may do in this domain.\n\n**Rules that can be violated**\n\n1. **Answering a request.** After receiving `update_requested`, the client MUST send a KeyUpdate with `update_not_requested` before its next Application Data record.\n   - If a response is owed and Application Data follows directly, only `keyUpdateNotRequested` conforms.\n   - Sending `keyUpdateRequested` there does not count, because the RFC specifies the response value.\n   - If no Application Data follows, the response can still be sent later, so nothing is violated yet.\n2. **No repeated request.** Until it receives a subsequent KeyUpdate from the peer, the sender MUST NOT send another `update_requested`.\n\n**Behaviors permitted in each situation**\n\n| owes response | own request pending | Application Data follows | permitted `sends` |\n|---|---|---|---|\n| no | no | either | any |\n| no | yes | either | `nothing`, `keyUpdateNotRequested` |\n| yes | no | no | any |\n| yes | yes | no | `nothing`, `keyUpdateNotRequested` |\n| yes | either | yes | `keyUpdateNotRequested` |\n\n**Rules that don't apply here**\n- The key usage limits in §5.5 are stated to be far away.\n- I assume the 2^48-1 epoch limit is not reached either, since the domain does not model the epoch.\n\nThe case where a response is owed and the client's own request is also pending should not arise in a real connection. The two rules are still applied to it as written.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- MUST NOT send another update_requested while the client's own request is unanswered\n  let repeatedRequest :=\n    x.ownRequestPending && x.sends == .keyUpdateRequested\n  -- MUST send KeyUpdate(update_not_requested) before the next Application Data record\n  let missingResponse :=\n    x.owesResponse && x.thenApplicationData && !(x.sends == .keyUpdateNotRequested)\n  !repeatedRequest && !missingResponse\n```",
+ "input_tokens": 3355,
+ "output_tokens": 1583,
+ "cost_usd": 0.0184898,
+ "seconds": 15.2
+}

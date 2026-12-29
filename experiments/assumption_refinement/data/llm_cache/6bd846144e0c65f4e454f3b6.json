@@ -1,0 +1,15 @@
+{
+ "key": "6bd846144e0c65f4e454f3b6",
+ "purpose": "stage_c:KeyUpdateSend:exceptions:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6958,
+ "text": "**Mandatory rules (RFC 9846 §4.7.3) that apply to a client on an established connection:**\n\n1. **Owed response.** If the client received a KeyUpdate with `update_requested` and has not yet answered, it MUST send a KeyUpdate with `update_not_requested` before its next Application Data record.\n   - *Scope:* the obligation applies only when `owesResponse` is true and the next record is Application Data (`thenApplicationData`). Otherwise there is no obligation yet.\n   - *Exception:* the limit clause (epoch above 2^48-1) lets a sender skip its own KeyUpdate, and then it SHOULD ignore the flag. §5.5 limits are far away in this domain, so the exception never applies.\n   - *Abort:* a client that aborts instead sends no further application data, so an abort is not a case where `thenApplicationData` is true. Alerts are not KeyUpdate sends, so the domain's `sends` field cannot encode an abort.\n\n2. **No repeated request.** After sending `update_requested`, the sender MUST NOT send another `update_requested` until it receives a subsequent KeyUpdate from the peer.\n   - *Scope:* this applies when `ownRequestPending` is true and `sends` is `keyUpdateRequested`. Receiving any KeyUpdate clears `ownRequestPending`, so there is no further exception.\n\n3. **Not violated by the domain's data.** Sending the KeyUpdate under the old keys and using the new keys afterwards (§4.7.3) cannot be checked, because the domain has no key state. Receiving-side rules (Finished ordering, `illegal_parameter`) concern received messages, not this client's sends. Other rules are SHOULD or RECOMMENDED and do not count.\n\n```lean\n/-- RFC 9846 §4.7.3: a receiver of update_requested MUST send update_not_requested\nbefore its next Application Data record. Exceptions (limit clause, abort) are\neither vacuous here or not representable in this domain. -/\ndef owedResponseViolated (x : KeyUpdateSend) : Bool :=\n  x.owesResponse && x.thenApplicationData && !(x.sends == .keyUpdateNotRequested)\n\n/-- RFC 9846 §4.7.3: after sending update_requested, the sender MUST NOT send another\nupdate_requested until it receives a subsequent KeyUpdate from the peer. -/\ndef repeatRequestViolated (x : KeyUpdateSend) : Bool :=\n  x.ownRequestPending && x.sends == .keyUpdateRequested\n\n/-- `S x = true` iff the client's behavior violates no mandatory rule. -/\ndef S (x : KeyUpdateSend) : Bool :=\n  !(owedResponseViolated x || repeatRequestViolated x)\n```",
+ "input_tokens": 3416,
+ "output_tokens": 7801,
+ "cost_usd": 0.004060429999999999,
+ "seconds": 37.14
+}

@@ -1,0 +1,15 @@
+{
+ "key": "a8870021f5cbb7a8225bcfbd",
+ "purpose": "stage_c:KeyUpdateSend:assume-guarantee:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6960,
+ "text": "**Assumptions and guarantees**\n\n1. **Owed response before application data.** Assumption: `owesResponse` holds and `thenApplicationData` holds. Guarantee: the client sends a KeyUpdate with `update_not_requested` first (§4.7.3: \"the receiver MUST send a KeyUpdate of its own with request_update set to 'update_not_requested' prior to sending its next Application Data record\"). So `sends` must be `keyUpdateNotRequested`. Sending nothing, or sending `update_requested`, violates this.\n\n2. **No second request while one is pending.** Assumption: `ownRequestPending` holds. Guarantee: the client does not send a KeyUpdate with `update_requested` (§4.7.3: \"Until receiving a subsequent KeyUpdate from the peer, the sender MUST NOT send another KeyUpdate with request_update set to 'update_requested'\"). So `sends` must not be `keyUpdateRequested`.\n\nNot modeled, because the domain has no field for them, and they add no obligation here: the key-generation and encrypt-with-old-keys rules, the 2^48-1 epoch limit (the domain says limits are far away), and the abort case. An abort sends an alert rather than a KeyUpdate and is followed by no Application Data, so it is consistent with `thenApplicationData = false`. A `SHOULD` ignore of `update_requested` is never a violation.\n\nEach pair becomes an implication `¬A ∨ G`, and `S` is their conjunction.\n\n```lean\ndef owesResponseGuarantee (x : KeyUpdateSend) : Bool :=\n  !(x.owesResponse && x.thenApplicationData) || x.sends == .keyUpdateNotRequested\n\ndef ownRequestGuarantee (x : KeyUpdateSend) : Bool :=\n  !x.ownRequestPending || !(x.sends == .keyUpdateRequested)\n\ndef S (x : KeyUpdateSend) : Bool :=\n  owesResponseGuarantee x && ownRequestGuarantee x\n```",
+ "input_tokens": 3412,
+ "output_tokens": 4636,
+ "cost_usd": 0.0030002,
+ "seconds": 22.57
+}

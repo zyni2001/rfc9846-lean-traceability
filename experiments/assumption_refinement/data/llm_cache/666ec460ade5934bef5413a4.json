@@ -1,0 +1,15 @@
+{
+ "key": "666ec460ade5934bef5413a4",
+ "purpose": "stage_c:AlertReceive:exceptions:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15161,
+ "text": "## Rules and their exceptions\n\n1. **close_notify received (§6.1).** The client SHOULD indicate end-of-data. Departing from this SHOULD conforms. Data received after a closure alert MUST be ignored, so the client may not keep delivering data (`keepsReading` is excluded). The level field is irrelevant: close_notify is not a fatal alert merely because its level says so, since §6.2 says the level \"can safely be ignored\" in TLS 1.3. Abort rules (§6.2) say an endpoint MAY send no alert when it aborts, so `errorClose` is permitted.\n\n2. **user_canceled received (§6.1).** It is a closure alert (it sits under \"Closure Alerts\"), so the same \"data after a closure alert MUST be ignored\" rule applies and `keepsReading` is excluded. The SHOULD to keep reading is a SHOULD, so `endOfData` conforms. The MUST to receive close_notify before end-of-data is conditional on the application protocol carrying data after closure, which the situation does not specify, so it is not triggered.\n\n3. **Alerts listed in §6.2 received.** They MUST be treated as error alerts regardless of level. Error alerts MUST NOT allow further data to be sent or received, and fatal receipt MUST close the connection immediately. Only `errorClose` conforms.\n\n4. **Unknown alert codes received (§6.2).** They MUST be treated as error alerts. Only `errorClose` conforms.\n\nEvery rule is conditioned on the description alone, so `level` does not affect `S`.\n\n```lean\ndef closureAlert (d : AlertReceive.Description) : Bool :=\n  match d with\n  | .closeNotify => true\n  | .userCanceled => true\n  | _ => false\n\ndef mustTreatAsError (d : AlertReceive.Description) : Bool :=\n  match d with\n  | .listedError => true\n  | .unknownCode => true\n  | _ => false\n\ndef S (x : AlertReceive) : Bool :=\n  if mustTreatAsError x.description then\n    x.reaction == .errorClose\n  else if closureAlert x.description then\n    x.reaction != .keepsReading\n  else\n    true\n```",
+ "input_tokens": 5948,
+ "output_tokens": 9101,
+ "cost_usd": 0.00473442,
+ "seconds": 40.97
+}

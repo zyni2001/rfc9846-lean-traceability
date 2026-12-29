@@ -1,0 +1,15 @@
+{
+ "key": "e824cdf508d533f360c23286",
+ "purpose": "stage_c:KeyUpdateSend:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5751,
+ "text": "The relation is the conjunction of two mandatory rules. Every other behavior is permitted.\n\n**Rule 1: the owed response (4.7.3).** If the client received a KeyUpdate with `update_requested` and has not yet sent a KeyUpdate since, and it sends application data directly afterwards, it MUST first send a KeyUpdate with `update_not_requested`. Any other choice violates the rule. When no application data follows immediately, the client may send nothing, send `update_not_requested`, or send `update_requested`, since the RFC imposes no mandatory act at that instant. An abort is not a way out here: `thenApplicationData` says application data is sent, so the connection is not being aborted.\n\n**Rule 2: no second request.** \"Until receiving a subsequent KeyUpdate from the peer, the sender MUST NOT send another KeyUpdate with request_update set to update_requested.\" So when `ownRequestPending` holds, sending `update_requested` violates the rule. Sending `update_not_requested` or nothing is permitted.\n\n**Permitted without constraint in this domain:**\n- Sending a KeyUpdate unsolicited, with either value, once the connection is established.\n- Sending all application data under the next key generation after a KeyUpdate. This is a requirement the client satisfies, not a violation.\n- Crossing requests, which only lead to each side responding.\n- The SHOULD to ignore `update_requested` near the key limit, and the 2^48-1 limit itself, which the domain places far away.\n- Aborting. An abort sends an alert, not a KeyUpdate, so it is recorded as `sends = .nothing`. Aborting is never a violation in this domain.\n- Message encryption with old keys and receive-side ordering rules. The domain cannot represent these, so they cannot be violated here.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  let mustRespondNow : Bool := x.owesResponse && x.thenApplicationData\n  let respondedOk : Bool := !mustRespondNow || x.sends == .keyUpdateNotRequested\n  let noSecondRequest : Bool := !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n  respondedOk && noSecondRequest\n```",
+ "input_tokens": 2981,
+ "output_tokens": 6051,
+ "cost_usd": 0.00318051,
+ "seconds": 31.59
+}

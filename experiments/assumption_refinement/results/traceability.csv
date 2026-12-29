@@ -50,11 +50,11 @@ section,declaration,module,line,basis,source
 4.1,Spec.Tls13.transcriptHash,tls.KeySchedule,129,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/KeySchedule.lean#L129
 4.1,Spec.Tls13.transcriptPrefix,tls.KeySchedule,206,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/KeySchedule.lean#L206
 4.1,Spec.TlsConn.keyShare,tls.Messages.ClientHello,89,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/ClientHello.lean#L89
-4.1,Spec.TlsConn.readServerHello,tls.Messages.KeyExchange,72,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/KeyExchange.lean#L72
 4.1,Spec.TlsConn.readServerHello,tls.Messages.KeyExchange,72,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/KeyExchange.lean#L72
+4.1,Spec.TlsConn.readServerHello,tls.Messages.KeyExchange,72,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/KeyExchange.lean#L72
 4.2,Spec.TlsClient.serverUsageIsValid,tls.CertificatePolicy,51,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/CertificatePolicy.lean#L51
-4.2,Spec.TlsConn.negotiateShare,tls.Messages.KeyExchange,45,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/KeyExchange.lean#L45
 4.2,Spec.TlsConn.negotiateShare,tls.Messages.KeyExchange,45,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/KeyExchange.lean#L45
+4.2,Spec.TlsConn.negotiateShare,tls.Messages.KeyExchange,45,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/KeyExchange.lean#L45
 4.2.2,Spec.TlsConn.tls12Extensions,tls.Messages.ClientHello,53,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/ClientHello.lean#L53
 4.2.2,Spec.Tlsext.CipherSuite,tls.Wire,251,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Wire.lean#L251
 4.2.2,Spec.Tlsext.ClientHello,tls.Wire,263,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Wire.lean#L263
@@ -98,8 +98,8 @@ section,declaration,module,line,basis,source
 4.2.4,Spec.TlsConn.readHelloRetryRequest,tls.Messages.KeyExchange,59,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/KeyExchange.lean#L59
 4.3,Spec.TlsClient.extensionsAnswer,tls.Messages.HelloChecks,92,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/HelloChecks.lean#L92
 4.3,Spec.TlsClient.extensionsAnswer,tls.Messages.HelloChecks,92,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/HelloChecks.lean#L92
-4.3,Spec.TlsClient.knownExtensions,tls.Messages.Extensions,27,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/Extensions.lean#L27
 4.3,Spec.TlsClient.knownExtensions,tls.Messages.Extensions,27,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/Extensions.lean#L27
+4.3,Spec.TlsClient.knownExtensions,tls.Messages.Extensions,27,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/Extensions.lean#L27
 4.3,Spec.TlsClient.recognizedExtensionTypes,tls.Messages.Extensions,67,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/Extensions.lean#L67
 4.3,Spec.TlsConn.extensionAlert,tls.Messages.Extensions,88,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/Extensions.lean#L88
 4.3,Spec.TlsConn.makeOffer,tls.Messages.ClientHello,60,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/ClientHello.lean#L60
@@ -156,8 +156,8 @@ section,declaration,module,line,basis,source
 4.5.1.2,Spec.TlsConn.certificateAlert,tls.Messages.Authentication,103,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/Authentication.lean#L103
 4.5.1.2,Spec.TlsConn.verifyServerCertificate,tls.Messages.Authentication,127,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/Authentication.lean#L127
 4.5.1.3,Spec.TlsClient.Certificate,tls.Messages.Validation,44,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/Validation.lean#L44
-4.5.1.3,Spec.TlsClient.signatureWeak,tls.CertificatePolicy,95,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/CertificatePolicy.lean#L95
 4.5.1.3,Spec.TlsClient.signatureWeak,tls.CertificatePolicy,95,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/CertificatePolicy.lean#L95
+4.5.1.3,Spec.TlsClient.signatureWeak,tls.CertificatePolicy,95,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/CertificatePolicy.lean#L95
 4.5.1.3,Spec.TlsClient.weakSignature,tls.CertificatePolicy,79,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/CertificatePolicy.lean#L79
 4.5.1.3,Spec.TlsClient.weakSignature,tls.CertificatePolicy,79,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/CertificatePolicy.lean#L79
 4.5.1.3,Spec.TlsConn.readCertificateEntries,tls.Messages.Authentication,91,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/Authentication.lean#L91
@@ -181,10 +181,10 @@ section,declaration,module,line,basis,source
 4.7.1,Spec.TlsConn.readNewSessionTicket,tls.Messages,21,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages.lean#L21
 4.7.3,Spec.TlsConn.messageLimits,tls.Connection.Driver,61,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Connection/Driver.lean#L61
 4.7.3,Spec.TlsConn.readKeyUpdate,tls.Messages,30,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages.lean#L30
-4.7.3,Spec.TlsConn.sendApplicationData,tls.Client,91,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Client.lean#L91
 4.7.3,Spec.TlsConn.sendApplicationData,tls.Client,91,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Client.lean#L91
-4.7.3,Spec.TlsConn.sendKeyUpdate,tls.Client,82,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Client.lean#L82
+4.7.3,Spec.TlsConn.sendApplicationData,tls.Client,91,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Client.lean#L91
 4.7.3,Spec.TlsConn.sendKeyUpdate,tls.Client,82,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Client.lean#L82
+4.7.3,Spec.TlsConn.sendKeyUpdate,tls.Client,82,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Client.lean#L82
 5,Spec.TlsConn.RecordLayer,tls.Connection.State,48,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Connection/State.lean#L48
 5,Spec.TlsConn.RecordLayer.emptyRecords,tls.Connection.State,67,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Connection/State.lean#L67
 5,Spec.TlsConn.RecordLayer.receivedKeyUpdate,tls.Connection.State,60,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Connection/State.lean#L60
@@ -200,8 +200,8 @@ section,declaration,module,line,basis,source
 5,Spec.Tlsrecord.sealRecord,tls.Records.Protection,157,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L157
 5,Spec.Tlsrecord.unprotect,tls.Records.Protection,181,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L181
 5.1,Spec.Tls13.Suite,tls.KeySchedule,52,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/KeySchedule.lean#L52
-5.1,Spec.TlsClient.checkServerHello,tls.Messages.HelloChecks,185,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/HelloChecks.lean#L185
 5.1,Spec.TlsClient.checkServerHello,tls.Messages.HelloChecks,185,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/HelloChecks.lean#L185
+5.1,Spec.TlsClient.checkServerHello,tls.Messages.HelloChecks,185,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/HelloChecks.lean#L185
 5.1,Spec.TlsConn.Incoming.requireEndOfRecord,tls.ClientComp,111,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/ClientComp.lean#L111
 5.1,Spec.TlsConn.RecordLayer,tls.Connection.State,48,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Connection/State.lean#L48
 5.1,Spec.TlsConn.RecordLayer.emptyRecords,tls.Connection.State,67,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Connection/State.lean#L67
@@ -231,8 +231,8 @@ section,declaration,module,line,basis,source
 5.3,Spec.TlsConn.TrafficKeys,tls.Connection.State,41,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Connection/State.lean#L41
 5.3,Spec.Tlsrecord.aeadDecrypt,tls.Records.Protection,86,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L86
 5.3,Spec.Tlsrecord.aeadEncrypt,tls.Records.Protection,60,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L60
-5.3,Spec.Tlsrecord.lastSequenceNumber,tls.Records.Protection,119,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L119
 5.3,Spec.Tlsrecord.lastSequenceNumber,tls.Records.Protection,119,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L119
+5.3,Spec.Tlsrecord.lastSequenceNumber,tls.Records.Protection,119,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L119
 5.3,Spec.Tlsrecord.perRecordNonce,tls.Records.Protection,110,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L110
 5.3,Spec.Tlsrecord.tagLength,tls.Records.Protection,55,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L55
 5.4,Spec.TlsConn.appendRecord,tls.Records.Output,22,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Output.lean#L22
@@ -245,8 +245,8 @@ section,declaration,module,line,basis,source
 5.4,Spec.Tlsrecord.protect,tls.Records.Protection,168,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L168
 5.4,Spec.Tlsrecord.protectedContentTypes,tls.Records.Protection,142,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L142
 5.4,Spec.Tlsrecord.sealRecord,tls.Records.Protection,157,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L157
-5.4,Spec.Tlsrecord.unprotect,tls.Records.Protection,181,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L181
 5.4,Spec.Tlsrecord.unprotect,tls.Records.Protection,181,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L181
+5.4,Spec.Tlsrecord.unprotect,tls.Records.Protection,181,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L181
 5.5,Spec.Tlsrecord.protect,tls.Records.Protection,168,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L168
 6,Spec.TlsClient.clientChecks,tls.CertificatePolicy,110,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/CertificatePolicy.lean#L110
 6,Spec.TlsClient.serverCertificatePath,tls.CertificatePolicy,122,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/CertificatePolicy.lean#L122
@@ -271,8 +271,8 @@ section,declaration,module,line,basis,source
 6.1,Spec.Tlsrecord.tagLength,tls.Records.Protection,55,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Records/Protection.lean#L55
 6.2,Spec.TlsClient.checkServerHello,tls.Messages.HelloChecks,185,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/HelloChecks.lean#L185
 6.2,Spec.TlsClient.readServerShare,tls.Messages.HelloChecks,168,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/HelloChecks.lean#L168
-6.2,Spec.TlsClient.serverPurpose,tls.CertificatePolicy,104,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/CertificatePolicy.lean#L104
 6.2,Spec.TlsClient.serverPurpose,tls.CertificatePolicy,104,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/CertificatePolicy.lean#L104
+6.2,Spec.TlsClient.serverPurpose,tls.CertificatePolicy,104,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/CertificatePolicy.lean#L104
 6.2,Spec.TlsConn.certificateAlert,tls.Messages.Authentication,103,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/Authentication.lean#L103
 6.2,Spec.TlsConn.certificateEntries,tls.Messages.Authentication,71,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/Authentication.lean#L71
 6.2,Spec.TlsConn.certificateOf,tls.Messages.Authentication,61,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/Authentication.lean#L61
@@ -305,8 +305,8 @@ section,declaration,module,line,basis,source
 7.4.2,Spec.TlsConn.PrivateKey.sharedSecret,tls.Messages.ClientHello,104,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/ClientHello.lean#L104
 9.1,Spec.TlsConn.cipherSuites,tls.Messages.ClientHello,50,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/ClientHello.lean#L50
 11.1,Spec.Tlsext.ExtensionType.extended_master_secret,tls.Wire,138,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Wire.lean#L138
-A.1,Spec.TlsConn.handshake,tls.Client,23,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Client.lean#L23
 A.1,Spec.TlsConn.handshake,tls.Client,23,citation at declaration,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Client.lean#L23
+A.1,Spec.TlsConn.handshake,tls.Client,23,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Client.lean#L23
 B.4,Spec.Tls13.Aead,tls.KeySchedule,44,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/KeySchedule.lean#L44
 B.4,Spec.Tls13.aes128Ccm8Sha256,tls.KeySchedule,82,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/KeySchedule.lean#L82
 B.4,Spec.Tls13.aes128GcmSha256,tls.KeySchedule,65,module header table,https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/KeySchedule.lean#L65

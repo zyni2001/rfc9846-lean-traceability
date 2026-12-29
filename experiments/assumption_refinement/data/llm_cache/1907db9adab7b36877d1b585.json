@@ -1,0 +1,15 @@
+{
+ "key": "1907db9adab7b36877d1b585",
+ "purpose": "stage_c:SignatureCheck:assume-guarantee:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6622,
+ "text": "**Assumptions and guarantees (client receiving a syntactically valid server CertificateVerify after accepting the chain):**\n\n1. **Signature does not verify.** Assume the signature fails to verify under the end-entity key and scheme, or the scheme is incompatible with that key (`fitsKey = false`, which makes verification under that key and scheme impossible). The client MUST verify the signature, and on failure it MUST terminate the handshake with a `decrypt_error` alert. Guarantee: `reaction = abortDecryptError`.\n2. **SHA-1 scheme.** Assume the algorithm is `sha1Legacy`. The RFC says SHA-1 algorithms \"are not valid for CertificateVerify signatures,\" so the signature cannot pass verification. Guarantee: `reaction = abortDecryptError`.\n\nThe client has no mandatory rule in this excerpt for a non-offered scheme, since the \"MUST be offered\" requirement binds the server. The excerpt also does not constrain a client that accepts a valid signature, so those cases conform. A SHOULD or a permitted choice never makes `S` false.\n\n```lean\ndef implies (p q : Bool) : Bool := !p || q\n\ndef S (x : SignatureCheck) : Bool :=\n  (implies (!(x.verifies && x.fitsKey))\n      (x.reaction == SignatureCheck.Reaction.abortDecryptError)) &&\n  (implies (x.scheme == SignatureCheck.Scheme.sha1Legacy)\n      (x.reaction == SignatureCheck.Reaction.abortDecryptError))\n```",
+ "input_tokens": 3292,
+ "output_tokens": 4358,
+ "cost_usd": 0.00233655,
+ "seconds": 22.73
+}

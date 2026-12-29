@@ -1,0 +1,15 @@
+{
+ "key": "acc57dfe4051b78cfaf88c6e",
+ "purpose": "stage_c:SignatureOffer:exceptions:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2002,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16657,
+ "text": "**Rules for a client's `signature_algorithms` offer (RFC 9846):**\n\n1. **Syntax bound (§4.3.3):** `SignatureSchemeList` is `supported_signature_algorithms<2..2^16-2>`. The field is a byte vector, and each `SignatureScheme` takes 2 bytes, so the list must have between 1 and 32767 entries.\n2. **Deprecated pairs (§4.3.3, TLS 1.2 bullet):** MD5, SHA-224, and DSA (category 3) MUST NOT be offered. Any category-3 entry is a violation.\n3. **Legacy SHA-1 (§4.3.3, \"Legacy algorithms\"):**\n   - Category 2 MAY appear for TLS 1.2 backward compatibility. Offering it is permitted.\n   - \"SHOULD NOT negotiate\" is a SHOULD, so it does not affect conformance.\n   - A client offering these values MUST list them at the lowest priority, after all other entries. A violation occurs when any non-category-2 entry follows a category-2 entry.\n4. **Categories 0 and 1:** no restriction on being offered. Category 1 (RSASSA-PKCS1-v1_5 with SHA-2) MAY appear for TLS 1.2 compatibility.\n5. **Not mandatory, so not encoded:** the descending-preference ordering is descriptive. The RFC does not forbid duplicate entries or mandate any order among non-legacy entries.\n6. **Assumption:** the domain's categories are 0 through 3. Any other value does not denote a scheme the RFC defines, so `S` treats it as non-conforming.\n\n```lean\ndef allowedCategory (c : Nat) : Bool :=\n  c == 0 || c == 1 || c == 2\n\n/-- Legacy (category 2) entries must all follow every non-legacy entry.\n    `seen` records whether a category-2 entry has already appeared. -/\ndef legacyLast (seen : Bool) : List Nat → Bool\n  | [] => true\n  | c :: cs =>\n    if c == 2 then legacyLast true cs\n    else if seen then false\n    else legacyLast false cs\n\ndef S (x : SignatureOffer) : Bool :=\n  let cs := x.schemes\n  (decide (1 ≤ cs.length) && decide (cs.length ≤ 32767)) &&\n  cs.all allowedCategory &&\n  legacyLast false cs\n```",
+ "input_tokens": 7075,
+ "output_tokens": 4298,
+ "cost_usd": 0.0023439999999999997,
+ "seconds": 20.74
+}

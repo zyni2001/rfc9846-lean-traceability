@@ -1,0 +1,15 @@
+{
+ "key": "0ae64b750ed5c181f18505b7",
+ "purpose": "stage_c:CcsReceive:assume-guarantee:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4516,
+ "text": "**Assumptions and owed guarantees** (the client has already sent its first ClientHello, so every phase is after that point):\n\n1. **Window, valid record.** The phase is `awaitingServerHello` or `beforeServerFinished`, and the record is unencrypted with the single byte 0x01. The RFC says the implementation \"MUST simply drop it without further processing,\" so the client owes `drops`.\n\n2. **Window, invalid record.** The phase is in the window, and the record is either protected or carries a value other than the single byte 0x01. The RFC says such an implementation \"MUST abort the handshake with an 'unexpected_message' alert,\" so the client owes `abortUnexpectedMessage`. The RFC requires this named alert, so `abortNoAlert` and `abortOtherAlert` both violate it.\n\n3. **After the server's Finished.** The phase is `afterServerFinished`. The RFC says a change_cipher_spec record received after the peer's Finished \"MUST be treated as an unexpected record type,\" and an unexpected record type requires terminating \"with an 'unexpected_message' alert.\" This applies whatever the protection status or payload, so the client owes `abortUnexpectedMessage`.\n\nEach assumption becomes an implication, and `S` is their conjunction. The RFC gives no mandatory duty for the `awaitingServerHello` phase beyond the window rules, which are covered by case 1 and case 2. The SHOULD and RECOMMENDED language is not formalized here. Nothing in the RFC text above requires the client to send any other alert.\n\n```lean\ndef ccsWindow (x : CcsReceive) : Bool :=\n  x.phase == .awaitingServerHello || x.phase == .beforeServerFinished\n\ndef ccsBenign (x : CcsReceive) : Bool :=\n  !x.isProtected && x.singleByteOne\n\ndef S (x : CcsReceive) : Bool :=\n  ((!(ccsWindow x && ccsBenign x)) || x.reaction == .drops) &&\n  ((!(ccsWindow x && !ccsBenign x)) || x.reaction == .abortUnexpectedMessage) &&\n  ((!(x.phase == .afterServerFinished)) || x.reaction == .abortUnexpectedMessage)\n```",
+ "input_tokens": 2511,
+ "output_tokens": 4484,
+ "cost_usd": 0.0027440000000000003,
+ "seconds": 22.83
+}

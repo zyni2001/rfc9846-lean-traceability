@@ -1,0 +1,15 @@
+{
+ "key": "ebbe5be2566664057a4483c9",
+ "purpose": "stage_c:KeyShareOffer:assume-guarantee:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 12012,
+ "text": "The client-side mandatory rules that constrain this domain are:\n\n1. **Assumption:** every ClientHello carries `supported_groups`. **Guarantee:** the named group list has no duplicate entries (§4.3.7).\n2. **Assumption:** every ClientHello carries `key_share`. **Guarantee:** no group appears in two KeyShareEntry values (§4.3.8).\n3. **Assumption:** a KeyShareEntry is offered for group `g`. **Guarantee:** `g` is listed in `supported_groups` (§4.3.8).\n4. **Assumption:** the client offers shares. **Guarantee:** the shares appear in the same order as in `supported_groups`, as a non-contiguous subsequence (§4.3.8).\n5. **Assumption:** every ClientHello. **Guarantees from the wire syntax:**\n   - `named_group_list<2..2^16-1>` is a byte length, so it holds 1 to 32767 groups.\n   - Each `KeyShareEntry` takes at least 5 bytes (2-byte group, 2-byte length, at least 1 byte of key_exchange), so `client_shares` holds at most 13107 entries.\n   - `NamedGroup` is a uint16, so every group value is below 65536.\n\nEmpty `client_shares` is permitted (MAY), so it needs no guarantee. Abort behaviour concerns servers and does not affect the client's offer.\n\n```lean\ndef imp (p q : Bool) : Bool := !p || q\n\n/-- no element occurs twice in the list -/\ndef allDistinct : List Nat → Bool\n  | [] => true\n  | a :: as => !(as.contains a) && allDistinct as\n\n/-- `xs` is a non-contiguous subsequence of `ys` (same relative order) -/\ndef isSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs => if a == b then isSubseq as bs else isSubseq (a :: as) bs\n\ndef S (x : KeyShareOffer) : Bool :=\n  let sup := x.supported\n  let shr := x.shares\n  -- 1. Syntax: named_group_list<2..2^16-1> (bytes) => 1..32767 groups\n  imp true (decide (1 ≤ sup.length ∧ sup.length ≤ 32767)) &&\n  -- 2. Syntax: client_shares<0..2^16-1>; each KeyShareEntry >= 5 bytes => at most 13107 entries\n  imp true (decide (shr.length * 5 ≤ 65535)) &&\n  -- 3. Syntax: NamedGroup is a uint16\n  sup.all (fun g => imp true (decide (g < 65536))) &&\n  shr.all (fun g => imp true (decide (g < 65536))) &&\n  -- 4. supported_groups MUST NOT contain duplicate entries\n  imp true (allDistinct sup) &&\n  -- 5. Clients MUST NOT offer multiple KeyShareEntry values for the same group\n  imp true (allDistinct shr) &&\n  -- 6. Clients MUST NOT offer shares for groups not in supported_groups\n  shr.all (fun g => imp (shr.contains g) (sup.contains g)) &&\n  -- 7. Shares MUST correspond to supported groups in the same order (non-contiguous subset)\n  imp true (isSubseq shr sup)\n```",
+ "input_tokens": 5349,
+ "output_tokens": 9072,
+ "cost_usd": 0.0056056,
+ "seconds": 42.37
+}

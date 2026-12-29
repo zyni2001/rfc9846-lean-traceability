@@ -1,0 +1,15 @@
+{
+ "key": "da7c38e114d21effdd58b64e",
+ "purpose": "stage_e_judge:SignatureCheck",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 24279,
+ "text": "The label is a judgment call, because two defects occur at once and the text does not say which one takes precedence.\n\n```json\n[{\"id\": 12, \"label\": \"unresolved\", \"section\": \"4.5.2\", \"quote\": \"If the verification fails, the receiver MUST terminate the handshake\\n   with a \\\"decrypt_error\\\" alert.\", \"reason\": \"The failed signature calls for decrypt_error, but the unoffered scheme is arguably a separate semantic error calling for illegal_parameter (Section 6), and the RFC does not say which check comes first or how its exception for unoffered algorithms affects the client.\"}]\n```",
+ "input_tokens": 9421,
+ "output_tokens": 1571,
+ "cost_usd": 0.05339,
+ "seconds": 13.95
+}

@@ -1,0 +1,15 @@
+{
+ "key": "fd0703242178e2aa8d7542b2",
+ "purpose": "stage_c:CompatibilityMode:weaken-strengthen:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 9755,
+ "text": "The RFC text you supplied constrains `legacy_session_id` directly and says nothing explicit about the dummy change_cipher_spec, so the `sendsCcs` clause rests on the domain comment and on Appendix D.4 of the RFC, which is not in the excerpt.\n\n**Session ID rules**\n- In compatibility mode the field MUST be non-empty. A client that is not offering a pre-TLS 1.3 session MUST send a newly generated 32-byte value (`fresh32`). Sending the cached value counts as offering it, and that requires `hasCachedOldSession`.\n- Sending the cached value when one exists is a SHOULD, so the cached value is accepted and so is the fresh value.\n- Outside compatibility mode the field MUST be zero-length (\"Otherwise, it MUST be set as a zero-length list\"). I read the cached-session SHOULD as the specific exception, so a client holding a cached ID may send it. `fresh32` outside compatibility mode is rejected.\n- `otherNonEmpty` is always rejected, because the RFC gives no permission for it. The 32-byte value is required only when no session is offered, and a non-empty value that is not the cached session is never allowed.\n\n**Dummy change_cipher_spec**\n- In compatibility mode the client sends the dummy record, so `sendsCcs` must be true. Outside compatibility mode nothing mandates or forbids it, so both values pass.\n\n**Weakening and strengthening checks**\n- Weakened: following the cached-session SHOULD outside compatibility mode is accepted. Sending `fresh32` in compatibility mode while a cache exists is accepted.\n- Strengthened: `cachedValue` without a cached session is rejected in both modes. `otherNonEmpty` is rejected everywhere. A compatibility-mode client that omits the dummy record is rejected.\n\nThe aborting-behavior clause in your method does not apply to these four fields, so the definition does not use it.\n\n```lean\ndef S (x : CompatibilityMode) : Bool :=\n  let sidOk :=\n    if x.compatMode then\n      x.sessionId == .fresh32 || (x.sessionId == .cachedValue && x.hasCachedOldSession)\n    else\n      x.sessionId == .empty || (x.sessionId == .cachedValue && x.hasCachedOldSession)\n  let ccsOk := !x.compatMode || x.sendsCcs\n  sidOk && ccsOk\n```",
+ "input_tokens": 4371,
+ "output_tokens": 8630,
+ "cost_usd": 0.00448277,
+ "seconds": 40.78
+}

@@ -1,0 +1,15 @@
+{
+ "key": "c828bf3450d9a02a6ea46e1c",
+ "purpose": "stage_c:SignatureOffer:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10208,
+ "text": "**Rules a client must follow for the offer (RFC 9846 §4.3.3):**\n\n1. **Must send the extension when it wants certificate authentication.** The `SignatureOffer` value describes that extension, so this holds by construction.\n2. **Syntax bound.** `supported_signature_algorithms<2..2^16-2>` bounds the encoded byte length. Each SignatureScheme is 2 bytes, so the list has between 1 and 32767 entries.\n3. **Category 3 (MD5, SHA-224, DSA, unallocated) MUST NOT be offered.** Any such entry makes the offer violate the RFC. No exception applies.\n4. **Category 2 (legacy SHA-1) MUST be listed last.** Clients offering these values MUST list them as the lowest priority, after all other algorithms. Once a category-2 entry appears, every later entry must also be category 2. The rule that endpoints SHOULD NOT negotiate these values is a SHOULD, so it does not affect S. Offering them at all is permitted \"for backward compatibility.\"\n5. **Category 1 (RSASSA-PKCS1-v1_5 with SHA-2)** is not defined for handshake messages but MAY appear in `signature_algorithms` for TLS 1.2 compatibility. It is permitted.\n6. **Category 0 (TLS 1.3 handshake schemes)** is unrestricted.\n7. **\"Descending order of preference\"** describes how the list is indicated. The domain has no preference data beyond the category, so the only ordering rule I can check is the legacy-last rule in item 4.\n\nThe abort-alert clause in the RFC does not apply here, because S checks the offer itself and does not model an aborted handshake.\n\n```lean\n/-- Once a legacy (category 2) entry appears, every later entry must also be legacy.\n    Encodes \"clients offering these values MUST list them as the lowest priority\". -/\ndef legacyOnlyAtEnd : List Nat → Bool\n  | [] => true\n  | 2 :: rest => rest.all (fun c => c == 2)\n  | _ :: rest => legacyOnlyAtEnd rest\n\ndef S (x : SignatureOffer) : Bool :=\n  let l := x.schemes\n  -- syntax bound: 2..2^16-2 bytes, 2 bytes per entry => 1..32767 entries\n  decide (1 ≤ l.length) && decide (l.length ≤ 32767)\n    -- category 3 (MD5, SHA-224, DSA, unallocated) MUST NOT be offered\n    && !(l.any (fun c => c == 3))\n    -- legacy SHA-1 entries MUST be the lowest priority\n    && legacyOnlyAtEnd l\n```",
+ "input_tokens": 4857,
+ "output_tokens": 4358,
+ "cost_usd": 0.00235258,
+ "seconds": 22.99
+}

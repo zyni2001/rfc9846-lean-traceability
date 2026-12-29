@@ -1,0 +1,15 @@
+{
+ "key": "97890ed5fba775345c5c8e26",
+ "purpose": "stage_e_judge:ClientCertificate",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 6839,
+ "text": "I'm treating the quoted section 4.5.1 as the only authority. It covers the Certificate and Finished messages but says nothing about CertificateVerify, so `sendsCertificateVerify` doesn't affect any label.\n\n```json\n[\n  {\"id\": 31, \"label\": \"required\", \"section\": \"4.5.1\", \"quote\": \"the client MUST send a Certificate message containing no certificates (i.e., with the \\\"certificate_list\\\" field having length 0)\", \"reason\": \"The server requested authentication and the client has no suitable certificate, so the empty certificate_list is mandated; the quoted text does not address CertificateVerify, and the Finished send is also mandated by \\\"A Finished message MUST be sent regardless of whether the Certificate message is empty.\\\"\"},\n  {\"id\": 43, \"label\": \"prohibited\", \"section\": \"4.5.1\", \"quote\": \"A client will send an empty certificate_list if it does not have an appropriate certificate to send in response to the server's authentication request.\", \"reason\": \"The empty-list mandate applies only when no suitable certificate is available, and the client here has one, so sending an empty list withholds a certificate the RFC requires the client to convey (\\\"The sender's certificate MUST come in the first CertificateEntry in the list\\\"); the Finished send is mandated as well.\"},\n  {\"id\": 15, \"label\": \"required\", \"section\": \"4.5.1\", \"quote\": \"The client MUST send a Certificate message if and only if the server has requested certificate-based client authentication via a CertificateRequest message (Section 4.4.2).\", \"reason\": \"The server sent no CertificateRequest, so the \\\"if and only if\\\" bound mandates omitting the Certificate message, and the quoted text is silent on CertificateVerify while Finished is mandated by the same section.\"},\n  {\"id\": 3, \"label\": \"required\", \"section\": \"4.5.1\", \"quote\": \"The client MUST send a Certificate message if and only if the server has requested certificate-based client authentication via a CertificateRequest message (Section 4.4.2).\", \"reason\": \"With no CertificateRequest, the \\\"if and only if\\\" bound mandates omitting the Certificate message regardless of suitability, and the quoted text is silent on CertificateVerify while Finished is mandated by the same section.\"}\n]\n```",
+ "input_tokens": 3279,
+ "output_tokens": 4873,
+ "cost_usd": 0.0030921,
+ "seconds": 26.27
+}

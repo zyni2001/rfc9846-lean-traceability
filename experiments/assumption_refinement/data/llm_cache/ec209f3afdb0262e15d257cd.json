@@ -1,0 +1,15 @@
+{
+ "key": "ec209f3afdb0262e15d257cd",
+ "purpose": "stage_c:KeyShareOffer:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6946,
+ "text": "The client's key_share offer violates a mandatory rule in three ways, and the RFC's syntax bounds add three more:\n\n1. **Order and membership (4.3.8):** each KeyShareEntry \"MUST correspond to a group offered in the supported_groups extension and MUST appear in the same order.\" The shares must therefore form an order-preserving subsequence of `supported`. This also covers the rule that the client MUST NOT offer shares for groups not in `supported_groups`. An empty `shares` list is permitted.\n2. **No duplicates (4.3.8):** \"Clients MUST NOT offer multiple KeyShareEntry values for the same group.\"\n3. **Syntax bounds (4.3.8, 4.2.7):** the `named_group_list<2..2^16-1>` byte bound gives 1 to 32767 groups. Each `NamedGroup` is a uint16, so every group is below 65536. `client_shares<0..2^16-1>` bounds the total bytes, and each KeyShareEntry takes at least 5 bytes (2 for the group, 2 for the length, and at least 1 byte of key_exchange). That gives `shares.length * 5 ≤ 65535`.\n\nThe rules on independent generation of key_exchange values and on not reusing key shares cannot be expressed on this domain, so they are not modeled. The rules on HelloRetryRequest and ServerHello do not apply to a ClientHello offer.\n\n```lean\ndef memNat : Nat → List Nat → Bool\n  | _, [] => false\n  | a, b :: bs => (a == b) || memNat a bs\n\ndef distinctNat : List Nat → Bool\n  | [] => true\n  | a :: as => !(memNat a as) && distinctNat as\n\n/-- `ys` contains `xs` as a subsequence (order-preserving, not necessarily contiguous). -/\ndef isSubseqNat : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: as, b :: bs => if a == b then isSubseqNat as bs else isSubseqNat (a :: as) bs\n\ndef S (x : KeyShareOffer) : Bool :=\n  let sup := x.«supported»\n  let sh := x.«shares»\n  -- syntax bounds\n  decide (1 ≤ sup.length) && decide (sup.length ≤ 32767) &&\n  decide (sh.length * 5 ≤ 65535) &&\n  sup.all (fun g => decide (g < 65536)) &&\n  sh.all (fun g => decide (g < 65536)) &&\n  -- each share corresponds to a supported group, in the same order\n  isSubseqNat sh sup &&\n  -- no two shares for the same group\n  distinctNat sh\n```",
+ "input_tokens": 3421,
+ "output_tokens": 5271,
+ "cost_usd": 0.0033195,
+ "seconds": 27.29
+}

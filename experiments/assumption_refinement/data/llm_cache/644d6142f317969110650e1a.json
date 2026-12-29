@@ -1,0 +1,15 @@
+{
+ "key": "644d6142f317969110650e1a",
+ "purpose": "stage_c:SignatureOffer:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10117,
+ "text": "The mandatory rules that apply to a client's `signature_algorithms` offer are:\n\n1. **Syntax bound.** `supported_signature_algorithms<2..2^16-2>` gives the encoded length in bytes. Each `SignatureScheme` takes 2 bytes, so the list must hold between 1 and 32767 entries.\n2. **Deprecated pairs.** TLS 1.2 MD5, SHA-224, and DSA pairs (category 3) MUST NOT be offered by any implementation.\n3. **Legacy ordering.** Legacy SHA-1 entries (category 2) MAY appear for backward compatibility, but a client offering them MUST list them after all other algorithms. So no non-legacy entry may follow a legacy entry.\n\nCategories 0 and 1 carry no extra constraint. The SHOULD NOT on negotiating legacy algorithms and the descending-preference statement are not mandatory, so they do not affect `S`.\n\n```lean\ndef legacyLastOk (seenLegacy : Bool) : List Nat → Bool\n  | [] => true\n  | c :: rest =>\n    if c == 2 then legacyLastOk true rest\n    else if seenLegacy then false\n    else legacyLastOk false rest\n\ndef S (x : SignatureOffer) : Bool :=\n  let n := x.schemes.length\n  decide (1 ≤ n) && decide (n ≤ 32767) && !(x.schemes.contains 3) && legacyLastOk false x.schemes\n```",
+ "input_tokens": 4828,
+ "output_tokens": 3625,
+ "cost_usd": 0.00198503,
+ "seconds": 19.36
+}

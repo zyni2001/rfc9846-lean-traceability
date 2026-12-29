@@ -1,0 +1,18 @@
+ok: True
+seconds: 10.2
+@@U1 repeated_groups_reach_the_wire true
+@@U1 connect_sends_the_repeated_shares true
+@@U2 initial_hello_exceeds_plaintext_limit true
+@@U3 shutdown_before_handshake_fails_without_output true
+@@U4 bad_first_record_version_is_silent true
+@@U5 repeated_unknown_extension_in_certificate_request true
+@@U5 repeated_known_extension_is_rejected true
+@@U7 long_session_id_echo_is_illegal_parameter true
+@@U8 missing_version_reported_after_key_share true
+@@U9 fragments_are_cut_only_at_the_maximum true
+'_private.Findings.0.Findings.config_admits_repeated_groups' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Findings.0.Findings.group_lists_characterized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Findings.0.Findings.pkcs1_only_accepts_no_signature' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.Findings.0.Findings.version_hides_overflow' depends on axioms: [propext]

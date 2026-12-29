@@ -1,0 +1,15 @@
+{
+ "key": "addd5cb0d418ecf99c5b993d",
+ "purpose": "stage_c:SignatureOffer:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16566,
+ "text": "The client's offer violates a mandatory rule in three cases:\n\n- **Length bound:** `supported_signature_algorithms<2..2^16-2>` gives a byte length of 2 to 65534. Each `SignatureScheme` is 2 bytes, so the list must hold between 1 and 32767 entries.\n- **Deprecated pairs:** Category 3 (MD5, SHA-224, DSA) \"MUST NOT be offered or negotiated by any implementation.\"\n- **Legacy ordering:** Category 2 (SHA-1) may appear in the offer only if it is listed \"as the lowest priority (listed after all other algorithms).\" A category-2 entry followed by a non-category-2 entry is a violation.\n\nCategory 0 (TLS 1.3 schemes) and category 1 (RSASSA-PKCS1-v1_5 with SHA-2) are permitted, and the SHOULD NOT on negotiating legacy algorithms does not make an offer non-conforming. The helper `legacyLast` tracks whether a legacy entry has already been seen and fails on any later non-legacy entry.\n\n```lean\ndef schemeCountOk (l : List Nat) : Bool :=\n  decide (1 ≤ l.length) && decide (l.length ≤ 32767)\n\n/-- `seen` records whether a category-2 (SHA-1) entry has already appeared.\n    Returns false if a non-legacy entry follows one. -/\ndef legacyLast : Bool → List Nat → Bool\n  | _, [] => true\n  | seen, x :: xs =>\n    if x == 2 then legacyLast true xs\n    else (!seen) && legacyLast false xs\n\ndef S (x : SignatureOffer) : Bool :=\n  let l := x.schemes\n  schemeCountOk l && !(l.contains 3) && legacyLast false l\n```",
+ "input_tokens": 7051,
+ "output_tokens": 3380,
+ "cost_usd": 0.0031000000000000003,
+ "seconds": 17.41
+}

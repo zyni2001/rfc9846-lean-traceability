@@ -1,0 +1,15 @@
+{
+ "key": "3737f08be5a3aeab60475af7",
+ "purpose": "stage_c:SecondClientHello:weaken-strengthen:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 20115,
+ "text": "The second ClientHello must equal the first one except for the changes the RFC lists. Those changes are driven by the HelloRetryRequest. I checked the draft against both directions of the method:\n\n- **Permitted but initially rejected:** the padding change is optional, so `paddingChanged` is unconstrained. Replacing `key_share` with a single entry is required when the HelloRetryRequest carried `key_share`, and copying the cookie is required when it carried a cookie.\n- **Prohibited but initially accepted:** a HelloRetryRequest with neither `key_share` nor `cookie` would not change the ClientHello, so the client MUST abort with `illegal_parameter`. Sending any second ClientHello is therefore a violation, and the draft now rejects that case.\n\nRules encoded:\n\n1. `random`, `legacy_session_id`, and `cipher_suites` must be unchanged, because the \"without modification\" clause lists no exception for them.\n2. Some change must be triggered by the HelloRetryRequest. Otherwise the client must abort.\n3. If the HelloRetryRequest had `key_share`, the client must send exactly one entry for the selected group. If it did not, `key_share` must be unchanged.\n4. If the HelloRetryRequest had a cookie, the client must copy its contents. If it did not, the client must not send a cookie.\n5. `paddingChanged` is unconstrained.\n\n```lean\ndef S (x : SecondClientHello) : Bool :=\n  -- Apart from the listed changes, the ClientHello must be sent without modification.\n  let unmodified := x.sameRandom && x.sameSessionId && x.sameSuites\n  -- With neither key_share nor cookie in the HelloRetryRequest, no change is possible,\n  -- so the client MUST abort instead of sending a second ClientHello.\n  let retryChanges := x.retryHasKeyShare || x.retryHasCookie\n  -- key_share: replaced by one entry for the selected group if the HRR carried key_share;\n  -- otherwise unchanged.\n  let keyShareOk :=\n    if x.retryHasKeyShare then x.keyShare == .singleForSelected\n    else x.keyShare == .unchanged\n  -- cookie: copied from the HRR if present there; otherwise absent.\n  let cookieOk :=\n    if x.retryHasCookie then x.cookie == .copied\n    else x.cookie == .absent\n  -- paddingChanged is optional, so it does not appear here.\n  unmodified && retryChanges && keyShareOk && cookieOk\n```",
+ "input_tokens": 7988,
+ "output_tokens": 6444,
+ "cost_usd": 0.00342708,
+ "seconds": 31.24
+}

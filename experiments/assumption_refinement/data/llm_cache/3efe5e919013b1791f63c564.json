@@ -1,0 +1,15 @@
+{
+ "key": "3efe5e919013b1791f63c564",
+ "purpose": "stage_c:SignatureCheck:weaken-strengthen:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6627,
+ "text": "The mandatory client rules here are in the Certificate Verify section (4.4.2.2 in RFC 8446, which the excerpt reproduces):\n\n- **Verification is required.** The receiver MUST verify the signature over the specified content, under the end-entity key and scheme.\n- **Failure has one required alert.** If verification fails, the receiver MUST terminate the handshake with `decrypt_error`. No other reaction is permitted.\n- **SHA-1 is never valid here.** The RFC says SHA-1 MUST NOT be used in CertificateVerify and is \"not valid for CertificateVerify signatures.\" A SHA-1 signature therefore counts as a failed verification, even if the bytes check out.\n- **Key compatibility is required.** The signature algorithm MUST be compatible with the key in the sender's certificate. A signature under an incompatible key or scheme cannot be valid.\n- **`offered` is not a client rule.** The \"MUST be one offered\" requirement binds the server, so the client's behavior does not depend on `offered`.\n\nThe draft treats a signature as valid when `verifies && fitsKey && scheme ≠ sha1Legacy`. A valid signature must lead to `accepts`, and any other signature must lead to `abortDecryptError`. Checking the draft against the method:\n\n- *Permitted behavior rejected:* a valid signature that the client aborts on has no RFC basis, so requiring `accepts` is the right strengthening. An invalid signature has exactly one permitted reaction, so requiring `abortDecryptError` is correct.\n- *Prohibited behavior accepted:* accepting a SHA-1 signature, an unverified signature, or a signature under an incompatible key is rejected by the invalid branch.\n\nThe result is the following. It uses only core Lean 4.\n\n```lean\n/-- A CertificateVerify signature is valid for the client when it verifies,\n    the scheme fits the end-entity key, and the scheme is not SHA-1\n    (RFC 8446: SHA-1 is not valid for CertificateVerify). -/\ndef validSig (x : SignatureCheck) : Bool :=\n  x.verifies && x.fitsKey && !(x.scheme == SignatureCheck.Scheme.sha1Legacy)\n\n/-- A client conforms iff it accepts a valid signature, and, for any other\n    signature, terminates with decrypt_error (the only alert the RFC permits\n    for a failed verification). `offered` is a server obligation and is not\n    constrained here. -/\ndef S (x : SignatureCheck) : Bool :=\n  if validSig x then x.reaction == SignatureCheck.Reaction.accepts\n  else x.reaction == SignatureCheck.Reaction.abortDecryptError\n```",
+ "input_tokens": 3302,
+ "output_tokens": 8337,
+ "cost_usd": 0.00432653,
+ "seconds": 39.09
+}

@@ -1,0 +1,15 @@
+{
+ "key": "a649051650360ac8395a0434",
+ "purpose": "stage_c:ClientCertificate:policy-split:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6743,
+ "text": "The RFC's mandatory rules for the client's authentication flight are:\n\n1. **Certificate presence (4.5.1):** The client MUST send a Certificate message if and only if the server sent a CertificateRequest. So `requested` implies the certificate is not `omitted`, and not `requested` implies it is `omitted`.\n2. **No suitable certificate (4.5.1):** If the server requested authentication and no suitable certificate is available, the client MUST send a Certificate with an empty `certificate_list`. So `requested ∧ ¬suitable` implies `emptyList`.\n3. **CertificateVerify (4.4.3):** The client MUST send CertificateVerify whenever it authenticates with a certificate, which the RFC equates with a non-empty Certificate message. So `nonEmptyList` implies `sendsCertificateVerify`.\n4. **Finished (4.5.1):** A Finished message MUST be sent regardless of whether the Certificate message is empty. So `sendsFinished` must be `true`.\n\nLeft open on purpose: whether a client with a suitable certificate must send a non-empty list (the RFC only says the client \"will\" send an empty list when it has no suitable certificate, which is not an unconditional MUST), whether an empty or omitted Certificate may be followed by a CertificateVerify (the RFC does not forbid it explicitly), and the SHOULD rules on chain ordering and extensions, which are not part of the client's flight state modeled here.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- Certificate is sent if and only if the server requested it\n  (!x.requested || x.certificate != ClientCertificate.Certificate.omitted) &&\n  (x.requested || x.certificate == ClientCertificate.Certificate.omitted) &&\n  -- requested but no suitable certificate: must send an empty certificate_list\n  (!(x.requested && !x.suitable) ||\n      x.certificate == ClientCertificate.Certificate.emptyList) &&\n  -- a non-empty Certificate message is authentication, so CertificateVerify MUST follow\n  (!(x.certificate == ClientCertificate.Certificate.nonEmptyList) ||\n      x.sendsCertificateVerify) &&\n  -- Finished MUST be sent regardless\n  x.sendsFinished\n```",
+ "input_tokens": 3270,
+ "output_tokens": 4387,
+ "cost_usd": 0.0028473000000000005,
+ "seconds": 22.51
+}

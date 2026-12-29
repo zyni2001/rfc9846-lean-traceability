@@ -1,0 +1,15 @@
+{
+ "key": "c8ad438e2b3665da239f656b",
+ "purpose": "stage_c:KeyUpdateReceive:relational:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15876,
+ "text": "The relation depends on whether the single-byte body is well-formed, and the abort rules have to be read with the RFC's own definition of \"terminate the connection with an X alert.\"\n\n- **Syntax:** `KeyUpdate` is one byte. Any other body length cannot be parsed, so the client MUST terminate with `decode_error`. Abort-with-no-alert also conforms, because the RFC's \"MUST send alert X if it sends any alert\" constrains only the alert actually sent, and §6.2 says only SHOULD for sending a fatal alert.\n- **Semantics:** A one-byte body whose value is neither 0 nor 1 is syntactically valid but semantically invalid, so the client MUST terminate with `illegal_parameter`, or send no alert.\n- **Value 0 (`update_not_requested`):** The client MUST update its receiving keys. The RFC imposes no response duty, so `updatesNoResponse` conforms. `updatesOwesResponse` also conforms, since sending a KeyUpdate is merely permitted and the RFC does not forbid recording it.\n- **Value 1 (`update_requested`):** The client MUST update its receiving keys and MUST send its own KeyUpdate before its next Application Data record. Only `updatesOwesResponse` conforms.\n- **Aborting a valid message** has no mandatory basis, so every abort reaction violates the MUST to update keys.\n\n```lean\n/-- The reactions the RFC permits for a KeyUpdate received after the server's Finished. -/\ndef keyUpdateReactionPermitted (x : KeyUpdateReceive) : Bool :=\n  if x.bodyLength == .zero || x.bodyLength == .two then\n    -- not one byte: decode_error, or no alert (MUST only binds the alert actually sent)\n    x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n  else if x.firstByte == .b0 then\n    -- update_not_requested: MUST update receiving keys; no response is required\n    x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n  else if x.firstByte == .b1 then\n    -- update_requested: MUST update receiving keys and MUST owe a KeyUpdate in reply\n    x.reaction == .updatesOwesResponse\n  else\n    -- other enum value: illegal_parameter, or no alert\n    x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n\ndef S (x : KeyUpdateReceive) : Bool :=\n  keyUpdateReactionPermitted x\n```",
+ "input_tokens": 6306,
+ "output_tokens": 5481,
+ "cost_usd": 0.002928,
+ "seconds": 27.42
+}

@@ -1,0 +1,15 @@
+{
+ "key": "452d026d732df10f7e5c6c0f",
+ "purpose": "stage_c:AlertReceive:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5668,
+ "text": "Each description class fixes the reaction, and the level never matters:\n\n- **Closure alerts (`closeNotify`, `userCanceled`):** The RFC says the client SHOULD indicate end-of-data for `close_notify`, so `endOfData` conforms and so does `errorClose`, which only departs from a SHOULD. `keepsReading` violates the §6.1 rule that data received after a closure alert is ignored. That sentence is not in the excerpt, so I've included it from the full TLS 1.3 text. `user_canceled` is a closure alert under §6.1, not a §6.2 error alert.\n- **Listed error alerts (`listedError`) and unknown codes (`unknownCode`):** Both MUST be treated as error alerts whatever the level. The client must indicate an error and MUST NOT allow further data to be sent or received, so only `errorClose` conforms. `endOfData` treats the alert as orderly closure, and `keepsReading` keeps delivering data.\n- **Level:** \"the `level` field can safely be ignored,\" and an undefined level is a valid value of the open `AlertLevel` enum, so every level conforms.\n\n```lean\n/-- True when the description is a closure alert (RFC 8446 §6.1), false when it is\n    treated as an error alert (listed in §6.2, or unknown and therefore an error). -/\ndef closureAlert (d : AlertReceive.Description) : Bool :=\n  match d with\n  | .closeNotify => true\n  | .userCanceled => true\n  | .listedError => false\n  | .unknownCode => false\n\n/-- Mandatory receive rules:\n    * Closure alerts: data received after the alert is ignored, so the client may not\n      keep reading and delivering data. Ending the data (SHOULD) or failing the\n      connection are both permitted.\n    * Error alerts (§6.2 and unknown codes): must be treated as errors, so the connection\n      must close as failed. The level field is ignored in every case. -/\ndef S (x : AlertReceive) : Bool :=\n  if closureAlert x.description then\n    !(x.reaction == AlertReceive.Reaction.keepsReading)\n  else\n    x.reaction == AlertReceive.Reaction.errorClose\n```",
+ "input_tokens": 2970,
+ "output_tokens": 8083,
+ "cost_usd": 0.00419678,
+ "seconds": 39.07
+}

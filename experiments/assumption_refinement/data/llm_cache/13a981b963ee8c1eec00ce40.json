@@ -1,0 +1,15 @@
+{
+ "key": "13a981b963ee8c1eec00ce40",
+ "purpose": "stage_c:CompatibilityMode:exceptions:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 9748,
+ "text": "**Rules that bind the client (mandatory only)**\n\n1. **R1, legacy_session_id, compatibility mode, no cached session (§4.2.2):** \"In compatibility mode, this field MUST be non-empty, so a client not offering a pre-TLS 1.3 session MUST generate a new 32-byte value.\" Only `fresh32` conforms. `otherNonEmpty` violates the rule because it is not a newly generated 32-byte value.\n2. **R2, legacy_session_id, compatibility mode, cached session present (§4.2.2):** The value MUST be non-empty. `cachedValue`, `fresh32`, and `otherNonEmpty` conform. The \"SHOULD set this field to that value\" and \"SHOULD be unpredictable\" clauses are SHOULDs, so departing from them conforms.\n3. **R3, legacy_session_id, not compatibility mode (§4.2.2):** \"Otherwise, it MUST be set as a zero-length list.\" This applies whether or not a session is cached. I read \"Otherwise\" as \"not in compatibility mode,\" so the SHOULD about caching does not override this MUST.\n4. **R4, dummy change_cipher_spec (cross-referenced Appendix E.4):** In compatibility mode, a client that does not offer early data sends a dummy change_cipher_spec record immediately before its second flight. The domain has no early-data flag, and the `sendsCcs` documentation scopes the field to non-early-data clients, so the rule is encoded as applying to every compatibility-mode value. An aborting client has no second flight, so no obligation arises there. The domain cannot represent an abort, so `S` assumes the handshake continues.\n\n**Permitted or open (conforms):** the client MAY abort the handshake (§4.2.2); sending a dummy change_cipher_spec outside compatibility mode is not prohibited by any rule in the scope given; and `hasCachedOldSession` by itself imposes no mandatory rule outside R2.\n\n**Not encoded (no corresponding domain field):** legacy_version = 0x0303, the single zero-byte compression method, extension requirements, HelloRetryRequest modifications, and early data.\n\n```lean\ndef sessionIdRule (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    if x.hasCachedOldSession then\n      !(x.sessionId == CompatibilityMode.SessionId.empty)   -- R2\n    else\n      x.sessionId == CompatibilityMode.SessionId.fresh32    -- R1\n  else\n    x.sessionId == CompatibilityMode.SessionId.empty        -- R3\n\ndef ccsRule (x : CompatibilityMode) : Bool :=\n  !x.compatMode || x.sendsCcs                               -- R4\n\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdRule x && ccsRule x\n```",
+ "input_tokens": 4369,
+ "output_tokens": 7755,
+ "cost_usd": 0.004046579999999999,
+ "seconds": 37.6
+}

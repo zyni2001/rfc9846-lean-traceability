@@ -1,0 +1,15 @@
+{
+ "key": "125fcca45e62a306cc2ab781",
+ "purpose": "stage_c:SignatureOffer:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2007,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10232,
+ "text": "The RFC's mandatory rules on the offer's contents reduce to three checks, plus a length bound from the syntax:\n\n- **Category 3 (MD5, SHA-224, DSA)** MUST NOT be offered, so any 3 in the list violates the RFC.\n- **Category 2 (SHA-1)** may be offered only for backward compatibility, and when offered it MUST be listed after all other algorithms. A 0 or 1 that follows a 2 violates this. A list containing only 2s is allowed.\n- **Category 0 and category 1** are permitted in any order and in any number. Category 1 is explicitly allowed to appear for TLS 1.2 backward compatibility.\n- **Length bound:** `SignatureSchemeList` is `<2..2^16-2>`. In the TLS presentation language the bounds are byte counts, and each entry is two bytes, so the entry count `n` must satisfy `2 ≤ 2n ≤ 65534`, that is `1 ≤ n ≤ 32767`.\n\nThe RFC's \"descending order of preference\" and the \"Each value lists a single algorithm\" sentence are descriptive, not mandatory, so they add no constraint. Duplicate entries are not prohibited, so the definition does not reject them. The rule that a client which wants certificate authentication MUST send the extension is a condition on sending the offer, not on its contents, so the definition does not test it.\n\n```lean\n/-- Legacy (category 2) entries must come after every category 0 or 1 entry.\n    `seen` records whether a category 2 entry has already appeared. -/\ndef legacyLastOK (seen : Bool) : List Nat → Bool\n  | [] => true\n  | c :: cs =>\n    if c == 2 then legacyLastOK true cs\n    else if seen && (c == 0 || c == 1) then false\n    else legacyLastOK seen cs\n\n/-- S holds exactly when the offer obeys every mandatory rule of RFC 9846 Section 4.3.3:\n    * the SignatureSchemeList length lies in the syntax bound 2..2^16-2 octets,\n      i.e. 1 to 32767 two-octet entries;\n    * category 3 (MD5, SHA-224, DSA) is never offered (MUST NOT);\n    * category 2 (SHA-1) entries, if any, are listed last (MUST). -/\ndef S (x : SignatureOffer) : Bool :=\n  decide (1 ≤ x.«schemes».length) && decide (x.«schemes».length ≤ 32767)\n  && !(x.«schemes».any (· == 3))\n  && legacyLastOK false x.«schemes»\n```",
+ "input_tokens": 4859,
+ "output_tokens": 4090,
+ "cost_usd": 0.00221803,
+ "seconds": 19.56
+}

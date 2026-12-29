@@ -1,0 +1,15 @@
+{
+ "key": "2f624bf9c78bf790617fc910",
+ "purpose": "stage_c:HelloAfterRetry:weaken-strengthen:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22582,
+ "text": "The RFC's abort rules drive the encoding. \"Abort the handshake with an X alert\" means the client MUST send X *if it sends any alert*, so a silent abort is allowed. Two mandatory checks apply after a valid HelloRetryRequest and ServerHello:\n\n- **Cipher suite mismatch (§4.2.3, §4.2.4):** the client MUST abort. Any alert sent must be `illegal_parameter`.\n- **Group mismatch (§4.3.8):** when the HelloRetryRequest carried `key_share`, the client MUST abort with `illegal_parameter` on a mismatch, with the same alert rule. When it did not, the server's group must still be one the client offered. I read the RFC as requiring the client to abort in that case, but the RFC does not name an alert, so any abort is accepted there.\n\nContinuing is permitted only when both checks pass. Aborting when nothing is wrong is not a mandatory-rule violation.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  -- any abort at all\n  let aborts : Bool := x.reaction != .continues\n  -- abort whose sent alert (if any) is illegal_parameter\n  let abortOk : Bool := x.reaction == .abortNoAlert || x.reaction == .abortIllegalParameter\n  -- cipher suite mismatch: MUST abort; any alert sent must be illegal_parameter\n  let suiteOk : Bool := x.suiteMatches || abortOk\n  -- group mismatch: with HRR key_share, MUST abort with illegal_parameter (if an alert is sent);\n  -- without it, the group must be one offered, so any abort is required\n  let groupOk : Bool := x.groupMatches || (if x.retryHadKeyShare then abortOk else aborts)\n  suiteOk && groupOk\n```",
+ "input_tokens": 8814,
+ "output_tokens": 7625,
+ "cost_usd": 0.00402546,
+ "seconds": 37.66
+}

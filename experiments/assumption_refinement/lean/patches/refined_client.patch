@@ -1,0 +1,84 @@
+diff --git a/spec/tls/Client.lean b/spec/tls/Client.lean
+index 4f42a34..5f40e43 100644
+--- a/spec/tls/Client.lean
++++ b/spec/tls/Client.lean
+@@ -30,7 +30,7 @@ public def handshake (cfg : Config) : ClientComp Unit := do
+     | none => pure (hello, reply)
+     | some retry => do
+       -- Unspecified in RFC 9846 Appendix E.4; OpenSSL's choice: send CCS before building the retry.
+-      perform .sendChangeCipherSpec
++      if cfg.compatibilityMode then perform .sendChangeCipherSpec
+       let (hello, clientHello) ← buildClientHello2 cfg hello retry
+       perform (.send [clientHello])
+       pure (hello, ← receive [HandshakeType.server_hello])
+@@ -53,7 +53,7 @@ public def handshake (cfg : Config) : ClientComp Unit := do
+     | none => pure []
+     | some context => do pure [← orInternal (emptyCertificate context)]
+   let finished ← orInternal (clientFinished s certificate)
+-  perform .sendChangeCipherSpec
++  if cfg.compatibilityMode then perform .sendChangeCipherSpec
+   -- OpenSSL deviates from RFC 9846 Appendix A.1: in middlebox compatibility mode, its default, it
+   -- switches to the handshake keys only here, so an alert about the server's flight goes out in
+   -- plaintext.
+diff --git a/spec/tls/Config.lean b/spec/tls/Config.lean
+index 1aba197..b7bfce2 100644
+--- a/spec/tls/Config.lean
++++ b/spec/tls/Config.lean
+@@ -42,10 +42,10 @@ public structure Config where
+   anchors : List (List UInt8)
+   /-- The server's DNS name: the `server_name`, and the name its certificate must present. -/
+   host : List UInt8
+-  /-- Some groups, each supported. -/
+-  groups_supported : groups ≠ [] ∧ groups ⊆ supportedGroups
+-  /-- Some key shares, of groups in `groups`, in the same order. -/
+-  keyShareGroups_sublist : keyShareGroups ≠ [] ∧ keyShareGroups.Sublist groups
++  /-- Some groups, each supported, without repetition (RFC 9846 §4.3.8 allows one share per group). -/
++  groups_supported : groups ≠ [] ∧ groups ⊆ supportedGroups ∧ groups.Nodup
++  /-- Key shares of groups in `groups`, in the same order. RFC 9846 §4.3.8 allows none. -/
++  keyShareGroups_sublist : keyShareGroups.Sublist groups
+   /-- Some signature schemes, each supported. -/
+   signatureAlgorithms_supported :
+     signatureAlgorithms ≠ [] ∧ signatureAlgorithms ⊆ supportedSignatureAlgorithms
+@@ -54,5 +54,11 @@ public structure Config where
+   /-- The DNS name has 1 to 255 bytes. -/
+   -- Unspecified in RFC 6066 §3; OpenSSL's choice: at most 255 bytes.
+   host_length : 1 ≤ host.length ∧ host.length ≤ 255
++  /-- Middlebox compatibility mode (RFC 9846 §4.2.2 and Appendix E.4), which the RFC leaves optional. -/
++  compatibilityMode : Bool := true
++
++/-- What the pinned OpenSSL client fixes and the RFC leaves open: an initial share and compatibility mode. -/
++public def Config.OpenSSLPolicy (cfg : Config) : Prop :=
++  cfg.keyShareGroups ≠ [] ∧ cfg.compatibilityMode = true
+ 
+ end Spec.TlsConn
+diff --git a/spec/tls/Messages/ClientHello.lean b/spec/tls/Messages/ClientHello.lean
+index 7599368..8a0a636 100644
+--- a/spec/tls/Messages/ClientHello.lean
++++ b/spec/tls/Messages/ClientHello.lean
+@@ -114,7 +114,7 @@ public def PrivateKey.sharedSecret : PrivateKey → List UInt8 → Option (List
+ /-- Draw the client random, session ID and key shares, then encode the first ClientHello. -/
+ public def buildClientHello (cfg : Config) : ClientComp (Hello × List UInt8) := do
+   let random ← ClientComp.perform (.draw .publicDrbg 32)
+-  let sessionId ← ClientComp.perform (.draw .publicDrbg 32)
++  let sessionId ← if cfg.compatibilityMode then ClientComp.perform (.draw .publicDrbg 32) else pure []
+   let keys ← cfg.keyShareGroups.mapM keyShare
+   let random ← orInternal (vector32? random)
+   let (offer, bytes) ← orInternal (makeOffer cfg random sessionId (keys.map Prod.fst) none)
+diff --git a/spec/tls/Records/Output.lean b/spec/tls/Records/Output.lean
+index fc5986f..171cb45 100644
+--- a/spec/tls/Records/Output.lean
++++ b/spec/tls/Records/Output.lean
+@@ -40,11 +40,10 @@ public def fragments (bytes : List UInt8) : List (List UInt8) :=
+   let n := Spec.Tlsrecord.maxPlaintextLength
+   (List.range ((bytes.length + n - 1) / n)).map fun i => (bytes.drop (i * n)).take n
+ 
+-/-- Emit a handshake flight atomically. Only the retry ClientHello is fragmented. -/
++/-- Emit a handshake flight atomically. RFC 9846 §5.1 limits every plaintext fragment to 2^14 bytes. -/
+ public def writeHandshakeFlight (messages : List (List UInt8)) : AlertOp Unit := do
+   let st ← get
+-  let retry := st.records.writeKeys.isNone && st.records.sentChangeCipherSpec
+-  let contents := if retry then messages.flatMap fragments else messages
++  let contents := messages.flatMap fragments
+   -- Unspecified in RFC 9846 §5.1; OpenSSL's choice: each final message occupies its own record.
+   let some next := contents.foldlM (appendRecord ContentType.handshake none) st
+     | throw (.alert AlertDescription.internal_error)

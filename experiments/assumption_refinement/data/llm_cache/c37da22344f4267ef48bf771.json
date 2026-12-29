@@ -1,0 +1,15 @@
+{
+ "key": "c37da22344f4267ef48bf771",
+ "purpose": "stage_c:SignatureCheck:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24479,
+ "text": "The client is the receiver of the server's CertificateVerify, so the mandatory rules that apply are these:\n\n- **Verification (§4.4.3):** \"The receiver of a CertificateVerify message MUST verify the signature field.\" Verification needs a signature defined for this use, a key compatible with the scheme, and a signature that checks out.\n- **Failure alert (§4.4.3):** \"If the verification fails, the receiver MUST terminate the handshake with a 'decrypt_error' alert.\"\n- **Alert wording (§6.2):** \"terminate the connection with an X alert\" means the implementation MUST send alert X *if it sends any alert*. So sending no alert is permitted, and `abortNoAlert` conforms. Any other alert on failure violates the rule.\n- **SHA-1 (§4.4.3, §4.3.3):** SHA-1 \"MUST NOT be used in any signatures of CertificateVerify messages\" and is \"not valid for CertificateVerify signatures.\" A SHA-1 signature therefore cannot pass verification.\n- **RSASSA-PKCS1-v1_5 (§4.3.3):** these code points \"are not defined for use in signed TLS handshake messages,\" so they are not valid for CertificateVerify either. I read this as invalid for CertificateVerify, although the RFC states it less bluntly than the SHA-1 MUST NOT.\n- **Offered list:** \"MUST be one offered\" binds the server, not the client, and the server exception is outside the client's knowledge. The client has no mandatory rule requiring it to reject an unoffered scheme, so `offered` does not affect conformance.\n\nA signature is therefore valid only when the scheme is `modern`, the key fits, and the signature verifies. For a valid signature the RFC imposes no mandatory client reaction, so any reaction conforms. For an invalid one, the client must abort with `decrypt_error` or with no alert.\n\n```lean\ndef S (x : SignatureCheck) : Bool :=\n  let valid : Bool := x.scheme == .modern && x.fitsKey && x.verifies\n  if valid then\n    true\n  else\n    x.reaction == .abortDecryptError || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 9575,
+ "output_tokens": 4970,
+ "cost_usd": 0.002705,
+ "seconds": 25.01
+}

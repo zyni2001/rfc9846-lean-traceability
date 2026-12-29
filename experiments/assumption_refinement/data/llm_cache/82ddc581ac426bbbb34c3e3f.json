@@ -1,0 +1,15 @@
+{
+ "key": "82ddc581ac426bbbb34c3e3f",
+ "purpose": "stage_c:HelloAfterRetry:policy-split:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22570,
+ "text": "**What the RFC requires**\n\n| Case | Client obligation | Conforming reactions |\n|---|---|---|\n| `cipher_suite` differs from the HelloRetryRequest's (§4.2.4) | Abort with `illegal_parameter` | `abortIllegalParameter`, `abortNoAlert` |\n| HelloRetryRequest had `key_share`, and the ServerHello group differs (§4.3.8) | Abort with `illegal_parameter` | `abortIllegalParameter`, `abortNoAlert` |\n| HelloRetryRequest had no `key_share`, and the server's group is one the client sent no share for | Must not continue (see below) | any abort |\n| Everything matches | None of these checks applies, and the ServerHello is otherwise valid, so continue | `continues` |\n\n- **Alerts:** under §6.2, \"abort with an X alert\" means X must be the alert *if any alert is sent*. So aborting without an alert conforms, but sending a different alert does not.\n- **Matching case:** the domain says the ServerHello is otherwise valid. The excerpt gives no ground for aborting it, so I treat an abort as non-conforming. This rests on reading \"the client MUST process … and send a second ClientHello\" and the handshake procedure as expecting the client to proceed.\n\n**The third case is an interpretation**\n\nThe explicit client check in §4.3.8 applies only when the HelloRetryRequest contained `key_share`. In this case, the server has broken its own requirement that `server_share` be in the group of one of the client's shares. The client also has no private key with which to complete the exchange.\n\nI treat this as a fatal error condition, so §6.2 says the client MUST close the connection. The excerpt names no alert for it, so I leave the alert choice open. A general \"semantically invalid message means `illegal_parameter`\" rule elsewhere in the RFC could narrow this, but it is not in the text provided.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  -- Explicit client checks that name illegal_parameter.\n  let namedViolation : Bool :=\n    !x.suiteMatches || (x.retryHadKeyShare && !x.groupMatches)\n  -- Server share in a group with no client share, without an explicit client check:\n  -- a fatal error with no alert named.\n  let unnamedError : Bool :=\n    !x.retryHadKeyShare && !x.groupMatches\n  if namedViolation then\n    x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  else if unnamedError then\n    x.reaction != .continues\n  else\n    x.reaction == .continues\n```",
+ "input_tokens": 8749,
+ "output_tokens": 3014,
+ "cost_usd": 0.065132,
+ "seconds": 21.72
+}

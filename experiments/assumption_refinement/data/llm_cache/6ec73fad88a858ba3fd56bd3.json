@@ -1,0 +1,15 @@
+{
+ "key": "6ec73fad88a858ba3fd56bd3",
+ "purpose": "stage_c:KeyUpdateSend:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6982,
+ "text": "The relation has two mandatory constraints. The RFC requires nothing else of the client at this point, and the key-generation and encryption rules are not modeled by these fields.\n\n**Mandatory rules that apply to the send decision:**\n\n1. **Owed response (4.7.3).** If the client received an `update_requested` KeyUpdate and has not sent a KeyUpdate since, and it will send Application Data directly afterwards, it MUST first send a KeyUpdate with `update_not_requested`. So with `owesResponse` and `thenApplicationData`, the only conforming choice is `.keyUpdateNotRequested`. Sending nothing, or sending `update_requested`, violates the rule. If no Application Data follows, sending nothing or `update_requested` is not forbidden by this rule, because the obligation can still be met before the next Application Data record.\n\n2. **No repeated request (4.7.3).** While the client's own `update_requested` is unanswered, it MUST NOT send another KeyUpdate with `update_requested`. So `ownRequestPending` with `.keyUpdateRequested` is a violation.\n\n**Permitted behaviors (not violations):**\n- Sending nothing, or sending either KeyUpdate type, when neither obligation applies.\n- Sending an unsolicited `update_not_requested` or `update_requested` when nothing is pending or owed.\n- Aborting: an endpoint that aborts sends an alert, not a KeyUpdate, and it cannot send Application Data afterwards. That case is excluded by `thenApplicationData` being true, so no permitted abort falls in a violating situation.\n\nThe key-limit rules (Section 5.5 and the 2^48-1 epoch bound) are out of domain by assumption.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- Rule 1: an owed response must be update_not_requested before Application Data.\n  !((x.owesResponse && x.thenApplicationData) && !(x.sends == .keyUpdateNotRequested))\n  &&\n  -- Rule 2: no update_requested while the client's own request is unanswered.\n  !(x.ownRequestPending && (x.sends == .keyUpdateRequested))\n```",
+ "input_tokens": 3415,
+ "output_tokens": 5571,
+ "cost_usd": 0.0034683000000000005,
+ "seconds": 27.33
+}

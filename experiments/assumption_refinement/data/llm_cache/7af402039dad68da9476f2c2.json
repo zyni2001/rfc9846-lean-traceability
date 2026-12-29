@@ -1,0 +1,15 @@
+{
+ "key": "7af402039dad68da9476f2c2",
+ "purpose": "stage_c:SignatureCheck:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 8,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6620,
+ "text": "## Rules that bind the client\n\n1. **Verification failure (§4.5.2):** \"If the verification fails, the receiver MUST terminate the handshake with a 'decrypt_error' alert.\" Verification covers the signature, the public key, and the algorithm. Any other reaction violates this rule, including accepting, a different alert, or aborting without an alert.\n\n2. **Verification inputs (§4.5.2):** The receiver verifies the signature using the end-entity public key, and that key must be compatible with the algorithm. The sender must use an algorithm \"compatible with the key in the sender's end-entity certificate.\" An incompatible scheme cannot verify under that key, so `fitsKey = false` counts as a failed verification.\n\n3. **SHA-1 exclusion (§4.5.2):** \"The SHA-1 algorithm MUST NOT be used in any signatures of CertificateVerify messages... not valid for CertificateVerify signatures.\" A `sha1Legacy` signature is therefore invalid even if it verifies cryptographically, so it counts as a failed verification.\n\n4. **Offered-algorithm rule (§4.5.2, with the §4.3.3 exception):** \"the signature algorithm MUST be one offered in the client's 'signature_algorithms' extension unless no valid certificate chain can be produced without unsupported algorithms.\" This is a server obligation. The RFC does not turn it into a client MUST, so `offered` does not affect conformance. The same holds for the client-side requirement in §4.5.2 that a signature algorithm appear in the CertificateRequest list. That requirement is for client-sent signatures and does not apply here.\n\n5. **Valid signature:** The RFC states no mandatory client reaction when the signature is valid and compatible, so every reaction conforms.\n\nThus the client violates a mandatory rule exactly when the signature is treated as failed (`!verifies`, `!fitsKey`, or `sha1Legacy`) and the reaction is anything other than `abortDecryptError`.\n\n```lean\n/-- The RFC treats the CertificateVerify signature as failed when it does not verify,\n    when the scheme is incompatible with the key, or when it is SHA-1 (not valid for\n    CertificateVerify). `offered` is a server obligation and does not enter here. -/\ndef failsVerification (x : SignatureCheck) : Bool :=\n  (!x.verifies) || (!x.fitsKey) || (x.scheme == SignatureCheck.Scheme.sha1Legacy)\n\ndef S (x : SignatureCheck) : Bool :=\n  cond (failsVerification x)\n    (x.reaction == SignatureCheck.Reaction.abortDecryptError)\n    true\n```",
+ "input_tokens": 3293,
+ "output_tokens": 7312,
+ "cost_usd": 0.00381394,
+ "seconds": 34.0
+}

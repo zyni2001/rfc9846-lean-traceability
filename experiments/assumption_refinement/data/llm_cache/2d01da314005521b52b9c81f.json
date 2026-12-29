@@ -1,0 +1,15 @@
+{
+ "key": "2d01da314005521b52b9c81f",
+ "purpose": "stage_c:CcsReceive:policy-split:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4509,
+ "text": "The RFC gives two rules for a change_cipher_spec record. The first is a drop rule: an unprotected record whose payload is the single byte 0x01 MUST be dropped without further processing, but only in the window after the first ClientHello and before the peer's Finished. That window is `awaitingServerHello` and `beforeServerFinished`. The second is an abort rule: any other change_cipher_spec record, including a protected one, or any such record outside that window, MUST abort with an `unexpected_message` alert. That covers an unprotected record with another payload, and every record in `afterServerFinished`, because the RFC treats it as an unexpected record type.\n\nSo the only conforming reactions are `drops` in the drop case and `abortUnexpectedMessage` otherwise. The RFC requires the specific alert, so `abortNoAlert` and `abortOtherAlert` are violations. The RFC's permission about what an endpoint may send when it aborts does not relax this, because the alert is named explicitly. The RFC leaves the rest to the environment, so the definition does not cover how the client behaves after the abort.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  let inWindow : Bool :=\n    x.phase == CcsReceive.Phase.awaitingServerHello ||\n    x.phase == CcsReceive.Phase.beforeServerFinished\n  let mustDrop : Bool := inWindow && !x.isProtected && x.singleByteOne\n  cond mustDrop\n    (x.reaction == CcsReceive.Reaction.drops)\n    (x.reaction == CcsReceive.Reaction.abortUnexpectedMessage)\n```",
+ "input_tokens": 2505,
+ "output_tokens": 5485,
+ "cost_usd": 0.00289104,
+ "seconds": 25.65
+}

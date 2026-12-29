@@ -1,0 +1,15 @@
+{
+ "key": "206c5309e28a43653d4008cb",
+ "purpose": "stage_e_judge:SignatureOffer",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 16321,
+ "text": "```json\n[{\"id\": 1, \"label\": \"permitted\", \"section\": \"4.3.3\", \"quote\": \"Clients which desire the server to authenticate itself via a certificate MUST send the \\\"signature_algorithms\\\" extension.\", \"reason\": \"A single TLS 1.3 scheme is a valid SignatureSchemeList entry, and sending the extension satisfies the mandatory requirement, so no rule is violated.\"},\n{\"id\": 86, \"label\": \"permitted\", \"section\": \"4.3.3\", \"quote\": \"MAY appear in \\\"signature_algorithms\\\" and \\\"signature_algorithms_cert\\\" for backward compatibility with TLS 1.2\", \"reason\": \"The RFC explicitly allows RSASSA-PKCS1-v1_5 SHA-2 schemes to appear in these extensions for TLS 1.2 backward compatibility, so offering them violates no mandatory rule.\"},\n{\"id\": 171, \"label\": \"permitted\", \"section\": \"4.3.3\", \"quote\": \"Clients offering these values MUST list them as the lowest priority\", \"reason\": \"The legacy SHA-1 scheme may appear for backward compatibility, and as the only entry it is trivially listed at the lowest priority, so no mandatory rule is violated.\"}]\n```",
+ "input_tokens": 6946,
+ "output_tokens": 2349,
+ "cost_usd": 0.0025635,
+ "seconds": 14.09
+}

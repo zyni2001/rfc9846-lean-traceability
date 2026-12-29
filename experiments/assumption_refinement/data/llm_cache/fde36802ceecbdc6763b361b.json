@@ -1,0 +1,15 @@
+{
+ "key": "fde36802ceecbdc6763b361b",
+ "purpose": "stage_e_refine:ProtectedRecord",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6519,
+ "text": "The counterexample exposes a rule that was scoped too narrowly. Section 5.4 bounds the full encoded TLSInnerPlaintext (content, then the content-type octet, then padding) for every record, not only for Handshake and Alert records. The size of that plaintext is `contentLength + 1 + paddingLength`. Since the bound is an unconditional MUST NOT, a receiver that passes such a record on, as with `accepts`, violates it. Section 5.4 does not name an alert for this case, so any abort is permitted. The mandatory unexpected_message rules still take precedence, and an unexpected_message abort also satisfies the size rule.\n\nFor the counterexample, the plaintext is 16385 + 1 + 1 = 16387 octets, which exceeds 16385, so `S` now returns false.\n\n```lean\n/-- Section 5.4: Handshake or Alert with zero-length TLSInnerPlaintext.content\n    MUST be terminated with unexpected_message. -/\ndef zeroLengthForbidden (x : ProtectedRecord) : Bool :=\n  (x.type == .handshake || x.type == .alert) && x.contentLength == 0\n\n/-- Section 5.4: if the scan finds no non-zero octet, the receiver MUST terminate\n    with unexpected_message. Modeled as: no content type identified and empty content. -/\ndef allZeroCleartext (x : ProtectedRecord) : Bool :=\n  x.type == .undefined && x.contentLength == 0\n\n/-- Section 5.4: the full encoded TLSInnerPlaintext (content, one content-type octet,\n    and padding) is a size bound on every record, whatever its type. -/\ndef innerPlaintextLength (x : ProtectedRecord) : Nat :=\n  x.contentLength + 1 + x.paddingLength\n\n/-- 2^14 + 1 octets, with no limit reduced by an extension in this domain. -/\ndef innerPlaintextLimit : Nat := 16385\n\n/-- The unconditional size bound is violated. -/\ndef sizeBoundViolated (x : ProtectedRecord) : Bool :=\n  decide (innerPlaintextLength x > innerPlaintextLimit)\n\n/-- Cases where the RFC names exactly one reaction: unexpected_message. -/\ndef mandatoryUnexpectedMessage (x : ProtectedRecord) : Bool :=\n  zeroLengthForbidden x || allZeroCleartext x\n\ndef S (x : ProtectedRecord) : Bool :=\n  if mandatoryUnexpectedMessage x then\n    x.reaction == .abortUnexpectedMessage\n  else if sizeBoundViolated x then\n    -- The RFC forbids the oversized plaintext but names no alert: any abort is permitted,\n    -- and passing the record on (accepts) is not.\n    x.reaction != .accepts\n  else\n    true\n```",
+ "input_tokens": 3291,
+ "output_tokens": 7446,
+ "cost_usd": 0.004381,
+ "seconds": 37.18
+}

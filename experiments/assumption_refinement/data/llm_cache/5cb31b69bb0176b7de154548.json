@@ -1,0 +1,15 @@
+{
+ "key": "5cb31b69bb0176b7de154548",
+ "purpose": "stage_c:SecondClientHello:assume-guarantee:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10200,
+ "text": "The RFC's mandatory rules for the second ClientHello are these:\n\n1. **Key share.** If the HelloRetryRequest had a `key_share`, the client must replace the list with one entry for the indicated group. Otherwise the shares must stay unchanged.\n2. **Cookie.** If the HelloRetryRequest had a `cookie`, the client must include it with the received contents. Otherwise it must not add one.\n3. **Unchanged fields.** `random`, `legacy_session_id`, and `cipher_suites` must be unchanged.\n4. **Padding.** The RFC explicitly makes adding, removing, or resizing `padding` optional, so it imposes no constraint.\n\nThe `early_data` and `pre_shared_key` rules don't apply, because the first ClientHello offered neither. The RFC's permission to abort is not a requirement on the second ClientHello, so it adds no constraint either.\n\n```lean\n/-- Boolean implication: `a → b`. -/\ndef impB (a b : Bool) : Bool := !a || b\n\ndef S (x : SecondClientHello) : Bool :=\n  -- Key share: HRR had key_share ⇒ shares replaced by one entry for the selected group.\n  impB x.retryHasKeyShare\n      (x.keyShare == SecondClientHello.KeyShare.singleForSelected) &&\n  -- Key share: HRR had no key_share ⇒ shares unchanged.\n  impB (!x.retryHasKeyShare)\n      (x.keyShare == SecondClientHello.KeyShare.unchanged) &&\n  -- Cookie: HRR had cookie ⇒ client includes it with the received contents.\n  impB x.retryHasCookie\n      (x.cookie == SecondClientHello.Cookie.copied) &&\n  -- Cookie: HRR had no cookie ⇒ client adds none.\n  impB (!x.retryHasCookie)\n      (x.cookie == SecondClientHello.Cookie.absent) &&\n  -- random, legacy_session_id, cipher_suites are unchanged (unconditional MUST).\n  x.sameRandom && x.sameSessionId && x.sameSuites\n```",
+ "input_tokens": 4526,
+ "output_tokens": 3766,
+ "cost_usd": 0.0027879999999999997,
+ "seconds": 20.1
+}

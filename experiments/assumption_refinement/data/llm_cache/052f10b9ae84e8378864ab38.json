@@ -1,0 +1,15 @@
+{
+ "key": "052f10b9ae84e8378864ab38",
+ "purpose": "stage_c:HelloAfterRetry:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22484,
+ "text": "This definition covers the two checks that bear on this domain, plus one case the RFC does not address explicitly for the client.\n\n**Explicit client rules**\n- **Cipher suite (§4.2.4):** if the ServerHello suite differs from the HelloRetryRequest suite, the client must abort with `illegal_parameter`.\n- **Group (§4.3.8):** if the HelloRetryRequest had a `key_share` and the ServerHello group differs from `selected_group`, the client must abort with `illegal_parameter`.\n- **Meaning of \"abort with X alert\" (§6.2):** the client must send X *if it sends any alert*. Aborting with no alert therefore conforms, but aborting with a different alert does not.\n\n**Interpretive choice: no `key_share` in the retry, and the server picks a group with no client share**\n- The explicit client check in §4.3.8 does not apply here, so no particular alert is required.\n- The server has broken its own requirement, and the client has no matching private key to complete the key exchange. I treat this as a fatal error condition under §6.2, so the client must close the connection and cannot continue.\n- Any form of abort conforms. This is an inference from §6.2, not an explicit client rule in the text.\n\n**Valid ServerHello:** when everything matches, no quoted rule forbids the client from aborting anyway (for example, for local reasons). Every reaction therefore conforms.\n\nIf both an explicit check and the no-`key_share` mismatch apply, the explicit `illegal_parameter` requirement governs.\n\n```lean\n/-- An explicit \"abort the handshake with an illegal_parameter alert\" rule applies. -/\ndef mustAbortIllegalParameter (x : HelloAfterRetry) : Bool :=\n  -- §4.2.4: cipher suite differs from the HelloRetryRequest\n  !x.suiteMatches ||\n  -- §4.3.8: HelloRetryRequest had key_share and the group differs\n  (x.retryHadKeyShare && !x.groupMatches)\n\n/-- The server_share is in a group for which the client has no share, so the\n    handshake cannot proceed (§6.2 fatal error; no specific alert mandated\n    when the HelloRetryRequest had no key_share). -/\ndef noUsableShare (x : HelloAfterRetry) : Bool :=\n  !x.retryHadKeyShare && !x.groupMatches\n\ndef S (x : HelloAfterRetry) : Bool :=\n  if mustAbortIllegalParameter x then\n    -- \"abort with X alert\": send X if any alert is sent\n    x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  else if noUsableShare x then\n    x.reaction != .continues\n  else\n    true\n```",
+ "input_tokens": 8719,
+ "output_tokens": 2743,
+ "cost_usd": 0.06230200000000001,
+ "seconds": 21.89
+}

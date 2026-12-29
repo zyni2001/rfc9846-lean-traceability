@@ -1,0 +1,15 @@
+{
+ "key": "ad4dbddc7efbab96172b2f22",
+ "purpose": "stage_c:HelloExtensions:exceptions:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4425,
+ "text": "**Client rules from RFC 9846 §9.2 and the cross-referenced sections**\n\n1. **supported_versions is REQUIRED in every ClientHello** (§9.2). Requires `supportedVersions`.\n2. **signature_algorithms and supported_groups are MUST-contained when there is no PSK** (§9.2, \"If not containing a pre_shared_key extension\"). Exception: when `preSharedKey` is present, this rule does not apply.\n3. **supported_groups and key_share must appear together, in both directions** (§9.2, \"If containing a supported_groups extension, it MUST also contain a key_share extension, and vice versa\"). An empty `client_shares` list is allowed, so this is a presence check only.\n4. **supported_groups and key_share are REQUIRED for (EC)DHE** (§9.2). The domain always negotiates (EC)DHE, so both are required.\n5. **psk_key_exchange_modes is REQUIRED for PSK key agreement** (§9.2). Applies only when `preSharedKey` is present.\n6. **pre_shared_key MUST be the last extension** (§4.2.11, cross-referenced from §9.2's PSK scope). Forbids `pskNotLast`.\n7. **No two extensions in one block may share a type** (§4.2). Forbids `duplicateType`.\n\n**Not encoded:**\n- The server_name and \"MUST implement\" rules are implementation capabilities, and the domain has no field for them.\n- signature_algorithms_cert and cookie have no fields in the domain. Cookie is only meaningful in HelloRetryRequest.\n- The abort/alert rules in §9.2 apply to servers, not to a client's ClientHello, so they add no client constraint here.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- 1. supported_versions REQUIRED in every ClientHello\n  x.supportedVersions\n  -- 2. no PSK => signature_algorithms and supported_groups MUST be present\n  && (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups))\n  -- 3. supported_groups present <=> key_share present\n  && (x.supportedGroups == x.keyShare)\n  -- 4. (EC)DHE key exchange REQUIRES supported_groups and key_share\n  && x.supportedGroups\n  && x.keyShare\n  -- 5. PSK key agreement REQUIRES psk_key_exchange_modes\n  && (!x.preSharedKey || x.pskModes)\n  -- 6. pre_shared_key MUST be last\n  && !x.pskNotLast\n  -- 7. no duplicate extension types\n  && !x.duplicateType\n```",
+ "input_tokens": 2642,
+ "output_tokens": 4178,
+ "cost_usd": 0.0026172,
+ "seconds": 21.63
+}

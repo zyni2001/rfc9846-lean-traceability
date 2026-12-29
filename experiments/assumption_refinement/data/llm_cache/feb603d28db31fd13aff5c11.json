@@ -1,0 +1,15 @@
+{
+ "key": "feb603d28db31fd13aff5c11",
+ "purpose": "stage_c:AlertReceive:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15070,
+ "text": "Reading the RFC clauses that govern receipt:\n\n- **Error alerts** (§6, §6.2): every alert listed in §6.2 and every unknown code is an error alert, whatever its level. The client MUST NOT allow further data, so the only conforming reaction is closing the connection as failed.\n- **Fatal level** (§6.2): on receipt of a fatal alert message, the client MUST immediately close the connection. I read \"fatal alert message\" as one whose AlertLevel is fatal, so a fatal-level message requires `errorClose` for any description.\n- **Closure alerts** (§6.1): `close_notify` and `user_canceled` are both listed under \"Closure Alerts\". Data received after either MUST be ignored, so a reaction that keeps reading and delivering data is forbidden. Ending the read side (`endOfData`) and closing as failed (`errorClose`) are allowed. The SHOULD clauses (indicate end-of-data, keep reading until `close_notify`) are satisfied or departed from without violating a mandate.\n- **Level** otherwise: §6 says the level \"can safely be ignored\" in TLS 1.3, so the undefined level places no extra constraint.\n\n```lean\ndef isErrorAlert (x : AlertReceive) : Bool :=\n  x.description == .listedError || x.description == .unknownCode || x.level == .fatal\n\ndef isClosureAlert (x : AlertReceive) : Bool :=\n  x.description == .closeNotify || x.description == .userCanceled\n\ndef S (x : AlertReceive) : Bool :=\n  if isErrorAlert x then\n    x.reaction == .errorClose\n  else if isClosureAlert x then\n    x.reaction != .keepsReading\n  else\n    true\n```",
+ "input_tokens": 5921,
+ "output_tokens": 7685,
+ "cost_usd": 0.00402577,
+ "seconds": 37.57
+}

@@ -1,0 +1,15 @@
+{
+ "key": "f684d0e9ca31ff7893bed1fa",
+ "purpose": "stage_c:CcsReceive:weaken-strengthen:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 5,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15733,
+ "text": "A client conforms in exactly these cases:\n\n| Record | Phase | Conforming reactions |\n|---|---|---|\n| Unprotected, single byte `0x01` | before the server's Finished (both earlier phases) | `drops` only |\n| Anything else: protected, wrong payload, or after the server's Finished | any | `abortUnexpectedMessage`, `abortNoAlert` |\n\n- **Dropping:** §5 says the client MUST simply drop the unprotected `0x01` record, so any abort in that case is a violation.\n- **Aborting with no alert:** this conforms. §6.2 says \"abort/terminate with an X alert\" means alert X MUST be used *if any alert is sent*, and sending one is only a SHOULD. A different alert is a violation.\n- **After the server's Finished:** the record is treated as an unexpected record type, so the connection must be terminated with `unexpected_message`, under the same alert rule.\n- **Protected record before the ServerHello:** this is an interpretive choice. The client has no keys yet to see the inner type. I apply the same rule as for other protected `change_cipher_spec` records, which also matches the treatment of an unexpected record type.\n\n```lean\n/-- The record is the compatibility-mode dummy that §5 says MUST be dropped:\n    unprotected, the single byte 0x01, and before the server's Finished. -/\ndef mustDrop (x : CcsReceive) : Bool :=\n  !x.isProtected && x.singleByteOne &&\n    (match x.phase with\n     | .awaitingServerHello => true\n     | .beforeServerFinished => true\n     | .afterServerFinished => false)\n\ndef S (x : CcsReceive) : Bool :=\n  if mustDrop x then\n    x.reaction == .drops\n  else\n    -- \"abort with unexpected_message\": that alert if any alert is sent (§6.2)\n    x.reaction == .abortUnexpectedMessage || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6173,
+ "output_tokens": 1489,
+ "cost_usd": 0.039578,
+ "seconds": 13.58
+}

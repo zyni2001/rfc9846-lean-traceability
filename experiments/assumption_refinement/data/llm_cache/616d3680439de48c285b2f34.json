@@ -1,0 +1,15 @@
+{
+ "key": "616d3680439de48c285b2f34",
+ "purpose": "stage_c:AlertReceive:assume-guarantee:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5646,
+ "text": "**Assumptions and guarantees**\n\n1. **Assumption:** the client receives a well-formed, protected `close_notify`.\n   **Guarantee:** the client does not keep reading and delivering data. Section 6.1 says \"Any data received after a closure alert is ignored,\" so `keepsReading` is a violation. Indicating end-of-data is only a SHOULD, so `endOfData` and `errorClose` both conform.\n\n2. **Assumption:** the client receives an alert that is not `close_notify`. This covers an alert listed in Section 6.2 (including `user_canceled`, which Section 6.2 lists) and an unassigned code.\n   **Guarantee:** the client treats it as an error alert regardless of its level. Section 6 says listed and unknown alerts \"MUST be treated as error alerts,\" and an error alert means the client MUST NOT allow any further data to be sent or received. Only `errorClose` satisfies this. The `level` field is ignored, as the RFC permits.\n\n`S x` is the conjunction of these two implications.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  -- Assumption: close_notify received. Guarantee: no keepsReading\n  -- (data after a closure alert is ignored, so it must not be delivered).\n  (!(x.description == .closeNotify) || !(x.reaction == .keepsReading)) &&\n  -- Assumption: listed alert (incl. user_canceled) or unknown code.\n  -- Guarantee: errorClose (treated as an error alert; no further data allowed).\n  ((x.description == .closeNotify) || (x.reaction == .errorClose))\n```",
+ "input_tokens": 2960,
+ "output_tokens": 5046,
+ "cost_usd": 0.0026770400000000003,
+ "seconds": 25.54
+}

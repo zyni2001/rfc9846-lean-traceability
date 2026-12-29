@@ -1,0 +1,15 @@
+{
+ "key": "165439a80c1e8d352e91ec08",
+ "purpose": "stage_c:CcsReceive:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4514,
+ "text": "**Rules from RFC 9846 §5 and their exceptions**\n\n1. **Drop rule (MUST).** An implementation may receive an unencrypted change_cipher_spec record whose payload is the single byte 0x01 at any time after the first ClientHello is sent or received and before the peer's Finished is received. It MUST drop that record without further processing. The phases `awaitingServerHello` and `beforeServerFinished` fall in this window. `afterServerFinished` does not.\n2. **Abort rule (MUST).** Any other change_cipher_spec value, or any protected change_cipher_spec record, MUST abort the handshake with an `unexpected_message` alert. This applies in the window above.\n3. **Unexpected-record-type rule (MUST).** A change_cipher_spec record detected after the peer's Finished MUST be treated as an unexpected record type. An unexpected record type MUST terminate the connection with an `unexpected_message` alert. This applies to every change_cipher_spec in `afterServerFinished`, protected or not, with any payload.\n4. **Exceptions and scope.** The stateless-server caveat does not apply to a client. The SHOULD-level guidance on fatal alerts in §6.2 does not relax the named `unexpected_message` MUST in §5, so an abort with no alert or with a different alert violates the rule.\n\nEvery input therefore has exactly one conforming reaction: `drops` when the drop rule applies, and `abortUnexpectedMessage` otherwise.\n\n```lean\ndef mustDrop (x : CcsReceive) : Bool :=\n  (!(x.phase == CcsReceive.Phase.afterServerFinished)) &&\n  (!x.isProtected) &&\n  x.singleByteOne\n\ndef S (x : CcsReceive) : Bool :=\n  let expected : CcsReceive.Reaction :=\n    cond (mustDrop x) CcsReceive.Reaction.drops\n      CcsReceive.Reaction.abortUnexpectedMessage\n  x.reaction == expected\n```",
+ "input_tokens": 2518,
+ "output_tokens": 6044,
+ "cost_usd": 0.00317314,
+ "seconds": 29.88
+}

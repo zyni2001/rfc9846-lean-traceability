@@ -1,0 +1,15 @@
+{
+ "key": "77aba1fd6c6e25ef43ca9013",
+ "purpose": "stage_c:KeyShareOffer:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 7061,
+ "text": "The RFC's mandatory rules on a ClientHello `key_share` are:\n\n1. **No duplicate groups.** \"Clients MUST NOT offer multiple KeyShareEntry values for the same group.\" So `shares` must have no repeated element.\n2. **Only supported groups.** \"Clients MUST NOT offer any KeyShareEntry values for groups not listed in the client's supported_groups extension.\" Every share's group must appear in `supported`.\n3. **Same relative order.** Each entry \"MUST correspond to a group offered in supported_groups and MUST appear in the same order,\" but the shares may be a non-contiguous subset that omits the most preferred groups. So `shares` must be an order-preserving subsequence of `supported`.\n\nThe following are permitted and so conform: an empty `shares` list (the client MAY send it to request a HelloRetryRequest), omitting any groups, and listing groups in any order consistent with (3). The remaining mandatory rules concern how key_exchange values are generated and whether they are reused across connections, and the domain has no data for those, so they cannot be encoded here.\n\nSince the subsequence condition implies each share is in `supported`, `S` checks no-duplicates and subsequence.\n\n```lean\ndef ksNoDup : List Nat → Bool\n  | [] => true\n  | a :: rest => !(rest.contains a) && ksNoDup rest\n\ndef ksIsSubseq : List Nat → List Nat → Bool\n  | [], _ => true\n  | _ :: _, [] => false\n  | a :: xs, b :: ys =>\n      if a == b then ksIsSubseq xs ys else ksIsSubseq (a :: xs) ys\ntermination_by xs ys => ys.length\n\ndef S (x : KeyShareOffer) : Bool :=\n  ksNoDup x.shares && ksIsSubseq x.shares x.supported\n```",
+ "input_tokens": 3446,
+ "output_tokens": 3476,
+ "cost_usd": 0.00189709,
+ "seconds": 18.79
+}

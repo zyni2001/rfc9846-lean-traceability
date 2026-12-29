@@ -1,0 +1,15 @@
+{
+ "key": "4afe9c37d9733d50813ef729",
+ "purpose": "stage_c:RetryRequest:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6360,
+ "text": "The relation has two cases. If the HRR triggers any mandatory abort, the client must abort, and every alert the RFC names for a triggered rule must match the reaction exactly. If no rule is triggered, the client must send the second ClientHello.\n\n**Mandatory abort triggers (RFC 8446 §4.2.4 and the rules it cites):**\n- **Version not 0x0304** (absent or another value): the client cannot continue as TLS 1.3. Absent `supported_versions` gives `missing_extension`. A selected version that was not offered gives `illegal_parameter`.\n- **legacy_session_id_echo mismatch:** `illegal_parameter`.\n- **Cipher suite not offered:** the RFC says only \"MUST abort\", so any abort conforms and no specific alert is required.\n- **Second HRR in the same connection:** `unexpected_message`.\n- **key_share selected a group that was already shared or not offered:** `illegal_parameter`. The `offeredWithoutShare` case is a valid request for a share.\n- **HRR changes nothing** (no cookie, and key_share does not request a share): `illegal_parameter`.\n\n**Conflicts:** if two triggered rules require different alerts, no reaction can satisfy both, so `S` is false.\n\n**Alerts:** a named alert is mandatory. A bare \"abort\" permits any abort reaction, including sending no alert.\n\n```lean\ndef alertReqs (x : RetryRequest) : List RetryRequest.Reaction :=\n  (if x.version == .absent then [.abortMissingExtension] else [])\n  ++ (if x.version == .other then [.abortIllegalParameter] else [])\n  ++ (if x.echoMatches then [] else [.abortIllegalParameter])\n  ++ (if x.secondRetry then [.abortUnexpectedMessage] else [])\n  ++ (if x.keyShare == .alreadyShared || x.keyShare == .notOffered\n      then [.abortIllegalParameter] else [])\n  ++ (if !x.hasCookie && x.keyShare != .offeredWithoutShare\n      then [.abortIllegalParameter] else [])\n\ndef mustAbort (x : RetryRequest) : Bool :=\n  x.version != .tls13\n  || !x.echoMatches\n  || !x.suiteOffered\n  || x.secondRetry\n  || x.keyShare == .alreadyShared\n  || x.keyShare == .notOffered\n  || (!x.hasCookie && x.keyShare != .offeredWithoutShare)\n\ndef S (x : RetryRequest) : Bool :=\n  if mustAbort x then\n    x.reaction != .sendsSecondHello && (alertReqs x).all (fun r => r == x.reaction)\n  else\n    x.reaction == .sendsSecondHello\n```",
+ "input_tokens": 3290,
+ "output_tokens": 14575,
+ "cost_usd": 0.007945299999999999,
+ "seconds": 66.4
+}

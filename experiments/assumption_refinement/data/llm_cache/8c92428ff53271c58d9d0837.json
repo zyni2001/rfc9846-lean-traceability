@@ -1,0 +1,15 @@
+{
+ "key": "8c92428ff53271c58d9d0837",
+ "purpose": "stage_c:SignatureCheck:weaken-strengthen:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24577,
+ "text": "The client's obligations here come from the CertificateVerify receiver rules and the alert rules in Section 6.2:\n\n- **Valid signature:** A signature is acceptable only if the scheme is a TLS 1.3 handshake scheme (`modern`), it is compatible with the end-entity key, and it verifies. RSASSA-PKCS1-v1_5 schemes are \"not defined for use in signed TLS handshake messages,\" and SHA-1 \"MUST NOT be used\" and is \"not valid for CertificateVerify signatures,\" so both count as failed verification. The RFC does not require a client to reject a valid signature, so every reaction conforms in that case. Whether the signature was offered in `signature_algorithms` is a server obligation, so `offered` does not affect `S`.\n- **Invalid signature:** The receiver MUST terminate with `decrypt_error`. Under Section 6.2, \"terminate with an X alert\" means that if the client sends any alert, it MUST be X. Sending no alert is therefore allowed, and Section 6.2 says a fatal alert is only a SHOULD. So `abortDecryptError` and `abortNoAlert` conform, and `accepts`, `abortIllegalParameter`, and `abortOtherAlert` do not.\n\nDraft: \"invalid implies `abortDecryptError`.\" Weakened to allow silent abort, since the RFC's alert rule constrains only which alert is sent. Strengthened by treating SHA-1 and RSASSA-PKCS1-v1_5 schemes as invalid even when they verify, and by requiring key compatibility.\n\n```lean\ndef sigAcceptable (x : SignatureCheck) : Bool :=\n  x.«scheme» == .modern && x.«fitsKey» && x.«verifies»\n\ndef S (x : SignatureCheck) : Bool :=\n  if sigAcceptable x then\n    true\n  else\n    x.«reaction» == .abortDecryptError || x.«reaction» == .abortNoAlert\n```",
+ "input_tokens": 9618,
+ "output_tokens": 6250,
+ "cost_usd": 0.00334714,
+ "seconds": 31.91
+}

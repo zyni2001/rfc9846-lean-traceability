@@ -1,0 +1,15 @@
+{
+ "key": "3815a07905443cffc18954a2",
+ "purpose": "stage_c:AlertReceive:direct:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15070,
+ "text": "The RFC's mandatory rules depend only on the alert's description and the client's reaction. The level is irrelevant to a receiver:\n\n- **Level:** Section 6 says \"the 'level' field can safely be ignored\" in TLS 1.3. Section 6.2 requires listed alerts to be treated as error alerts \"regardless of the AlertLevel,\" and unknown alerts are \"universally considered fatal.\" So `level` never affects `S`.\n- **close_notify:** Section 6.1 says \"Any data received after a closure alert has been received MUST be ignored.\" A `keepsReading` reaction keeps reading and delivering data, which violates that. `endOfData` and `errorClose` only depart from the SHOULD to indicate end-of-data, so they conform.\n- **user_canceled:** Section 6.1 says receivers \"SHOULD continue to read data\" until a close_notify arrives. Every reaction is either that SHOULD or a departure from it, so all three conform. This alert is not in Section 6.2 and is not unknown, so the error-alert MUST does not apply.\n- **Listed error alerts (Section 6.2):** These \"MUST be treated as error alerts when received.\" Section 6.2 also says that on receipt of a fatal alert \"both parties MUST immediately close the connection,\" and Section 6.2 says that once an error alert is received the client \"MUST NOT allow any further data to be sent or received.\" Only `errorClose` satisfies this.\n- **Unknown codes:** \"Unknown Alert types MUST be treated as error alerts,\" so only `errorClose` conforms.\n- **Abort behavior:** Under Section 6.2, \"terminate the connection\" without a named alert only says the implementation SHOULD send an alert, and \"terminate with an X alert\" requires X only if an alert is sent. So an `errorClose` reaction does not require sending close_notify first, and it conforms.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | .closeNotify  => x.reaction != .keepsReading\n  | .userCanceled => true\n  | .listedError  => x.reaction == .errorClose\n  | .unknownCode  => x.reaction == .errorClose\n```",
+ "input_tokens": 5924,
+ "output_tokens": 6142,
+ "cost_usd": 0.00325487,
+ "seconds": 29.62
+}

@@ -1,0 +1,15 @@
+{
+ "key": "4ea29502373fd9ac8478c0dc",
+ "purpose": "stage_c:CompatibilityMode:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13421,
+ "text": "**Permitted behaviors, assuming the client offers no early data:**\n\n| Compatibility mode | Cached pre-1.3 session ID | Permitted `legacy_session_id` |\n|---|---|---|\n| yes | yes | cached value (SHOULD), or a new 32-byte value |\n| yes | no | new 32-byte value |\n| no | yes | cached value (SHOULD), or empty |\n| no | no | empty |\n\n**How the session ID rules are read:**\n- **Departing from the SHOULD:** a client that does not send its cached ID is \"not offering a pre-TLS 1.3 session\". In compatibility mode it MUST then generate a new 32-byte value. Outside compatibility mode, \"Otherwise\" requires a zero-length field.\n- **Other non-empty values:** none of the cases permits them.\n- **Cached value without a cache:** there is no such value to send, so this combination is rejected.\n\n**Dummy `change_cipher_spec`:** it is unconstrained in every case. This is an interpretive choice. Appendix E.4 says \"the client sends\" the record, but presents compatibility mode as something implementations \"can\" do, with no MUST on the client's record. It also says either side can send `change_cipher_spec` at any time during the handshake. The only MUST there about this record applies to the server.\n\n```lean\n/-- Which `legacy_session_id` values §4.2.2 permits in each situation. -/\ndef sessionIdPermitted (compat cached : Bool) : CompatibilityMode.SessionId → Bool\n  -- Zero length: required outside compatibility mode unless the cached session is offered.\n  | .empty => !compat\n  -- Offering the cached pre-TLS 1.3 session (SHOULD), possible only if one exists.\n  | .cachedValue => cached\n  -- A newly generated 32-byte value: only for compatibility mode.\n  | .fresh32 => compat\n  -- No clause permits any other non-empty value.\n  | .otherNonEmpty => false\n\n/-- The dummy change_cipher_spec (`x.sendsCcs`) is not constrained by any\nmandatory client rule, so it does not affect conformance. -/\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdPermitted x.compatMode x.hasCachedOldSession x.sessionId\n```",
+ "input_tokens": 5497,
+ "output_tokens": 1902,
+ "cost_usd": 0.0219057,
+ "seconds": 16.04
+}

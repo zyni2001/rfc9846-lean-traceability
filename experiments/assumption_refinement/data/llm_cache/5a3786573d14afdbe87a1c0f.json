@@ -1,0 +1,15 @@
+{
+ "key": "5a3786573d14afdbe87a1c0f",
+ "purpose": "stage_e_refine:SignatureCheck",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 26781,
+ "text": "The earlier definition made the illegal_parameter rules apply to every input. That conflicts with 4.5.2, which requires decrypt_error whenever verification fails. Both counterexamples have `verifies := false`, so they hit that conflict.\n\nThe corrected rules are:\n\n1. **Failed verification (4.5.2).** If `verifies` is false, the client MUST terminate with `decrypt_error`. Under 6.2, \"terminate with an X alert\" means the client must send X if it sends any alert, and sending no alert is permitted.\n2. **Semantic invalidity (4.3.3, 4.5.2, 6).** A scheme that is not defined for CertificateVerify (SHA-1 and the PKCS#1 schemes), a scheme not offered in `signature_algorithms`, or a scheme incompatible with the key is semantically invalid. Per Section 6, the client MUST terminate with `illegal_parameter`. This applies when the signature verifies. When it does not verify, rule 1 governs.\n\nA verifying signature that the client aborts on is not a violation, because the RFC states no mandatory acceptance rule that the domain models. A client that accepts a failed signature violates rule 1.\n\n```lean\n/-- Material implication on Bool. -/\ndef imp (p q : Bool) : Bool := !p || q\n\n/-- RFC 6.2: \"terminate ... with an X alert\" means the endpoint MUST send X if it\n    sends any alert. Sending no alert at all is permitted. -/\ndef abortsWith (r a : SignatureCheck.Reaction) : Bool :=\n  r == a || r == SignatureCheck.Reaction.abortNoAlert\n\n/-- RFC 4.3.3 / 4.5.2 / 6: a CertificateVerify whose scheme is not defined for\n    handshake signatures, is not offered in signature_algorithms, or does not fit\n    the end-entity key is semantically invalid. -/\ndef semanticallyInvalid (x : SignatureCheck) : Bool :=\n  !(x.scheme == SignatureCheck.Scheme.modern) || !x.offered || !x.fitsKey\n\ndef S (x : SignatureCheck) : Bool :=\n  -- 4.5.2: if verification fails, the receiver MUST terminate with decrypt_error\n  imp (!x.verifies)\n      (abortsWith x.reaction SignatureCheck.Reaction.abortDecryptError) &&\n  -- 4.3.3 / 4.5.2 / 6: a verifying but semantically invalid CertificateVerify\n  -- MUST terminate with illegal_parameter\n  imp (x.verifies && semanticallyInvalid x)\n      (abortsWith x.reaction SignatureCheck.Reaction.abortIllegalParameter)\n```",
+ "input_tokens": 10519,
+ "output_tokens": 4975,
+ "cost_usd": 0.004591100000000001,
+ "seconds": 24.51
+}

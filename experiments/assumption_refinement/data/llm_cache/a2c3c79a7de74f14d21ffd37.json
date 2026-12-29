@@ -1,0 +1,15 @@
+{
+ "key": "a2c3c79a7de74f14d21ffd37",
+ "purpose": "stage_c:SignatureCheck:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24479,
+ "text": "`S` encodes the following reading of the text. Lean was not run on the code.\n\n**When the client may accept.** All of these must hold:\n- **The signature verifies.** The receiver MUST verify it, and failure MUST terminate the handshake (§4.5.2).\n- **The scheme is not SHA-1.** SHA-1 MUST NOT be used in CertificateVerify and is \"not valid\" there.\n- **The scheme is not RSASSA-PKCS1-v1_5.** These values are \"not defined for use in signed TLS handshake messages\".\n- **The scheme fits the certificate key.** It MUST be compatible with that key.\n\n**Unoffered schemes.** Accepting one is treated as conforming. The offer requirement binds the server and has an exception (no valid chain without unsupported algorithms). The text states no client duty to reject, and the domain cannot say whether the exception applies. This is the most debatable choice here.\n\n**Alerts.** \"Abort with X alert\" means X must be sent *if any alert is sent*, so aborting without an alert always conforms.\n- A failed verification calls for `decrypt_error`.\n- A forbidden or incompatible scheme makes the message syntactically correct but semantically invalid, which calls for `illegal_parameter` (§6). Applying this general rule to the scheme cases is my interpretation.\n- If both faults are present, either of those two alerts is accepted.\n- If neither is present, the text does not forbid aborting, and no rule fixes which alert to send.\n\n```lean\n/-- The scheme is forbidden in CertificateVerify, or does not fit the certificate key,\n    so the message is semantically invalid. -/\ndef invalidScheme (x : SignatureCheck) : Bool :=\n  x.scheme == .sha1Legacy || x.scheme == .pkcs1Sha2 || !x.fitsKey\n\ndef S (x : SignatureCheck) : Bool :=\n  let bad := invalidScheme x\n  let failed := !x.verifies\n  match x.reaction with\n  -- Accept only a verified signature under a permitted, key-compatible scheme.\n  | .accepts => !failed && !bad\n  -- Closing without any alert satisfies every \"abort with X alert\" rule.\n  | .abortNoAlert => true\n  -- decrypt_error is wrong only when the sole fault calls for illegal_parameter.\n  | .abortDecryptError => failed || !bad\n  -- illegal_parameter is wrong only when the sole fault calls for decrypt_error.\n  | .abortIllegalParameter => !failed || bad\n  -- Any other alert is allowed only when no rule prescribes a specific one.\n  | .abortOtherAlert => !failed && !bad\n```",
+ "input_tokens": 9520,
+ "output_tokens": 3528,
+ "cost_usd": 0.03856799999999999,
+ "seconds": 28.0
+}

@@ -1,0 +1,15 @@
+{
+ "key": "70fbb8352ddaf36fd6157dde",
+ "purpose": "stage_c:SecondClientHello:assume-guarantee:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10200,
+ "text": "The second ClientHello may differ from the first only in the ways the HelloRetryRequest allows. Everything else must match, so each permitted change is an assumption and its guarantee is that the client makes no other change.\n\n**Assumptions and guarantees:**\n\n1. **key_share is replaced by a single entry for the selected group.** This is permitted only if the HelloRetryRequest contained a key_share extension. The guarantee is that the HRR had one.\n2. **key_share is changed in any other way.** The RFC permits no such change, so this is a violation. The guarantee is that it does not occur.\n3. **The HRR contained a cookie.** The client must include it with the received contents. The guarantee is that the cookie is `copied`. An absent or altered cookie is a violation.\n4. **The HRR contained no cookie.** The client must not add one, so the guarantee is that the cookie is `absent`.\n5. **random, legacy_session_id, and cipher_suites.** None of these may change, so each must be unchanged.\n6. **padding.** Adding, removing, or resizing it is explicitly optional, so it creates no obligation and does not appear in the conjunction.\n\nThe client's `early_data` and `pre_shared_key` handling is outside this domain, since the first ClientHello offered neither.\n\nAssumption 3 is my reading of the excerpt's \"Including a cookie extension if one was provided.\" I treat that as mandatory, consistent with the RFC's cookie section, which says clients MUST copy the cookie.\n\n```lean\ndef imp (a b : Bool) : Bool := !a || b\n\ndef S (x : SecondClientHello) : Bool :=\n  imp (x.keyShare == .singleForSelected) x.retryHasKeyShare &&\n  imp (x.keyShare == .otherChange) false &&\n  imp x.retryHasCookie (x.cookie == .copied) &&\n  imp (!x.retryHasCookie) (x.cookie == .absent) &&\n  x.sameRandom &&\n  x.sameSessionId &&\n  x.sameSuites\n```",
+ "input_tokens": 4529,
+ "output_tokens": 4403,
+ "cost_usd": 0.0023710399999999996,
+ "seconds": 22.67
+}

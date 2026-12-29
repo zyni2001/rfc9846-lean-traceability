@@ -1,0 +1,15 @@
+{
+ "key": "c935cac120c316b1589021f7",
+ "purpose": "stage_c:AlertReceive:weaken-strengthen:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5651,
+ "text": "The domain text is from TLS 1.3 as published in RFC 8446, Section 6. I'm not aware of an RFC 9846 covering TLS 1.3, so I've formalized the quoted text.\n\nThe mandatory rules that bear on a client's reaction are:\n\n- **Listed alerts (Section 6.2):** must be treated as error alerts regardless of level. An error alert requires that no further data be sent or received, so only `errorClose` conforms.\n- **Unknown codes:** MUST be treated as error alerts, so only `errorClose` conforms.\n- **close_notify:** the receiver MUST respond with its own close_notify and close the connection immediately, discarding pending writes. `keepsReading` violates this. `endOfData` only departs from a SHOULD, and `errorClose` is consistent with the RFC's allowance for an aborting endpoint to send a fatal alert in place of close_notify.\n- **user_canceled:** the quoted text imposes no receiver obligation beyond the general rules, so every reaction conforms.\n- **AlertLevel:** the RFC says it can be safely ignored, and it does not affect any of the above, so `S` does not inspect it.\n\nDrafting this first as \"only `errorClose` for every non-closure alert, `endOfData` for close_notify\" rejected the permitted `errorClose` on close_notify. Weakening that case to accept all non-`keepsReading` reactions fixes it. For user_canceled, the draft that required `endOfData` was too strict, so I weakened it to accept all reactions. Nothing prohibited was accepted, so no strengthening was needed.\n\n```lean\ndef S (x : AlertReceive) : Bool :=\n  match x.description with\n  | AlertReceive.Description.closeNotify =>\n      x.reaction != AlertReceive.Reaction.keepsReading\n  | AlertReceive.Description.userCanceled => true\n  | AlertReceive.Description.listedError =>\n      x.reaction == AlertReceive.Reaction.errorClose\n  | AlertReceive.Description.unknownCode =>\n      x.reaction == AlertReceive.Reaction.errorClose\n```",
+ "input_tokens": 2975,
+ "output_tokens": 8571,
+ "cost_usd": 0.0044410199999999995,
+ "seconds": 40.25
+}

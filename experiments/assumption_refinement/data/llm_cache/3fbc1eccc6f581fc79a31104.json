@@ -1,0 +1,15 @@
+{
+ "key": "3fbc1eccc6f581fc79a31104",
+ "purpose": "stage_c:CcsReceive:relational:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4538,
+ "text": "The RFC gives three mandatory rules for a change_cipher_spec record received after the client has sent its first ClientHello:\n\n1. **Drop.** An unencrypted record whose payload is the single byte 0x01 must be dropped (MUST) when it arrives before the peer's Finished. That window covers `awaitingServerHello` and `beforeServerFinished`. Only `.drops` conforms.\n2. **Abort with `unexpected_message`.** Any other change_cipher_spec record in that window, meaning a protected record or a different payload, must abort the handshake with `unexpected_message` (MUST). Only `.abortUnexpectedMessage` conforms.\n3. **Abort after the peer's Finished.** A change_cipher_spec record after the peer's Finished must be treated as an unexpected record type (MUST), and an unexpected record type must terminate the connection with `unexpected_message`. This applies whatever the record's content. Only `.abortUnexpectedMessage` conforms in `afterServerFinished`.\n\nThe RFC names the alert in each case, so an alternative alert or a silent abort does not satisfy these rules. Behavior is therefore allowed only in the drop case, where the client must drop, and in the abort cases, where the client must send `unexpected_message`.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  let droppable :=\n    !(x.phase == .afterServerFinished) && !x.isProtected && x.singleByteOne\n  if droppable then x.reaction == .drops\n  else x.reaction == .abortUnexpectedMessage\n```",
+ "input_tokens": 2514,
+ "output_tokens": 6003,
+ "cost_usd": 0.00315089,
+ "seconds": 27.83
+}

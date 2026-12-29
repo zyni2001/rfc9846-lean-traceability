@@ -1,0 +1,15 @@
+{
+ "key": "abe85dc75b090f8bcb690c39",
+ "purpose": "stage_c:KeyUpdateSend:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5636,
+ "text": "The domain records only the client's sending side, so three rule sets bear on `S`:\n\n- **Response obligation (4.7.3):** After receiving a KeyUpdate with `update_requested`, the client MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. If `owesResponse` holds and Application Data follows directly, `sends` must be `keyUpdateNotRequested`.\n- **No repeated request:** Until the peer sends a KeyUpdate, the client MUST NOT send another `update_requested`. This is violated when `ownRequestPending` holds and `sends` is `keyUpdateRequested`.\n- **Not representable here:** Encrypting KeyUpdates with old keys, using new keys after sending a KeyUpdate, and the 2^48-1 epoch limit (the domain says limits are far away). The receive-side alerts don't apply because the domain has no received messages. An abort sends an alert rather than a KeyUpdate, so `sends = nothing` is never a violation. Sending a KeyUpdate is otherwise permitted at any time, and sending nothing is always permitted.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- 4.7.3: after update_requested, the receiver MUST send update_not_requested\n  -- prior to its next Application Data record.\n  let responseRule :=\n    !(x.owesResponse && x.thenApplicationData) ||\n      (x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested)\n  -- 4.7.3: until the peer's KeyUpdate arrives, the sender MUST NOT send\n  -- another KeyUpdate with update_requested.\n  let requestRule :=\n    !(x.ownRequestPending && x.sends == KeyUpdateSend.Sends.keyUpdateRequested)\n  responseRule && requestRule\n```",
+ "input_tokens": 2949,
+ "output_tokens": 4549,
+ "cost_usd": 0.0028641,
+ "seconds": 23.23
+}

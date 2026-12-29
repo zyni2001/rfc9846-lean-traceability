@@ -1,0 +1,15 @@
+{
+ "key": "4b34f066f62415aaab809e5b",
+ "purpose": "stage_e_judge:ClientCertificate",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are a careful reader of protocol standards. You judge behaviors only against the quoted RFC text.",
+ "prompt_chars": 6466,
+ "text": "```json\n[{\"id\": 41, \"label\": \"permitted\", \"section\": \"4.5.1\", \"quote\": \"A Finished message MUST be sent regardless of whether the Certificate message is empty.\", \"reason\": \"The server requested client authentication, so a Certificate message is required and is sent, and the Finished message is mandatory and sent; the RFC's only mandate for an empty certificate_list is conditioned on no suitable certificate being available, and the quoted text contains no unconditional rule forbidding an empty list when a suitable certificate exists, so no mandatory rule is violated, though sending it departs from the RFC's evident intent to convey the certificate.\"}]\n```",
+ "input_tokens": 3142,
+ "output_tokens": 1782,
+ "cost_usd": 0.0015192,
+ "seconds": 12.2
+}

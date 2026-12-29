@@ -1,0 +1,15 @@
+{
+ "key": "c9c98201237e35c277a235e4",
+ "purpose": "stage_e_refine:CompatibilityMode",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 14793,
+ "text": "The counterexamples are not permitted. The error is in the rule for `legacy_session_id` when `compatMode` is false, not in the individual points.\n\n**Checking the counterexamples against the RFC text**\n\nSection 4.2.2 says: \"A client which has a cached session ID ... SHOULD set this field to that value. In compatibility mode ..., this field MUST be non-empty, ... Otherwise, it MUST be set as a zero-length list.\" The final \"Otherwise\" covers the case outside compatibility mode, and its MUST is unconditional. The SHOULD for cached clients cannot override it. So outside compatibility mode, the only conforming value is the empty one, and the earlier code was wrong to allow `cachedValue` there. Sending a non-empty value violates a MUST, while sending an empty value departs from a SHOULD, which the RFC permits. Both counterexamples send a non-empty value outside compatibility mode, so both return `false`.\n\n**Other rules**\n\n- In compatibility mode, the field must be non-empty. A client with no cached session must send a newly generated 32-byte value (`fresh32`). A client with a cached session may send any non-empty value.\n- Appendix E.4 says that in compatibility mode, \"the client sends a dummy change_cipher_spec record\" if it is not offering early data. This is an unconditional statement within the mode's definition, so `sendsCcs` is required when `compatMode` is true.\n- Outside compatibility mode, `sendsCcs` is unconstrained. Section 5 says either side \"can send change_cipher_spec at any time,\" and the peer must ignore it.\n\nThis reading treats \"Otherwise\" as the complement of compatibility mode. A reader who instead took it to apply only to clients with no cached session would make the cached, non-compatibility-mode case unconstrained. The RFC text supports the reading used here.\n\n```lean\ndef S (x : CompatibilityMode) : Bool :=\n  let sidOk : Bool :=\n    if x.compatMode then\n      if x.hasCachedOldSession then\n        x.sessionId != CompatibilityMode.SessionId.empty\n      else\n        x.sessionId == CompatibilityMode.SessionId.fresh32\n    else\n      x.sessionId == CompatibilityMode.SessionId.empty\n  let ccsOk : Bool :=\n    if x.compatMode then x.sendsCcs else true\n  sidOk && ccsOk\n```",
+ "input_tokens": 6093,
+ "output_tokens": 7376,
+ "cost_usd": 0.0049064,
+ "seconds": 35.5
+}

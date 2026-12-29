@@ -1,0 +1,15 @@
+{
+ "key": "52a61d54c20ac01f086e2f5e",
+ "purpose": "stage_c:HelloAfterRetry:policy-split:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22570,
+ "text": "The RFC imposes two mandatory client rules that apply to this domain. Both are abort requirements.\n\n1. **Cipher suite (Section 4.2.3).** If the ServerHello's cipher suite differs from the HelloRetryRequest's, the client MUST abort with `illegal_parameter`.\n2. **Key share group (Section 4.3.8).** If the HelloRetryRequest contained a `key_share` and the ServerHello's group differs from its `selected_group`, the client MUST abort with `illegal_parameter`. This check applies to asymmetric key establishment, which the domain assumes because a `server_share` is present.\n\nSection 6.2 governs what an abort may look like. \"Abort the handshake with an X alert\" means the implementation MUST send X if it sends any alert. It does not require sending one, so an abort with no alert is conforming. An abort that sends a different alert violates the rule, and so does continuing. The helper `illegalParamAbort` encodes this.\n\nTwo cases impose no client obligation, so any reaction conforms:\n- `retryHadKeyShare = false` with `groupMatches = false`. The RFC gives the client no explicit check here. The statement that `server_share` is in one of the client's groups describes the server's obligation, and the client's reaction is not constrained.\n- Any valid situation with no mismatch. The RFC does not require the client to continue, so `continues` and the other reactions all conform.\n\n```lean\n/-- An abort that Section 6.2 allows where the RFC mandates \"abort the handshake\n    with an illegal_parameter alert\": sending illegal_parameter is permitted, and so is\n    sending no alert at all, since the RFC only requires the alert if one is sent. -/\ndef illegalParamAbort : HelloAfterRetry.Reaction → Bool\n  | .abortIllegalParameter => true\n  | .abortNoAlert => true\n  | .continues => false\n  | .abortOtherAlert => false\n\n/-- S x = true iff the client's reaction violates no mandatory rule of RFC 9846. -/\ndef S (x : HelloAfterRetry) : Bool :=\n  -- Section 4.2.3: a cipher suite mismatch MUST abort with illegal_parameter.\n  let suiteOk := x.suiteMatches || illegalParamAbort x.reaction\n  -- Section 4.3.8: if the HRR had a key_share and the ServerHello group differs,\n  -- the client MUST abort with illegal_parameter.\n  let groupOk := !(x.retryHadKeyShare && !x.groupMatches) || illegalParamAbort x.reaction\n  suiteOk && groupOk\n```",
+ "input_tokens": 8807,
+ "output_tokens": 6257,
+ "cost_usd": 0.0033417700000000004,
+ "seconds": 30.22
+}

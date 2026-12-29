@@ -1,0 +1,15 @@
+{
+ "key": "40e19c8fd58e4fda87ea8c57",
+ "purpose": "stage_c:KeyUpdateReceive:direct:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6091,
+ "text": "The RFC's mandatory rules for a KeyUpdate received after the server's Finished reduce to three cases:\n\n- **Syntax bound:** `KeyUpdate` is a struct with one `KeyUpdateRequest` byte, so a body of length 0 or 2 is malformed. The RFC's decode-error condition covers a length that is incorrect, so the only conforming reaction is `abortDecodeError`.\n- **Valid request_update:** A one-byte body with value 0 (`update_not_requested`) or 1 (`update_requested`) must be processed. The receiver MUST update its receiving keys, so the abort reactions are non-conforming. A value of 1 additionally obliges the client to send its own KeyUpdate before its next Application Data record, so `updatesOwesResponse` is the only conforming reaction. For a value of 0 the RFC imposes no response obligation, so I treat both update reactions as conforming. If you want `updatesNoResponse` alone, change that `.b0` branch.\n- **Invalid request_update:** Any other value (2 or 255) MUST terminate the connection with an `illegal_parameter` alert, so only `abortIllegalParameter` conforms. Aborting with no alert or with a different alert violates the named-alert requirement.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength with\n  | .zero => x.reaction == .abortDecodeError\n  | .two => x.reaction == .abortDecodeError\n  | .one =>\n    match x.firstByte with\n    | .b0 => x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n    | .b1 => x.reaction == .updatesOwesResponse\n    | .b2 => x.reaction == .abortIllegalParameter\n    | .b255 => x.reaction == .abortIllegalParameter\n```",
+ "input_tokens": 3142,
+ "output_tokens": 6215,
+ "cost_usd": 0.0032643100000000003,
+ "seconds": 29.69
+}

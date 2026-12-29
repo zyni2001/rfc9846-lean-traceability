@@ -1,0 +1,15 @@
+{
+ "key": "90d55a52a047c0b10ab8ef17",
+ "purpose": "stage_c:KeyUpdateSend:assume-guarantee:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5729,
+ "text": "**Assumptions and owed guarantees**\n\n1. **Owed response with application data next.** The client received a KeyUpdate with update_requested and has not yet sent one since (`owesResponse`), and it sends Application Data directly afterwards (`thenApplicationData`). RFC 8446 §4.6.3 says the receiver MUST send a KeyUpdate with update_not_requested before its next Application Data record, so `sends` must be `.keyUpdateNotRequested`.\n\n2. **Own request pending.** The client sent a KeyUpdate with update_requested and has not received a KeyUpdate since (`ownRequestPending`). The RFC says the sender MUST NOT send another update_requested until a subsequent KeyUpdate arrives, so `sends` must not be `.keyUpdateRequested`.\n\nOther points:\n- Aborting sends an alert rather than a KeyUpdate, so `sends = .nothing` is never a violation by itself. Abort never excuses the owed response, because the obligation is triggered only when application data follows.\n- The SHOULD about ignoring update_requested near the key-usage limit is not mandatory, and the domain says key-usage limits are far away, so no limit rule is encoded.\n- Key-generation and encryption-with-old-keys rules have no representation in this domain, so they are not encoded.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  (!(x.owesResponse && x.thenApplicationData) || x.sends == .keyUpdateNotRequested) &&\n  (!x.ownRequestPending || x.sends != .keyUpdateRequested)\n```",
+ "input_tokens": 2978,
+ "output_tokens": 4382,
+ "cost_usd": 0.00234617,
+ "seconds": 21.26
+}

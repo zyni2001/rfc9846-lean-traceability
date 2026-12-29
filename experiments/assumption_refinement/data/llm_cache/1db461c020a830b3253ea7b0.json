@@ -1,0 +1,15 @@
+{
+ "key": "1db461c020a830b3253ea7b0",
+ "purpose": "stage_c:ServerHelloChecks:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 24810,
+ "text": "The RFC gives the client three kinds of mandatory rules for this case:\n\n- **Abort with a specific alert.** `legacy_session_id_echo` mismatch and a cipher suite not offered both require `illegal_parameter`. Under §4.3.1, a `supported_versions` value that is not offered, or is prior to TLS 1.3, requires `illegal_parameter`. Under §4.2.3, a nonzero `legacy_compression_method` in a TLS 1.3 ServerHello requires `illegal_parameter`.\n- **Absent `supported_versions`.** Per §4.3.1, a TLS 1.3 version is selected only through that extension, so the selected version is not an acceptable TLS 1.3 version. Under Appendix E.1, the client MUST abort with `protocol_version`.\n- **Alert rule (§6.2).** \"Abort with an X alert\" means the client MUST send X if it sends any alert. Sending no alert is therefore conforming. A client with two conflicting mandated alerts can conform only by sending none.\n\nInterpretive decisions:\n\n- **`legacy_version` with `supported_versions` present.** §4.2.3 says to abort on `legacy_version` ≠ 0x0303, but §4.3.1 says clients MUST ignore that field when the extension is present. I treat §4.3.1 as the more specific rule, so `legacyVersion` does not affect the result when `version` is `tls13`.\n- **`groupShared`.** The RFC places the \"same group as a client share\" requirement on the server. The only client-side group check it defines is for HelloRetryRequest, so `groupShared` does not affect `S`.\n- **Downgrade marker.** The input excludes it, so the Random checks do not apply.\n- **No mandate.** If no rule is violated, any reaction conforms.\n\n```lean\ndef S (x : ServerHelloChecks) : Bool :=\n  -- §4.3.1 / Appendix E.1: no supported_versions => no TLS 1.3 selection => MUST abort with protocol_version\n  let protoMandated : Bool := x.«version» == .absent\n  -- §4.3.1: version not offered or prior to 1.3 => illegal_parameter\n  -- §4.2.3: echo mismatch, unoffered suite => illegal_parameter\n  -- §4.2.3: nonzero compression in a TLS 1.3 ServerHello => illegal_parameter\n  let isTls13 : Bool := x.«version» == .tls13\n  let illegalMandated : Bool :=\n    x.«version» == .other\n    || !x.«echoMatches»\n    || !x.«suiteOffered»\n    || (isTls13 && !x.«compressionZero»)\n  let r := x.«reaction»\n  -- §6.2: \"abort with an X alert\" => if any alert is sent, it MUST be X; sending none is allowed\n  if illegalMandated && protoMandated then\n    r == .abortNoAlert\n  else if illegalMandated then\n    r == .abortIllegalParameter || r == .abortNoAlert\n  else if protoMandated then\n    r == .abortProtocolVersion || r == .abortNoAlert\n  else\n    true\n```",
+ "input_tokens": 9594,
+ "output_tokens": 15424,
+ "cost_usd": 0.00793314,
+ "seconds": 69.14
+}

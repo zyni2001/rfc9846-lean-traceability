@@ -1,0 +1,15 @@
+{
+ "key": "cf2eff25f2fc30b3ada89331",
+ "purpose": "stage_c:CcsReceive:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4538,
+ "text": "The RFC sets three behaviors for a change_cipher_spec record, depending on the phase.\n\n- **Window (`awaitingServerHello`, `beforeServerFinished`):** An unprotected record whose payload is the single byte 0x01 MUST be dropped \"without further processing,\" so `.drops` is the only conforming reaction. Any other change_cipher_spec, including a protected one, MUST abort the handshake with an \"unexpected_message\" alert. The RFC names the alert, so `.abortOtherAlert` and `.abortNoAlert` violate it. Here `singleByteOne` matters only when the record is unprotected.\n- **After the peer's Finished (`afterServerFinished`):** The record MUST be treated as an unexpected record type, and an unexpected record type MUST terminate the connection with an \"unexpected_message\" alert. The byte value and protection are irrelevant, so `.abortUnexpectedMessage` is the only conforming reaction.\n- **Nothing is left open:** Every case has a MUST, so each situation admits exactly one reaction.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  match x.phase with\n  | .afterServerFinished => x.reaction == .abortUnexpectedMessage\n  | _ =>\n    if !x.isProtected && x.singleByteOne then\n      x.reaction == .drops\n    else\n      x.reaction == .abortUnexpectedMessage\n```",
+ "input_tokens": 2518,
+ "output_tokens": 5434,
+ "cost_usd": 0.0032204,
+ "seconds": 25.69
+}

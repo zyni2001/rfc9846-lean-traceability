@@ -1,0 +1,15 @@
+{
+ "key": "3f509b3d91cfd965f0a8e863",
+ "purpose": "stage_c:SignatureOffer:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10232,
+ "text": "The RFC's mandatory rules on a client's `signature_algorithms` list reduce to three checks:\n\n1. **Syntax bound:** `supported_signature_algorithms<2..2^16-2>` counts octets, and each SignatureScheme is 2 octets. The list therefore holds between 1 and 32767 entries.\n2. **Category 3 is never offered:** the TLS 1.2 pairs left unallocated (MD5, SHA-224, DSA) \"MUST NOT be offered or negotiated by any implementation.\"\n3. **Legacy SHA-1 goes last:** \"Clients offering these values MUST list them as the lowest priority (listed after all other algorithms).\" So once a category-2 entry appears, every later entry must also be category 2.\n\nEverything else is permitted. Category 0 is always allowed. Category 1 (RSASSA-PKCS1-v1_5 with SHA-2) \"MAY appear\" for backward compatibility. Legacy entries may appear as long as they are last. Duplicate entries and any ordering that does not break the legacy-last rule are not forbidden. The \"descending order of preference\" sentence describes the list rather than imposing a checkable MUST, and the domain carries no preference data to check it against, so it is not enforced. Values outside categories 0–3 (such as the private-use range) are not named in any prohibition, so they are not rejected.\n\n```lean\n-- True iff, once a legacy (category 2) entry has appeared, every later entry is legacy too.\ndef legacyLastOK : List Nat → Bool\n  | [] => true\n  | c :: cs => if c == 2 then cs.all (fun d => d == 2) else legacyLastOK cs\n\ndef S (x : SignatureOffer) : Bool :=\n  let l := x.schemes\n  -- Syntax: 2..2^16-2 octets, 2 octets per entry => 1..32767 entries.\n  decide (1 ≤ l.length) && decide (l.length ≤ 32767)\n  -- Category 3 (unallocated deprecated TLS 1.2 pairs) MUST NOT be offered.\n  && l.all (fun c => c != 3)\n  -- Legacy (category 2) entries MUST be the lowest-priority suffix.\n  && legacyLastOK l\n```",
+ "input_tokens": 4859,
+ "output_tokens": 4510,
+ "cost_usd": 0.0024280300000000003,
+ "seconds": 23.35
+}

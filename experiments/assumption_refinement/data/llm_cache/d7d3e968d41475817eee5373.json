@@ -1,0 +1,15 @@
+{
+ "key": "d7d3e968d41475817eee5373",
+ "purpose": "stage_c:HelloAfterRetry:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22599,
+ "text": "The definition below lists the permitted reactions for each situation.\n\n| Situation | Permitted reactions | Basis |\n|---|---|---|\n| `cipher_suite` differs from the HelloRetryRequest's | illegal_parameter, or abort with no alert | §4.2.4 \"abort … with an illegal_parameter alert\". Under §6.2, that alert is mandatory only if an alert is sent. |\n| HelloRetryRequest had `key_share` and the group differs | illegal_parameter, or abort with no alert | §4.3.8 client check. |\n| HelloRetryRequest had no `key_share`, group has no client share, suite matches | any abort | The §4.3.8 client check does not apply, so no particular alert is required. |\n| Suite and group both match | continue | See the second judgement call below. |\n\nTwo points are judgement calls, because the excerpt has no explicit client MUST for them:\n\n- **Unshared group without a `key_share` in the retry:** I treat continuing as non-conforming. `server_share` is defined as being in the group of one of the client's shares, and the client has no private key for any other group, so it cannot complete the key exchange.\n- **Fully valid ServerHello:** I treat only continuing as conforming. If you read the RFC as leaving the client free to abort a valid handshake for local reasons, the final branch should be `true`.\n\n```lean\ndef S (x : HelloAfterRetry) : Bool :=\n  -- Checks for which the RFC names illegal_parameter.\n  let namedViolation : Bool :=\n    !x.suiteMatches || (x.retryHadKeyShare && !x.groupMatches)\n  if namedViolation then\n    -- \"abort with X alert\": send X if any alert is sent.\n    x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  else if !x.groupMatches then\n    -- No share for the server's group and no specific client rule:\n    -- the handshake cannot proceed, and no particular alert is mandated.\n    x.reaction != .continues\n  else\n    x.reaction == .continues\n```",
+ "input_tokens": 8746,
+ "output_tokens": 3977,
+ "cost_usd": 0.0429572,
+ "seconds": 30.16
+}

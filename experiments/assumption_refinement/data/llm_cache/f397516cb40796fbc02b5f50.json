@@ -1,0 +1,15 @@
+{
+ "key": "f397516cb40796fbc02b5f50",
+ "purpose": "stage_c:KeyUpdateReceive:exceptions:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2008,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6182,
+ "text": "## Rules applied\n\nThe situation is a KeyUpdate received after the server's Finished, so the \"before Finished\" rule (`unexpected_message`) does not apply.\n\n1. **Update receiving keys (MUST).** \"Upon receiving a KeyUpdate, the receiver MUST update its receiving keys.\" This applies to any well-formed KeyUpdate with a valid `request_update`.\n2. **Respond to update_requested (MUST).** If `request_update` is `update_requested` (1), the receiver MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. The reaction must record that a response is owed.\n   - *Exception:* a sender that would exceed the 2^48-1 epoch limit MUST NOT send the KeyUpdate and SHOULD ignore the flag. The domain has no epoch field, so the situation is treated as not at the limit.\n3. **Owing a response for update_not_requested (0).** The RFC does not require a response and does not forbid one, since either peer may send a KeyUpdate at any time. Both `updatesNoResponse` and `updatesOwesResponse` conform.\n4. **Invalid request_update value (MUST).** Any value other than 0 or 1 MUST terminate the connection with `illegal_parameter`. Keys are not updated, and no other alert is mandated.\n5. **Syntax bound (MUST).** KeyUpdate is a single `uint8`, so a body of length 0 or 2 is malformed. Per RFC 8446 §6.2, `decode_error` is the alert for a message whose length is incorrect.\n   - When the body has length 2 and the first byte is invalid, rules 4 and 5 both apply. Only one fatal alert can be sent, so either `decode_error` or `illegal_parameter` conforms.\n   - When the body is empty, the first byte is meaningless, so only `decode_error` applies.\n6. **Abort alerts.** Every abort case here names a specific alert. `abortNoAlert` and `abortOtherAlert` therefore never conform.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  if x.bodyLength == .one then\n    if x.firstByte == .b0 then\n      x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n    else if x.firstByte == .b1 then\n      x.reaction == .updatesOwesResponse\n    else\n      x.reaction == .abortIllegalParameter\n  else if x.bodyLength == .two && (x.firstByte == .b2 || x.firstByte == .b255) then\n    x.reaction == .abortDecodeError || x.reaction == .abortIllegalParameter\n  else\n    x.reaction == .abortDecodeError\n```",
+ "input_tokens": 3169,
+ "output_tokens": 8311,
+ "cost_usd": 0.00431296,
+ "seconds": 40.25
+}

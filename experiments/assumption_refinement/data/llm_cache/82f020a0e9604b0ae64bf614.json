@@ -1,0 +1,15 @@
+{
+ "key": "82f020a0e9604b0ae64bf614",
+ "purpose": "stage_c:RetryRequest:weaken-strengthen:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6343,
+ "text": "The formalization treats each rule as a demand on the client's reaction. `demand` checks the RFC's processing order: legacy fields first, then version, then key_share, then the no-change and second-HRR checks. The first failing check sets the demand. `S` then accepts only a reaction that meets it.\n\n- **Legacy fields:** a mismatched `legacy_session_id_echo` requires `illegal_parameter`. An unoffered cipher suite requires an abort, but the RFC names no alert, so any abort conforms.\n- **Version:** an absent `supported_versions` requires `missing_extension`. This comes from the mandatory-extension rule in RFC 8446 §9.2, which is not in the excerpt, so it is an assumption. A selected version other than 0x0304 requires `illegal_parameter`.\n- **key_share:** a selected group that was not offered, or that already had a share, requires `illegal_parameter`.\n- **No change:** the ClientHello changes only through a cookie or a share for the selected group. Otherwise the client must abort with `illegal_parameter`.\n- **Second HRR:** a second HRR requires `unexpected_message`.\n- **Otherwise:** the client must send the second ClientHello.\n\n```lean\ninductive Demand where\n  | mustContinue\n  | mustAbort (r : RetryRequest.Reaction)\n  | mustAbortAnyAlert\n\ndef demand (x : RetryRequest) : Demand :=\n  if !x.echoMatches then .mustAbort .abortIllegalParameter\n  else if !x.suiteOffered then .mustAbortAnyAlert\n  else match x.version with\n    | .absent => .mustAbort .abortMissingExtension\n    | .other => .mustAbort .abortIllegalParameter\n    | .tls13 =>\n      if x.keyShare == RetryRequest.KeyShare.notOffered\n          || x.keyShare == RetryRequest.KeyShare.alreadyShared then\n        .mustAbort .abortIllegalParameter\n      else if !(x.hasCookie || x.keyShare == RetryRequest.KeyShare.offeredWithoutShare) then\n        .mustAbort .abortIllegalParameter\n      else if x.secondRetry then\n        .mustAbort .abortUnexpectedMessage\n      else .mustContinue\n\ndef S (x : RetryRequest) : Bool :=\n  match demand x, x.reaction with\n  | .mustContinue, .sendsSecondHello => true\n  | .mustContinue, _ => false\n  | .mustAbortAnyAlert, .sendsSecondHello => false\n  | .mustAbortAnyAlert, _ => true\n  | .mustAbort r, rx => rx == r\n```",
+ "input_tokens": 3297,
+ "output_tokens": 13210,
+ "cost_usd": 0.006763549999999999,
+ "seconds": 58.68
+}

@@ -1,0 +1,15 @@
+{
+ "key": "be63fc0099e25ff4dc452164",
+ "purpose": "stage_e_refine:ClientCertificate",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8311,
+ "text": "The counterexample is correct. The previous `emptyWhenNoSuitable` rule only forbade an empty list when no suitable certificate existed. It never required a non-empty list when a suitable certificate was available. Section 4.5.1 requires the client to send its certificate in that case (\"The sender's certificate MUST come in the first CertificateEntry\"), and the empty-list option is reserved for the case where no suitable certificate is available.\n\nThe corrected rule has three parts:\n- **Presence:** the Certificate message is sent if and only if the server requested it. So `omitted` holds exactly when `requested` is false.\n- **Content when requested:** if a suitable certificate is available, the certificate list must be non-empty. If none is available, it must be empty.\n- **Finished and CertificateVerify:** Finished must always be sent. CertificateVerify must be sent when the certificate list is non-empty. The RFC states the CertificateVerify rule in Section 4.4.3, not in the supplied excerpt. The supplied text does not forbid other CertificateVerify behavior, so I leave it unconstrained.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- Section 4.5.1: the client MUST send a Certificate message if and only if\n  -- the server requested it. Equivalently, the Certificate message is omitted\n  -- exactly when no CertificateRequest was received.\n  let certMatchesRequest : Bool := x.requested == (x.certificate != .omitted)\n  -- Section 4.5.1: when a CertificateRequest was received, the content of the\n  -- Certificate message depends on whether a suitable certificate is available.\n  -- With a suitable certificate, the sender's certificate MUST be sent, so the\n  -- list is non-empty. Without one, the client MUST send an empty list.\n  -- When no CertificateRequest was received, this rule imposes nothing,\n  -- because certMatchesRequest already forces the Certificate to be omitted.\n  let contentMatchesSuitability : Bool :=\n    !x.requested ||\n      (if x.suitable then x.certificate == .nonEmptyList\n       else x.certificate == .emptyList)\n  -- Section 4.5.1: a Finished message MUST be sent regardless of whether the\n  -- Certificate message is empty.\n  let finishedSent : Bool := x.sendsFinished\n  -- A non-empty Certificate message requires a CertificateVerify (Section 4.4.3).\n  let verifyWhenCertificate : Bool :=\n    !(x.certificate == .nonEmptyList) || x.sendsCertificateVerify\n  certMatchesRequest && contentMatchesSuitability && finishedSent && verifyWhenCertificate\n```",
+ "input_tokens": 3841,
+ "output_tokens": 2618,
+ "cost_usd": 0.002077,
+ "seconds": 15.57
+}

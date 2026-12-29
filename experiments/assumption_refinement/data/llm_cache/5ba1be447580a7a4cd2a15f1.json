@@ -1,0 +1,15 @@
+{
+ "key": "5ba1be447580a7a4cd2a15f1",
+ "purpose": "stage_c:CcsReceive:assume-guarantee:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15728,
+ "text": "**Assumptions and guarantees**\n\n| # | Triggering situation | What the client owes |\n|---|---|---|\n| A1 | The record is unprotected, its payload is the single byte 0x01, and it arrives after the first ClientHello and before the server's Finished (`awaitingServerHello` or `beforeServerFinished`). | It MUST drop the record without further processing (§5). |\n| A2 | The record is protected (§5), in any phase. | It MUST abort with `unexpected_message`. |\n| A3 | The payload is any value other than the single byte 0x01, in any phase. | It MUST abort with `unexpected_message`. |\n| A4 | The record arrives after the server's Finished. | It MUST treat it as an unexpected record type, so it MUST terminate the connection with `unexpected_message` (§5). |\n\n**What \"abort with `unexpected_message`\" allows**\n\nUnder §6.2, \"abort the handshake with an X alert\" and \"terminate the connection with an X alert\" mean that X must be the alert *if any alert is sent*. Sending no alert only departs from a SHOULD. So `abortUnexpectedMessage` and `abortNoAlert` both conform, while `abortOtherAlert` and `drops` do not.\n\n**A point about the domain**\n\nA protected record arriving in `awaitingServerHello` gets no exception in the text. A2 therefore applies to it as written.\n\n```lean\nnamespace CcsFormal\n\n/-- The alert-specific abort: the named alert, or no alert at all (§6.2). -/\ndef abortsUnexpected (x : CcsReceive) : Bool :=\n  x.reaction == .abortUnexpectedMessage || x.reaction == .abortNoAlert\n\n/-- Boolean implication. -/\ndef implies' (a g : Bool) : Bool := !a || g\n\n/-- The server's Finished has been received. -/\ndef afterFinished (x : CcsReceive) : Bool :=\n  x.phase == .afterServerFinished\n\nend CcsFormal\n\ndef S (x : CcsReceive) : Bool :=\n  -- A1: compatibility CCS inside the allowed window is dropped\n  CcsFormal.implies'\n    (!x.isProtected && x.singleByteOne && !CcsFormal.afterFinished x)\n    (x.reaction == .drops)\n  -- A2: protected change_cipher_spec\n  && CcsFormal.implies' x.isProtected (CcsFormal.abortsUnexpected x)\n  -- A3: any other change_cipher_spec value\n  && CcsFormal.implies' (!x.singleByteOne) (CcsFormal.abortsUnexpected x)\n  -- A4: after the peer's Finished it is an unexpected record type\n  && CcsFormal.implies' (CcsFormal.afterFinished x) (CcsFormal.abortsUnexpected x)\n```",
+ "input_tokens": 6164,
+ "output_tokens": 1523,
+ "cost_usd": 0.039882,
+ "seconds": 12.94
+}

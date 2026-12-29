@@ -1,0 +1,15 @@
+{
+ "key": "6ddfa9b17bf5f7d1a7b41dd6",
+ "purpose": "stage_c:KeyUpdateSend:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6982,
+ "text": "The mandatory rules that bear on a client's KeyUpdate sending are these.\n\n1. **Response obligation (§4.7.3).** If the client owes a response and its next record is Application Data, it MUST first send a KeyUpdate with `update_not_requested`. Sending nothing, or sending `update_requested`, violates this. If no Application Data follows directly, the obligation stays open and the client may send nothing or `update_requested`, so those conform.\n2. **No repeated request (§4.7.3).** While the client's own `update_requested` is unanswered, it MUST NOT send another `update_requested`. Sending `update_requested` with `ownRequestPending` set violates this. Any other send conforms.\n3. **Everything else conforms.** Sending `update_not_requested` is always allowed. Crossing KeyUpdates are explicitly permitted. The key-usage limits are out of scope per the domain note. Aborting with an alert does not send a KeyUpdate, so `sends = nothing` is not a violation. An abort also never precedes Application Data, so it does not trigger rule 1.\n\nThe relation is the conjunction of these two conditions.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- owed response must be sent (as update_not_requested) before any Application Data\n  let responseOk :=\n    !(x.owesResponse && x.thenApplicationData) ||\n      x.sends == .keyUpdateNotRequested\n  -- no second update_requested while our own request is unanswered\n  let noRepeatRequest :=\n    !(x.ownRequestPending && x.sends == .keyUpdateRequested)\n  responseOk && noRepeatRequest\n```",
+ "input_tokens": 3416,
+ "output_tokens": 4449,
+ "cost_usd": 0.0023834800000000003,
+ "seconds": 22.76
+}

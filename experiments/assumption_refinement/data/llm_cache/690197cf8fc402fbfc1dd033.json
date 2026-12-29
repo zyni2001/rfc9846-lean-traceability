@@ -1,0 +1,15 @@
+{
+ "key": "690197cf8fc402fbfc1dd033",
+ "purpose": "stage_c:RetryRequest:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2006,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6245,
+ "text": "**Mandatory rules applied (RFC 4.2.4 and the clauses it cites):**\n\n- **supported_versions absent:** the server MUST include it, and the client must determine the version from it. Its absence is a missing required extension, so the client MUST abort with `missing_extension`.\n- **Selected version not offered:** the client offered only TLS 1.3, so it MUST abort with `illegal_parameter`.\n- **legacy_session_id_echo mismatch:** MUST abort with `illegal_parameter`.\n- **Cipher suite not offered:** MUST abort. No alert is named, so any abort reaction conforms.\n- **Second HelloRetryRequest:** MUST abort with `unexpected_message`.\n- **No change to the ClientHello:** a HelloRetryRequest with no cookie and no key_share request would leave the ClientHello unchanged, so the client MUST abort with `illegal_parameter`. A key-share request for an already-shared group, or for a group not in supported_groups, also requires `illegal_parameter`.\n- **Otherwise:** the client MUST process all extensions and send the second ClientHello.\n\nEach rule is a conjunction of implications. If a situation triggers two rules that name different alerts, no single reaction satisfies both, so `S` is `false`.\n\n```lean\ndef isAbort (r : RetryRequest.Reaction) : Bool :=\n  r != RetryRequest.Reaction.sendsSecondHello\n\ndef imp (p q : Bool) : Bool :=\n  !p || q\n\ndef S (x : RetryRequest) : Bool :=\n  let noChange : Bool := !x.hasCookie && x.keyShare == .absent\n  let keyBad : Bool := x.keyShare == .alreadyShared || x.keyShare == .notOffered\n  let abortNeeded : Bool :=\n    x.version != .tls13 || !x.echoMatches || !x.suiteOffered\n      || x.secondRetry || noChange || keyBad\n  imp (x.version == .absent) (x.reaction == .abortMissingExtension)\n  && imp (x.version == .other) (x.reaction == .abortIllegalParameter)\n  && imp (!x.echoMatches) (x.reaction == .abortIllegalParameter)\n  && imp (!x.suiteOffered) (isAbort x.reaction)\n  && imp x.secondRetry (x.reaction == .abortUnexpectedMessage)\n  && imp (noChange || keyBad) (x.reaction == .abortIllegalParameter)\n  && imp (!abortNeeded) (x.reaction == .sendsSecondHello)\n```",
+ "input_tokens": 3258,
+ "output_tokens": 15797,
+ "cost_usd": 0.008055709999999999,
+ "seconds": 70.43
+}

@@ -1,0 +1,15 @@
+{
+ "key": "71dc8d4ddfd4c222e669ac88",
+ "purpose": "stage_c:CcsReceive:weaken-strengthen:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2005,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 4521,
+ "text": "The relevant text is the Record Protocol section (Section 5) of TLS 1.3. It gives three mandatory rules for a change_cipher_spec record:\n\n1. An unencrypted record consisting of the single byte 0x01, received after the first ClientHello and before the peer's Finished, MUST be dropped without further processing.\n2. Any other change_cipher_spec record (a different value, or a protected record) MUST abort the handshake with an `unexpected_message` alert.\n3. A change_cipher_spec received after the peer's Finished is an unexpected record type. The RFC requires the connection to be terminated with an `unexpected_message` alert.\n\nThe phases cover every case. `awaitingServerHello` and `beforeServerFinished` fall inside the window in rule 1. `afterServerFinished` falls outside it, so rule 3 applies there. The drop condition is therefore exactly `!isProtected && singleByteOne && phase ≠ afterServerFinished`, and its complement is the abort condition.\n\nChecking the draft:\n- **Weakening:** The RFC leaves no permitted alternative in either branch. Dropping is mandatory when the drop condition holds. Aborting with `unexpected_message` is mandatory otherwise. The only abort alert the RFC names is `unexpected_message`, so `abortOtherAlert` and `abortNoAlert` both violate it.\n- **Strengthening:** Aborting in the drop case violates \"MUST simply drop it\". Dropping in an abort case violates \"MUST abort\". A protected record carrying 0x01 must abort, since the protected-record rule applies regardless of payload.\n\nNo further weakening or strengthening is needed.\n\n```lean\ndef S (x : CcsReceive) : Bool :=\n  if (!x.isProtected) && x.singleByteOne && (x.phase != CcsReceive.Phase.afterServerFinished) then\n    x.reaction == CcsReceive.Reaction.drops\n  else\n    x.reaction == CcsReceive.Reaction.abortUnexpectedMessage\n```",
+ "input_tokens": 2520,
+ "output_tokens": 5726,
+ "cost_usd": 0.00301283,
+ "seconds": 27.79
+}

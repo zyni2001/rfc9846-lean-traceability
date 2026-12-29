@@ -1,0 +1,15 @@
+{
+ "key": "6df9ee6e4532759e4e33a0e1",
+ "purpose": "stage_c:ProtectedRecord:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5120,
+ "text": "The clauses in Section 5.4 give three mandatory rules that apply to a client receiving a protected record:\n\n1. **Size bound:** the full TLSInnerPlaintext (content + 1 content-type octet + padding) MUST NOT exceed 2^14 + 1 octets. A receiver that sees a larger record must terminate with `record_overflow`, so the reaction must be `abortRecordOverflow`.\n2. **Zero-length Handshake/Alert:** a receiver of a Handshake or Alert record with zero-length content MUST terminate the connection with `unexpected_message`, so the reaction must be `abortUnexpectedMessage`.\n3. **Padding scan:** the scan always stops at the content-type octet, which is nonzero by definition, so this clause never forces a reaction in this domain. Padding zeros are a sender obligation with no representation in the domain.\n\nWhen neither mandatory rule applies, any reaction is permitted (accepting or aborting), so `S` is true. When both rules apply at once, no single alert satisfies both, so `S` is false.\n\n```lean\n/-- Length of TLSInnerPlaintext: content, then the content type octet, then padding. -/\ndef innerPlaintextLength (x : ProtectedRecord) : Nat :=\n  x.contentLength + 1 + x.paddingLength\n\n/-- The RFC bound 2^14 + 1 on the full encoded TLSInnerPlaintext. -/\ndef innerPlaintextLimit : Nat := 16385\n\n/-- The size bound is exceeded (the receiver MUST then abort with record_overflow). -/\ndef sizeBoundExceeded (x : ProtectedRecord) : Bool :=\n  decide (innerPlaintextLength x > innerPlaintextLimit)\n\n/-- Handshake or Alert record with zero-length content (the receiver MUST abort with unexpected_message). -/\ndef zeroLengthForbidden (x : ProtectedRecord) : Bool :=\n  (x.type == ProtectedRecord.Type_.handshake || x.type == ProtectedRecord.Type_.alert) &&\n  x.contentLength == 0\n\n/-- S x is true exactly when the client's reaction satisfies every mandatory rule of RFC 8446 Section 5.4. -/\ndef S (x : ProtectedRecord) : Bool :=\n  (!sizeBoundExceeded x || x.reaction == ProtectedRecord.Reaction.abortRecordOverflow) &&\n  (!zeroLengthForbidden x || x.reaction == ProtectedRecord.Reaction.abortUnexpectedMessage)\n```",
+ "input_tokens": 2762,
+ "output_tokens": 8871,
+ "cost_usd": 0.004987699999999999,
+ "seconds": 43.21
+}

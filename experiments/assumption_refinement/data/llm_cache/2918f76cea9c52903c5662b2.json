@@ -1,0 +1,15 @@
+{
+ "key": "2918f76cea9c52903c5662b2",
+ "purpose": "stage_c:KeyUpdateSend:policy-split:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5722,
+ "text": "The RFC imposes two mandatory client rules that this domain can express.\n\n1. **Response obligation** (Section 4.7.3): after receiving `update_requested`, the client MUST send its own KeyUpdate with `update_not_requested` before its next Application Data record. The domain's `owesResponse` and `thenApplicationData` capture this. If both hold, `sends` must be `keyUpdateNotRequested`. Sending nothing, or sending `keyUpdateRequested`, violates the rule.\n2. **No repeated request** (Section 4.7.3): until the peer's next KeyUpdate arrives, the client MUST NOT send another `update_requested`. This is `ownRequestPending` together with `sends = keyUpdateRequested`.\n\nOther rules fall outside this model or are not violated by a single send point:\n\n- **Abort:** an endpoint that terminates sends an alert, not Application Data, so `thenApplicationData = false` and the response rule does not apply.\n- **Key usage limits:** the domain says these are far away, so they are ignored.\n- **Encryption with old keys, key-generation ordering, and crossing requests:** these are not visible in the fields, and the crossing case is permitted.\n- **Unsolicited KeyUpdates:** sending `keyUpdateNotRequested` or `keyUpdateRequested` without an owed response is permitted, except under rule 2.\n- **SHOULD-level behavior:** not encoded.\n\n```lean\ndef S (x : KeyUpdateSend) : Bool :=\n  -- RFC 9846 4.7.3: owed response must be a KeyUpdate with update_not_requested\n  -- before the next Application Data record.\n  let respondOk : Bool :=\n    !(x.owesResponse && x.thenApplicationData) ||\n      (x.sends == KeyUpdateSend.Sends.keyUpdateNotRequested)\n  -- RFC 9846 4.7.3: until the peer's next KeyUpdate, do not send another\n  -- KeyUpdate with update_requested.\n  let requestOk : Bool :=\n    !(x.ownRequestPending && x.sends == KeyUpdateSend.Sends.keyUpdateRequested)\n  respondOk && requestOk\n```",
+ "input_tokens": 2971,
+ "output_tokens": 4668,
+ "cost_usd": 0.00248796,
+ "seconds": 24.6
+}

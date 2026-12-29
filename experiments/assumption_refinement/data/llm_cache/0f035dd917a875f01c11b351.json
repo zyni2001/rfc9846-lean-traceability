@@ -1,0 +1,15 @@
+{
+ "key": "0f035dd917a875f01c11b351",
+ "purpose": "stage_c:SignatureOffer:direct:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 6,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10117,
+ "text": "The client's offer violates a mandatory rule in three cases: the list has fewer than 2 or more than 65534 entries (the `<2..2^16-2>` syntax bound), an entry is category 3 (MUST NOT be offered), or a legacy SHA-1 entry (category 2) is followed by any non-legacy entry (MUST list legacy values at lowest priority). The domain defines only categories 0 to 3, so I treat any other value as non-conforming. The MUST requirements on the client's choice to send the extension and on server behavior aren't visible in this value, so they are not encoded.\n\n```lean\n/-- After a legacy (category 2) entry has been seen, every later entry must also be legacy. -/\ndef legacyTailOk (seenLegacy : Bool) : List Nat → Bool\n  | [] => true\n  | c :: cs =>\n    if seenLegacy && c != 2 then false\n    else legacyTailOk (seenLegacy || c == 2) cs\n\ndef S (x : SignatureOffer) : Bool :=\n  let l := x.schemes\n  decide (2 ≤ l.length) &&\n  decide (l.length ≤ 65534) &&\n  l.all (fun c => c == 0 || c == 1 || c == 2) &&\n  legacyTailOk false l\n```",
+ "input_tokens": 4830,
+ "output_tokens": 2808,
+ "cost_usd": 0.0023698,
+ "seconds": 16.58
+}

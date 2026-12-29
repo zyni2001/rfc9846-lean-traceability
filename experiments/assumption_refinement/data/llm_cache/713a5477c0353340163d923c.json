@@ -1,0 +1,15 @@
+{
+ "key": "713a5477c0353340163d923c",
+ "purpose": "stage_c:HelloExtensions:direct:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23016,
+ "text": "The definition applies these rules to the client's initial ClientHello:\n\n| Condition in `S` | RFC 9846 rule |\n|---|---|\n| `supportedVersions` | §9.2: \"supported_versions\" is REQUIRED for all ClientHello messages. It also defines an attempt to negotiate TLS 1.3. |\n| `supportedGroups` and `keyShare` | §9.2: both are REQUIRED for (EC)DHE, which every value in this domain uses. This also satisfies the \"and vice versa\" pairing rule. |\n| `preSharedKey \\|\\| signatureAlgorithms` | §9.2: without \"pre_shared_key\", the ClientHello MUST contain \"signature_algorithms\". |\n| `!preSharedKey \\|\\| pskModes` | §4.3.9 and §9.2: offering a PSK requires \"psk_key_exchange_modes\". |\n| `!pskNotLast` | §4.3 and §4.3.11: \"pre_shared_key\" MUST be the last extension. |\n| `!duplicateType` | §4.3: there MUST NOT be two extensions of the same type in a block. |\n\nThe following behavior conforms, because no mandatory rule forbids it:\n- Sending \"psk_key_exchange_modes\" without \"pre_shared_key\".\n- Omitting \"signature_algorithms\" when a PSK is offered.\n- Sending an empty `client_shares` list, which still counts as \"key_share\" being present.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- §9.2: supported_versions is REQUIRED in every ClientHello\n  x.supportedVersions &&\n  -- §9.2: (EC)DHE requires supported_groups and key_share\n  x.supportedGroups &&\n  x.keyShare &&\n  -- §9.2: without pre_shared_key, signature_algorithms is required\n  (x.preSharedKey || x.signatureAlgorithms) &&\n  -- §4.3.9: pre_shared_key requires psk_key_exchange_modes\n  (!x.preSharedKey || x.pskModes) &&\n  -- §4.3.11: pre_shared_key MUST be the last extension\n  !x.pskNotLast &&\n  -- §4.3: no two extensions of the same type\n  !x.duplicateType\n```",
+ "input_tokens": 8809,
+ "output_tokens": 1433,
+ "cost_usd": 0.049562,
+ "seconds": 12.72
+}

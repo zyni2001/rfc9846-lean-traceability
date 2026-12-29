@@ -1,0 +1,15 @@
+{
+ "key": "873e3d910b6b959ed03345c7",
+ "purpose": "stage_c:SignatureCheck:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 6644,
+ "text": "The RFC's client-side obligations come from the receiver rules in §4.5.2, plus the SHA-1 prohibition. I treat the relation as follows.\n\n**Permitted behaviors by situation**\n\n1. **Signature passes** (verifies, and the scheme fits the end-entity key, and the scheme is not SHA-1). The client may accept, or abort with any alert. No mandatory rule requires a particular reaction. The \"offered\" field does not constrain the client: the offered-algorithm rule binds the server as sender, and the RFC permits unoffered algorithms when no valid chain can be produced otherwise.\n2. **Signature fails** for any reason. This covers a bad signature, a scheme incompatible with the key, and any SHA-1 scheme, because SHA-1 \"is not valid for CertificateVerify signatures.\" The receiver MUST terminate the handshake with `decrypt_error`. Accepting, aborting with any other alert, or aborting without an alert all violate this.\n\n**Assumption:** the excerpt does not restrict the RSASSA-PKCS1-v1_5 SHA-2 schemes for CertificateVerify, so I treat them like the modern schemes. If §4.2.3 forbids them, the `pkcs1Sha2` case would need its own rule.\n\n```lean\ndef passesVerification (x : SignatureCheck) : Bool :=\n  x.verifies && x.fitsKey && !(x.scheme == SignatureCheck.Scheme.sha1Legacy)\n\ndef S (x : SignatureCheck) : Bool :=\n  if passesVerification x then\n    true\n  else\n    x.reaction == SignatureCheck.Reaction.abortDecryptError\n```",
+ "input_tokens": 3295,
+ "output_tokens": 8904,
+ "cost_usd": 0.0051108,
+ "seconds": 44.39
+}

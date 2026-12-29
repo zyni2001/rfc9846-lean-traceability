@@ -1,0 +1,15 @@
+{
+ "key": "d7ba3ea1e5c4b786a81edf8c",
+ "purpose": "stage_c:SecondClientHello:policy-split:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2004,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10193,
+ "text": "The quoted text is from RFC 8446 (TLS 1.3), section 4.1.2, not RFC 9846. I formalized the mandatory rules that apply to the second ClientHello:\n\n- **Unchanged fields:** The text says the client MUST send the same ClientHello except for the listed changes. `random`, `legacy_session_id`, and `cipher_suites` are not on that list, so they must be unchanged.\n- **key_share:** If the HelloRetryRequest had a key_share, the list MUST be replaced by a single entry for the indicated group. If it had none, the list must stay unchanged. Any other change is not a listed exception, and no extension in this domain permits it.\n- **cookie:** If the HelloRetryRequest had a cookie, the client includes it. Section 4.2.2 (Cookie) adds that the contents MUST be copied unchanged. If it had none, no cookie may be added.\n- **padding:** Adding, removing, or resizing it is optional, so `paddingChanged` is never a violation.\n\nThe early_data and pre_shared_key rules do not apply, since the first ClientHello offered neither. The remaining RFC text about aborting is permissive (\"MAY abort\") and does not constrain this behavior, so it is not encoded.\n\n```lean\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then x.keyShare == .singleForSelected\n  else x.keyShare == .unchanged\n\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then x.cookie == .copied\n  else x.cookie == .absent\n\ndef S (x : SecondClientHello) : Bool :=\n  x.sameRandom && x.sameSessionId && x.sameSuites && keyShareOk x && cookieOk x\n```",
+ "input_tokens": 4531,
+ "output_tokens": 3581,
+ "cost_usd": 0.00196063,
+ "seconds": 19.25
+}

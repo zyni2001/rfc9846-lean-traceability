@@ -1,0 +1,15 @@
+{
+ "key": "4c270ec2a1e704070ee8743b",
+ "purpose": "stage_c:HelloExtensions:direct:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23016,
+ "text": "The mandatory client-side rules that the domain can express are:\n\n- **supported_versions is REQUIRED for all ClientHello messages** (Section 9.2), so `supportedVersions` must be true.\n- **Without pre_shared_key, the ClientHello MUST contain signature_algorithms and supported_groups** (Section 9.2).\n- **supported_groups and key_share must both be present or both absent** (\"vice versa\" in Section 9.2). An empty key_share list still counts as present.\n- **A client that offers pre_shared_key MUST also send psk_key_exchange_modes** (Sections 4.3.9 and 4.3.11).\n- **pre_shared_key MUST be the last extension** (Section 4.3.11).\n- **No two extensions of the same type** may appear in a block (Section 4.3).\n\nOther rules don't apply to the client's ClientHello. The server-side abort rules and the response-only rules concern other endpoints. The server_name requirement has no field in the domain. Permissive or SHOULD-level statements, such as the empty key_share list being allowed, do not add constraints.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  x.supportedVersions &&\n  (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n  (x.supportedGroups == x.keyShare) &&\n  (!x.preSharedKey || x.pskModes) &&\n  !x.pskNotLast &&\n  !x.duplicateType\n```",
+ "input_tokens": 8865,
+ "output_tokens": 3414,
+ "cost_usd": 0.0019208499999999998,
+ "seconds": 17.76
+}

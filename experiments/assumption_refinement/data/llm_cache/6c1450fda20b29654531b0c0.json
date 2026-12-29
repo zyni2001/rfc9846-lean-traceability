@@ -1,0 +1,15 @@
+{
+ "key": "6c1450fda20b29654531b0c0",
+ "purpose": "stage_c:ClientCertificate:assume-guarantee:full:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16264,
+ "text": "**Assumptions (triggering situations) and client guarantees:**\n\n1. **Server requested certificate authentication** (`requested = true`). The client MUST send a Certificate message (RFC 4.5.1). Guarantee: `certificate ≠ omitted`.\n2. **Server did not request it** (`requested = false`). The client MUST send a Certificate message if and only if the server requested one, so it must not send one. Guarantee: `certificate = omitted`.\n3. **Requested, but no suitable certificate** (`requested ∧ ¬suitable`). The client MUST send a Certificate with an empty `certificate_list`. Guarantee: `certificate = emptyList`.\n4. **Always, in this flight.** A Finished MUST be sent regardless of whether the Certificate is empty. Guarantee: `sendsFinished = true`.\n5. **The Certificate message is non-empty** (`certificate = nonEmptyList`). The client MUST send CertificateVerify, since this is the RFC's stated condition for authenticating via a certificate (RFC 4.5.2). Guarantee: `sendsCertificateVerify = true`.\n6. **CertificateVerify is sent.** It MUST appear immediately after the Certificate message and before Finished (RFC 4.5.2). It is signed with the key of the certificate in the preceding message, so a Certificate message must exist. Guarantee: `certificate ≠ omitted`.\n\nThe RFC does not forbid a CertificateVerify after an empty list, and it does not require a non-empty list when a suitable certificate exists. Both behaviors are left open, so they conform. The RFC's ordering rule (CertificateVerify before Finished) cannot be checked against these Boolean fields, so it is not encoded.\n\n```lean\ndef S (x : ClientCertificate) : Bool :=\n  -- 1 & 2: Certificate is sent iff the server requested it\n  (!x.requested || x.certificate != .omitted) &&\n  (x.requested || x.certificate == .omitted) &&\n  -- 3: requested but no suitable certificate -> empty certificate_list\n  (!(x.requested && !x.suitable) || x.certificate == .emptyList) &&\n  -- 4: Finished MUST always be sent\n  x.sendsFinished &&\n  -- 5: non-empty Certificate -> CertificateVerify MUST be sent\n  (!(x.certificate == .nonEmptyList) || x.sendsCertificateVerify) &&\n  -- 6: CertificateVerify MUST follow a Certificate message\n  (!x.sendsCertificateVerify || x.certificate != .omitted)\n```",
+ "input_tokens": 6365,
+ "output_tokens": 4345,
+ "cost_usd": 0.0023607800000000003,
+ "seconds": 20.95
+}

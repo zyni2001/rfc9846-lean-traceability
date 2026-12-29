@@ -1,0 +1,32 @@
+KeyShareOffer: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 1600, 'bounded_sample_of_unbounded_domain': True, 'model_evidence': "executed: Axiom's own functions run on concrete messages and states", 'seconds': 2.04}
+
+SignatureOffer: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 341, 'bounded_sample_of_unbounded_domain': True, 'model_evidence': "executed: Axiom's own functions run on concrete messages and states", 'seconds': 0.55}
+
+ClientCertificate: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 48, 'bounded_sample_of_unbounded_domain': False, 'model_evidence': 'transcribed: read from the end of `handshake`; not executed', 'seconds': 0.33}
+
+CompatibilityMode: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 32, 'bounded_sample_of_unbounded_domain': False, 'model_evidence': "executed: Axiom's own functions run on concrete messages and states", 'seconds': 0.3}
+
+RetryRequest: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 1152, 'bounded_sample_of_unbounded_domain': False, 'model_evidence': "executed: Axiom's own functions run on concrete messages and states", 'seconds': 2.27}
+
+ServerHelloChecks: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 720, 'bounded_sample_of_unbounded_domain': False, 'model_evidence': "executed: Axiom's own functions run on concrete messages and states", 'seconds': 1.71}
+
+HelloAfterRetry: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 32, 'bounded_sample_of_unbounded_domain': False, 'model_evidence': "executed: Axiom's own functions run on concrete messages and states", 'seconds': 0.3}
+
+SecondClientHello: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 576, 'bounded_sample_of_unbounded_domain': False, 'model_evidence': "executed: Axiom's own functions run on concrete messages and states", 'seconds': 1.54}
+
+SignatureCheck: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 120, 'bounded_sample_of_unbounded_domain': False, 'model_evidence': 'partly transcribed: scheme legality executed, order of checks read from source', 'seconds': 0.43}
+
+KeyUpdateReceive: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 72, 'bounded_sample_of_unbounded_domain': False, 'model_evidence': "executed: Axiom's own functions run on concrete messages and states", 'seconds': 0.34}
+
+KeyUpdateSend: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 24, 'bounded_sample_of_unbounded_domain': False, 'model_evidence': "executed: Axiom's own functions run on concrete messages and states", 'seconds': 0.29}
+
+AlertReceive: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'failed', 'deviations_violate_reference': 'kernel-checked', 'points': 36, 'bounded_sample_of_unbounded_domain': False, 'model_evidence': "executed: Axiom's own functions run on concrete messages and states", 'seconds': 0.3}
+lean/.build/Profile_AlertReceive.lean:7:140: error: Tactic `decide` proved that the proposition
+  (AlertReceive.points.any fun x => Reference.AlertReceive.ok x && !Profile.AlertReceive.policy x) = true
+is false
+
+ProtectedRecord: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 700, 'bounded_sample_of_unbounded_domain': True, 'model_evidence': "executed: Axiom's own functions run on concrete messages and states", 'seconds': 0.97}
+
+HelloExtensions: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 256, 'bounded_sample_of_unbounded_domain': False, 'model_evidence': "executed: Axiom's own functions run on concrete messages and states", 'seconds': 0.98}
+
+CcsReceive: {'factorization': 'kernel-checked', 'policy_satisfiable': 'kernel-checked', 'reference_not_vacuous': 'kernel-checked', 'reference_is_larger': 'kernel-checked', 'deviations_violate_reference': 'kernel-checked', 'points': 48, 'bounded_sample_of_unbounded_domain': False, 'model_evidence': "executed: Axiom's own functions run on concrete messages and states", 'seconds': 0.32}

@@ -1,0 +1,80 @@
+{
+ "changed_files": [
+  "spec/tls/Client.lean",
+  "spec/tls/Config.lean",
+  "spec/tls/Messages/ClientHello.lean",
+  "spec/tls/Records/Output.lean"
+ ],
+ "build_exit": 0,
+ "build_seconds": 40.1,
+ "rebuilt_modules": [
+  "tls.Calls",
+  "tls.CertificatePolicy",
+  "tls.Wire.Presentation",
+  "tls.Wire",
+  "tls.Wire.PresentationTheorems",
+  "tls.Config",
+  "tls.Messages.Extensions",
+  "tls.Events",
+  "tls.KeySchedule",
+  "tls.Random",
+  "tls.Records.Protection",
+  "tls.ClientComp",
+  "tls.WireTheorems",
+  "tls.Messages.Session",
+  "tls.Connection.State",
+  "tls.Messages.ClientHello",
+  "tls.Messages.HelloChecks",
+  "tls.Records.Keys",
+  "tls.Messages.Validation",
+  "tls.Messages.KeyExchange",
+  "tls.Records.Output",
+  "tls.Records.Input",
+  "tls.Alerts",
+  "tls.Messages.Authentication",
+  "tls.Messages",
+  "tls.Client",
+  "tls.Connection.Driver",
+  "tls.Connection",
+  "Spec",
+  "tls.ConnectionTheorems",
+  "tls.Messages.ValidationTheorems",
+  "tls.Records.ProtectionTheorems",
+  "tls.KeyScheduleTheorems"
+ ],
+ "failed_modules": [],
+ "existing_theorems_in_rebuilt_modules": 9,
+ "existing_examples_in_rebuilt_modules": 52,
+ "theorems_unedited": true,
+ "proof_preservation_rate": 1.0,
+ "refined_theorems_and_checks_ok": true,
+ "refined_checks": [
+  [
+   "empty_share_list_on_the_wire",
+   "true"
+  ],
+  [
+   "empty_session_id_without_compatibility_mode",
+   "true"
+  ],
+  [
+   "retry_answered_with_one_share",
+   "true"
+  ],
+  [
+   "no_change_cipher_spec_without_compatibility_mode",
+   "true"
+  ],
+  [
+   "long_hello_is_fragmented",
+   "true"
+  ]
+ ],
+ "differential_scenarios": 96,
+ "differential_equal": true,
+ "not_covered": [
+  "completed handshakes (they need a server signature)",
+  "the Wasm equivalence proof, which is not part of the pinned checkout",
+  "the tls-app package, which was not built here"
+ ]
+}

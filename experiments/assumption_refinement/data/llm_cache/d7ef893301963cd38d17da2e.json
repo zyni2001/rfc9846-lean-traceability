@@ -1,0 +1,15 @@
+{
+ "key": "d7ef893301963cd38d17da2e",
+ "purpose": "stage_c:ProtectedRecord:direct:narrow:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 5120,
+ "text": "The RFC's clauses in section 5.4 that bind a receiving client are:\n\n1. **Zero-length Handshake or Alert content.** The receiver MUST terminate with `unexpected_message`.\n2. **No non-zero octet in the cleartext.** Scanning finds no content type, so the receiver MUST terminate with `unexpected_message`. I model this as `type = .undefined`, which is the domain's only encoding of an undeterminable content type.\n3. **Oversized TLSInnerPlaintext.** The full encoded plaintext (content + 1 type octet + padding) MUST NOT exceed 2^14 + 1 = 16385 octets. The domain assumes the ciphertext itself is within limits, so this bound is the only overflow check that applies, and I map it to `abortRecordOverflow`.\n\nApplication Data may have zero-length content, and padding is the sender's obligation, so neither adds a receiver requirement. Behavior that departs from a SHOULD does not count as a violation.\n\nWhen both unexpected-message and overflow conditions hold, the client must abort with one of the two mandated alerts. Otherwise the single applicable alert is required. When no condition applies, any reaction conforms.\n\n```lean\n/-- Section 5.4: a zero-length Handshake or Alert content, or a record with no\n    non-zero octet (modelled as the undeterminable type `.undefined`), must\n    cause termination with `unexpected_message`. -/\ndef unexpectedMessageRequired (x : ProtectedRecord) : Bool :=\n  let zeroHsOrAlert :=\n    (x.type == ProtectedRecord.Type_.handshake || x.type == ProtectedRecord.Type_.alert)\n      && x.contentLength == 0\n  let noNonZeroOctet := x.type == ProtectedRecord.Type_.undefined\n  zeroHsOrAlert || noNonZeroOctet\n\n/-- Section 5.4: the full TLSInnerPlaintext (content + type octet + padding)\n    MUST NOT exceed 2^14 + 1 = 16385 octets. -/\ndef recordOverflowRequired (x : ProtectedRecord) : Bool :=\n  decide (16385 < x.contentLength + 1 + x.paddingLength)\n\n/-- S x = true iff the client's reaction violates no mandatory rule of RFC 8446 §5.4. -/\ndef S (x : ProtectedRecord) : Bool :=\n  let u := unexpectedMessageRequired x\n  let o := recordOverflowRequired x\n  let r := x.reaction\n  if u && o then\n    r == ProtectedRecord.Reaction.abortUnexpectedMessage\n      || r == ProtectedRecord.Reaction.abortRecordOverflow\n  else if u then\n    r == ProtectedRecord.Reaction.abortUnexpectedMessage\n  else if o then\n    r == ProtectedRecord.Reaction.abortRecordOverflow\n  else\n    true\n```",
+ "input_tokens": 2761,
+ "output_tokens": 8491,
+ "cost_usd": 0.00439755,
+ "seconds": 40.59
+}

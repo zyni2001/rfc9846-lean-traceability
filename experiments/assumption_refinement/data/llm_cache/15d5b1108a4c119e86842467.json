@@ -1,0 +1,15 @@
+{
+ "key": "15d5b1108a4c119e86842467",
+ "purpose": "stage_c:ClientCertificate:assume-guarantee:full:r2",
+ "model": "claude-haiku-5-5",
+ "sample": 2001,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 16264,
+ "text": "**Assumptions and guarantees (RFC 9846 Sections 4.5.1, 4.5.2, 4.5.1.2):**\n\n1. **Server requested certificate authentication.** The client MUST send a Certificate message, so `certificate ≠ omitted`.\n2. **Server did not request it.** The client MUST send a Certificate message only if one was requested, so `certificate = omitted`.\n3. **Requested, but no suitable certificate.** The client MUST send a Certificate message with an empty `certificate_list`, so `certificate = emptyList`. I read \"suitable\" as the RFC's condition for this MUST. The RFC's separate permission to use a fallback chain (Section 4.5.1.2) is not modeled as a case where the client sends a non-empty list without a suitable certificate.\n4. **Always.** A Finished message MUST be sent, even when the Certificate message is empty.\n5. **Non-empty Certificate.** The client MUST send CertificateVerify whenever it authenticates with a certificate, so `certificate = nonEmptyList` implies `sendsCertificateVerify`. An empty list does not oblige CertificateVerify.\n6. **CertificateVerify sent.** It MUST appear immediately after the Certificate message, so `sendsCertificateVerify` implies `certificate ≠ omitted`.\n\nEach pair is encoded as a Boolean implication `imp a b = (!a || b)`, and `S` is the conjunction of all of them. The ordering requirement \"immediately after\" and the signature-content rules cannot be expressed with this domain's fields, so they are not modeled.\n\n```lean\ndef imp (a b : Bool) : Bool := !a || b\n\ndef S (x : ClientCertificate) : Bool :=\n  imp x.requested (x.certificate != .omitted) &&\n  imp (!x.requested) (x.certificate == .omitted) &&\n  imp (x.requested && !x.suitable) (x.certificate == .emptyList) &&\n  x.sendsFinished &&\n  imp (x.certificate == .nonEmptyList) x.sendsCertificateVerify &&\n  imp x.sendsCertificateVerify (x.certificate != .omitted)\n```",
+ "input_tokens": 6366,
+ "output_tokens": 5442,
+ "cost_usd": 0.0029094800000000003,
+ "seconds": 25.89
+}

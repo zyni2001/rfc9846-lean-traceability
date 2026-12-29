@@ -1,0 +1,15 @@
+{
+ "key": "eae0d15dbda18ce03c57b524",
+ "purpose": "stage_c:ProtectedRecord:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 21128,
+ "text": "The clauses that bind a client here are the receiver rules for zero-length Handshake/Alert content (§5.1, §5.4), the 2^14 + 1 bound on the decrypted TLSInnerPlaintext and the 2^14 bound on the content (§5.1, §5.4, §6.2), and the alert phrase rule in §6.2. Under §6.2, \"terminate the connection with an X alert\" means that if the endpoint sends any alert, it MUST be X. Sending no alert is therefore allowed. Those two cases allow only the named alert or no alert.\n\nAssumptions:\n- The RFC imposes no mandatory reaction on a record that breaks none of these rules, so every reaction conforms there.\n- The inner-length bound is applied to `contentLength + paddingLength + 1`, which is the full TLSInnerPlaintext including the type octet.\n- When both conditions hold, both must be satisfied, so only `abortNoAlert` conforms.\n- The all-zero-cleartext case is not representable in the domain, so it is not modeled.\n\n```lean\n/-- 2^14: maximum TLSPlaintext.length (RFC 9846 §5.1). -/\ndef maxFragment : Nat := 16384\n\n/-- Length of TLSInnerPlaintext: content + zero padding + one type octet (§5.2, §5.4). -/\ndef innerLength (x : ProtectedRecord) : Nat :=\n  x.contentLength + x.paddingLength + 1\n\n/-- The record exceeds a record-size bound: content above 2^14 (§5.1), or the full\n    TLSInnerPlaintext above 2^14 + 1 (§5.4), which the alert text in §6.2 covers. -/\ndef overflows (x : ProtectedRecord) : Bool :=\n  decide (x.contentLength > maxFragment) || decide (innerLength x > maxFragment + 1)\n\n/-- Zero-length Handshake or Alert content must not be received (§5.1, §5.4). -/\ndef zeroLengthForbidden (x : ProtectedRecord) : Bool :=\n  (x.«type» == ProtectedRecord.Type_.handshake || x.«type» == ProtectedRecord.Type_.alert)\n    && x.contentLength == 0\n\n/-- §6.2: \"terminate with the X alert\" allows only X if any alert is sent, or no alert. -/\ndef onlyNamedOrSilent (r : ProtectedRecord.Reaction) (named : ProtectedRecord.Reaction) : Bool :=\n  r == named || r == ProtectedRecord.Reaction.abortNoAlert\n\ndef S (x : ProtectedRecord) : Bool :=\n  (!zeroLengthForbidden x\n      || onlyNamedOrSilent x.reaction ProtectedRecord.Reaction.abortUnexpectedMessage)\n  && (!overflows x\n      || onlyNamedOrSilent x.reaction ProtectedRecord.Reaction.abortRecordOverflow)\n```\n\n```lean\n```",
+ "input_tokens": 8189,
+ "output_tokens": 9377,
+ "cost_usd": 0.006326099999999999,
+ "seconds": 42.61
+}

@@ -1,0 +1,15 @@
+{
+ "key": "601f48cb7c1f694d34002bcf",
+ "purpose": "stage_e_refine:ProtectedRecord",
+ "model": "claude-haiku-5-5",
+ "sample": 1000,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22906,
+ "text": "The counterexample is correct. The rule was checking the content length alone. Section 5.4 bounds the full encoded TLSInnerPlaintext (content, then the type octet, then padding) at 2^14 + 1 = 16385 octets. The revised rule uses that total.\n\nThe alert choice is a SHOULD. Section 6.2 says that when the RFC says \"terminate the connection\" without naming an alert, the implementation SHOULD send the alert described in 6.2. Sending a different alert or none departs from a SHOULD, which conforms. The only mandatory point is that the client must not accept and pass on the overflowing content. The zero-length rule is unchanged. It is a conditional MUST that names `unexpected_message`, so any alert other than that one, or any acceptance, violates it.\n\n```lean\n/-- 2^14, the maximum TLSPlaintext.length (RFC 9846 Section 5.1). -/\ndef limitContent : Nat := 16384\n\n/-- 2^14 + 1, the maximum full encoded TLSInnerPlaintext length (RFC 9846 Section 5.4). -/\ndef limitInnerPlaintext : Nat := 16385\n\n/-- Full encoded TLSInnerPlaintext length: content, one type octet, then padding (RFC 9846 Section 5.2). -/\ndef innerPlaintextLength (x : ProtectedRecord) : Nat :=\n  x.contentLength + 1 + x.paddingLength\n\n/-- Zero-length content of type handshake or alert (RFC 9846 Section 5.4). -/\ndef zeroLengthHandshakeOrAlert (x : ProtectedRecord) : Bool :=\n  x.contentLength == 0 && (x.type == .handshake || x.type == .alert)\n\n/-- The client's reaction is one of the listed reactions. -/\ndef reactionIn (x : ProtectedRecord) (rs : List ProtectedRecord.Reaction) : Bool :=\n  rs.any (fun r => x.reaction == r)\n\n/-- The client does not pass the content on. -/\ndef notAccepted (x : ProtectedRecord) : Bool :=\n  !(x.reaction == .accepts)\n\ndef S (x : ProtectedRecord) : Bool :=\n  -- Zero-length handshake/alert content: \"terminate the connection with an\n  -- unexpected_message alert\". Under Section 6.2, that wording means any alert\n  -- sent must be unexpected_message, and sending no alert is allowed.\n  let a1 := (!zeroLengthHandshakeOrAlert x) ||\n    reactionIn x [.abortUnexpectedMessage, .abortNoAlert]\n  -- Full TLSInnerPlaintext above 2^14 + 1 octets: the MUST NOT bound is violated,\n  -- so the client must not accept the record. The alert named in 6.2 is only a\n  -- SHOULD, so any abort conforms.\n  let a2 := (!decide (innerPlaintextLength x > limitInnerPlaintext)) ||\n    notAccepted x\n  a1 && a2\n```",
+ "input_tokens": 8953,
+ "output_tokens": 5947,
+ "cost_usd": 0.004763900000000001,
+ "seconds": 27.97
+}

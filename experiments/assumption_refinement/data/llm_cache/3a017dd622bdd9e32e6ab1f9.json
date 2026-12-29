@@ -1,0 +1,15 @@
+{
+ "key": "3a017dd622bdd9e32e6ab1f9",
+ "purpose": "stage_c:SecondClientHello:relational:narrow:r1",
+ "model": "claude-haiku-5-5",
+ "sample": 1003,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 10222,
+ "text": "The RFC allows the second ClientHello to differ from the first only in the listed ways. Each case:\n\n- **random, legacy_session_id, cipher_suites:** Not in the exception list, so each MUST be unchanged.\n- **key_share:** If the HelloRetryRequest carried a key_share, the list is replaced by a single entry for the indicated group, so `singleForSelected` is the required form. If it did not, the list must be unchanged.\n- **cookie:** If the HelloRetryRequest carried a cookie, the client includes it with the received contents, so `copied` is required. If it did not, no cookie extension may be sent, so `absent` is required.\n- **padding:** Adding, removing, or resizing is optional, so it never causes a violation.\n- **early_data and pre_shared_key:** The first ClientHello offered neither, so no rule applies.\n\nBecause the RFC permits the key_share replacement only when the HelloRetryRequest supplied a key_share, a client that keeps the original shares in that case does not fit the permitted form. I treat `unchanged` as a violation there.\n\n```lean\ndef keyShareOk (x : SecondClientHello) : Bool :=\n  if x.retryHasKeyShare then\n    x.keyShare == SecondClientHello.KeyShare.singleForSelected\n  else\n    x.keyShare == SecondClientHello.KeyShare.unchanged\n\ndef cookieOk (x : SecondClientHello) : Bool :=\n  if x.retryHasCookie then\n    x.cookie == SecondClientHello.Cookie.copied\n  else\n    x.cookie == SecondClientHello.Cookie.absent\n\ndef S (x : SecondClientHello) : Bool :=\n  keyShareOk x && cookieOk x && x.sameRandom && x.sameSessionId && x.sameSuites\n```",
+ "input_tokens": 4538,
+ "output_tokens": 5248,
+ "cost_usd": 0.00279458,
+ "seconds": 26.86
+}

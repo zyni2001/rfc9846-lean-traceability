@@ -1,0 +1,15 @@
+{
+ "key": "385992cbf268c75de93c2593",
+ "purpose": "stage_c:ServerHelloChecks:relational:narrow:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 7,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 8568,
+ "text": "The relation is a function of the situation: a mandatory abort is required exactly when one of the following rules is triggered, and then the client must abort with that rule's alert. Otherwise every reaction conforms.\n\nRules encoded:\n- **legacy_version (4.2.3):** a TLS 1.3 ServerHello with legacy_version ≠ 0x0303 MUST abort with `protocol_version`. The `absent` and `other` cases (see assumptions) also require `protocol_version`.\n- **legacy_session_id_echo (4.2.3):** a mismatch MUST abort with `illegal_parameter`.\n- **cipher_suite (4.2.3):** an unoffered suite MUST abort with `illegal_parameter`.\n- **legacy_compression_method (4.2.3):** a value other than 0 MUST abort with `illegal_parameter`.\n- **server_share group (4.2.8):** a group the client did not send a share for MUST abort with `illegal_parameter`.\n\nAssumptions:\n- Errors are checked in the order the fields appear, and the handshake ends at the first error. Later checks therefore do not apply after an abort, which resolves cases where two MUSTs would conflict.\n- Missing `supported_versions` means no TLS 1.3 version was selected, so the client, which offered only TLS 1.3, aborts with `protocol_version`.\n- The 4.2.8 group rule is taken from RFC 8446 rather than the excerpt given.\n- A mandated abort must send exactly the named alert. Sending no alert, another alert, or continuing all violate it.\n\nBehaviors the RFC permits or leaves open, which therefore conform when no mandatory rule is triggered: continuing, or aborting with any reaction.\n\n```lean\ndef mandatedAbort (x : ServerHelloChecks) : Option ServerHelloChecks.Reaction :=\n  if x.«version» != ServerHelloChecks.Version.tls13 ||\n     x.«legacyVersion» != ServerHelloChecks.LegacyVersion.v0303 then\n    some ServerHelloChecks.Reaction.abortProtocolVersion\n  else if !x.«echoMatches» then\n    some ServerHelloChecks.Reaction.abortIllegalParameter\n  else if !x.«suiteOffered» then\n    some ServerHelloChecks.Reaction.abortIllegalParameter\n  else if !x.«compressionZero» then\n    some ServerHelloChecks.Reaction.abortIllegalParameter\n  else if !x.«groupShared» then\n    some ServerHelloChecks.Reaction.abortIllegalParameter\n  else\n    none\n\ndef S (x : ServerHelloChecks) : Bool :=\n  match mandatedAbort x with\n  | none => true\n  | some r => x.«reaction» == r\n```",
+ "input_tokens": 4151,
+ "output_tokens": 11402,
+ "cost_usd": 0.00586714,
+ "seconds": 53.82
+}
