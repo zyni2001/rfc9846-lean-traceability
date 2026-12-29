@@ -1,0 +1,15 @@
+{
+ "key": "076ea4701d82d7ef43f8d638",
+ "purpose": "stage_c:HelloExtensions:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23016,
+ "text": "The ClientHello rules I can check from these fields come from three places in the RFC:\n\n- **Section 4.3 (duplicates):** \"There MUST NOT be more than one extension of the same type in a given extension block.\" This is the `duplicateType` flag.\n- **Section 4.3 (ordering):** \"pre_shared_key ... MUST be the last extension in the ClientHello.\" This is the `pskNotLast` flag.\n- **Section 4.3.9:** \"A client MUST provide a psk_key_exchange_modes extension if it offers a pre_shared_key extension.\" These two rules apply whatever the version.\n- **Section 9.2:** these apply only when the ClientHello attempts TLS 1.3, meaning `supported_versions` with 0x0304 is present. Such a ClientHello MUST contain `signature_algorithms` and `supported_groups` unless it contains `pre_shared_key`. It MUST contain `key_share` if and only if it contains `supported_groups`, and an empty key_share list is allowed.\n\nI treat a ClientHello without the 0x0304 `supported_versions` as not attempting TLS 1.3. The Section 9.2 obligations then do not apply, so such a value conforms. The \"REQUIRED for all ClientHello\" wording is read as applying only to offers of TLS 1.3, which is the situation the domain describes. The remaining rules, such as the `server_name` requirement and the SHOULD-level advice, cannot be checked from these fields.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- MUST NOT have two extensions of the same type\n  let noDuplicates : Bool := !x.duplicateType\n  -- pre_shared_key MUST be the last extension\n  let pskIsLast : Bool := !x.pskNotLast\n  -- MUST send psk_key_exchange_modes if it offers pre_shared_key\n  let pskModesPresent : Bool := !x.preSharedKey || x.pskModes\n  -- Section 9.2 applies only to a ClientHello attempting TLS 1.3\n  let mandatoryPair : Bool :=\n    !x.supportedVersions ||\n      ((x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n        (x.supportedGroups == x.keyShare))\n  noDuplicates && pskIsLast && pskModesPresent && mandatoryPair\n```",
+ "input_tokens": 8859,
+ "output_tokens": 4457,
+ "cost_usd": 0.0040001,
+ "seconds": 21.87
+}

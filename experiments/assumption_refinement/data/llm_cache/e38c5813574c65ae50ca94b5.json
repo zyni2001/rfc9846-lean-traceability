@@ -1,0 +1,15 @@
+{
+ "key": "e38c5813574c65ae50ca94b5",
+ "purpose": "stage_c:HelloExtensions:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23131,
+ "text": "The mandatory rules that constrain a ClientHello's extension set, and how each maps to the flags, are:\n\n1. **`supported_versions` is REQUIRED in every ClientHello** (§9.2). So `supportedVersions` must be true.\n2. **No duplicate extension types** (§4.3): \"There MUST NOT be more than one extension of the same type.\" So `duplicateType` must be false.\n3. **`pre_shared_key` must be last** (§4.3, §4.3.11): so `pskNotLast` must be false.\n4. **A client offering `pre_shared_key` MUST also send `psk_key_exchange_modes`** (§4.3.9): so `preSharedKey` implies `pskModes`. The converse is not required, so `pskModes` alone is permitted.\n5. **Without `pre_shared_key`, the ClientHello MUST contain `signature_algorithms` and `supported_groups`** (§9.2). With a PSK, `signature_algorithms` is not mandated by the bulleted rule, so its absence is permitted.\n6. **`supported_groups` and `key_share` must appear together** (§9.2, \"and vice versa\"). This is an unconditional biconditional. An empty `key_share` list is still \"present,\" so the flag handles it.\n\nNotes on what the domain cannot express:\n- The `server_name` requirement (§9.2) has no field in `HelloExtensions`, so it is not encoded.\n- Under `psk_dhe_ke`, the client MUST supply `key_share`. The domain does not record which PSK modes are offered, so this cannot be checked. The encoding accepts a PSK ClientHello without `key_share` as the `psk_ke`-only case.\n- The alert-on-abort rules (§4.3, §9.2) govern server and endpoint reactions to malformed input, not the content of a ClientHello. They do not add constraints here.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- supported_versions is REQUIRED in every ClientHello\n  x.supportedVersions &&\n  -- no two extensions of the same type\n  !x.duplicateType &&\n  -- pre_shared_key MUST be the last extension\n  !x.pskNotLast &&\n  -- a client offering pre_shared_key MUST send psk_key_exchange_modes\n  (!x.preSharedKey || x.pskModes) &&\n  -- without PSK, signature_algorithms and supported_groups MUST be present\n  (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n  -- supported_groups MUST be accompanied by key_share, and vice versa\n  (x.supportedGroups == x.keyShare)\n```",
+ "input_tokens": 8894,
+ "output_tokens": 5550,
+ "cost_usd": 0.0045536000000000005,
+ "seconds": 29.01
+}

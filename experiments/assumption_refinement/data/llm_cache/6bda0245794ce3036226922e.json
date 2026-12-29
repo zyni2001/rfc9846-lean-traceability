@@ -1,0 +1,15 @@
+{
+ "key": "6bda0245794ce3036226922e",
+ "purpose": "stage_c:CompatibilityMode:assume-guarantee:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 1,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13399,
+ "text": "**Assumptions and guarantees (client side, RFC 9846 §4.2.2 and Appendix E.4):**\n\n1. **Compatibility mode implies a non-empty session ID.** §4.2.2 says that in compatibility mode `legacy_session_id` \"MUST be non-empty.\" Guarantee: `compatMode → sessionId ≠ empty`.\n\n2. **Compatibility mode without offering a pre-TLS 1.3 session implies a newly generated 32-byte value.** §4.2.2 says \"a client not offering a pre-TLS 1.3 session MUST generate a new 32-byte value.\" Offering means sending `cachedValue`. Guarantee: `compatMode ∧ sessionId ≠ cachedValue → sessionId = fresh32`. The `fresh32` case is the only one the RFC names for this situation, so `otherNonEmpty` violates the rule.\n\n3. **Not in compatibility mode implies a zero-length session ID.** §4.2.2 says \"Otherwise, it MUST be set as a zero-length list.\" The preceding SHOULD (send the cached value when one exists) is a soft recommendation. A client that follows the MUST and departs from the SHOULD conforms, so a cached value sent outside compatibility mode is a violation. This is my reading of how the MUST and the SHOULD interact.\n\n4. **Dummy `change_cipher_spec` (`sendsCcs`) is unconstrained.** Appendix E.4 introduces the compatibility techniques with \"Implementations can increase the chance…\", which is permissive. Section 5 says either side \"can send change_cipher_spec at any time during the handshake,\" so sending or not sending the record conforms. The field does not appear in any constraint.\n\nEach pair is encoded as a Boolean implication and the results are combined with conjunction.\n\n```lean\n/-- Boolean implication. -/\ndef bImp (p q : Bool) : Bool := !p || q\n\n/-- The client offers a pre-TLS 1.3 (cached) session ID. -/\ndef offersCachedSession (x : CompatibilityMode) : Bool :=\n  x.sessionId == .cachedValue\n\n/-- RFC 9846 §4.2.2 / E.4: client-side mandatory rules on legacy_session_id and\n    the dummy change_cipher_spec. The dummy CCS is permitted, not required,\n    so `sendsCcs` imposes no constraint. -/\ndef S (x : CompatibilityMode) : Bool :=\n  -- Compatibility mode requires a non-empty legacy_session_id.\n  bImp x.compatMode (!(x.sessionId == .empty)) &&\n  -- Compatibility mode without offering a cached session requires a new 32-byte value.\n  bImp (x.compatMode && !(offersCachedSession x)) (x.sessionId == .fresh32) &&\n  -- Outside compatibility mode the legacy_session_id must be zero-length.\n  bImp (!x.compatMode) (x.sessionId == .empty)\n```",
+ "input_tokens": 5552,
+ "output_tokens": 8553,
+ "cost_usd": 0.0053866999999999995,
+ "seconds": 41.08
+}

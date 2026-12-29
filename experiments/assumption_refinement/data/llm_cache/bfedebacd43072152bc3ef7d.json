@@ -1,0 +1,15 @@
+{
+ "key": "bfedebacd43072152bc3ef7d",
+ "purpose": "stage_c:CompatibilityMode:policy-split:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13392,
+ "text": "The quoted text is from RFC 8446 (TLS 1.3), not RFC 9846, so I formalized that text.\n\nThe domain has four fields, and three RFC rules bear on them:\n\n1. **legacy_session_id** (§4.2.2): outside compatibility mode it MUST be zero-length. In compatibility mode it MUST be non-empty, and a client that is not offering a pre-TLS 1.3 session MUST generate a new 32-byte value. Sending the cached value is a SHOULD, so the choice between `.cachedValue` and `.fresh32` in compatibility mode is allowed. `.otherNonEmpty` is never conforming here, because it is neither a cached session nor a new 32-byte value. The flag `hasCachedOldSession` does not change any mandatory rule, so it does not affect `S`.\n2. **dummy change_cipher_spec** (Appendix E.4): when the client uses compatibility mode, it sends this record. The RFC places it before the second flight if early data is not offered, and immediately after the first ClientHello if early data is offered. The domain has no early-data field, but both placements require the record, so `compatMode → sendsCcs` holds either way. Outside compatibility mode, sending the record is permitted because either side may send change_cipher_spec at any time.\n\nNot encoded, because the domain has no fields for them: the legacy_version value, the compression-method bytes, HelloRetryRequest rewrites, and alert behavior on abort. Also, the RFC permits a client to abort when an extension is unsupported, so no rule constrains that choice.\n\n```lean\n/-- RFC 8446 §4.2.2 legacy_session_id mandatory rules.\n    Compatibility mode: MUST be non-empty; a client not offering the cached\n    pre-1.3 session MUST send a new 32-byte value (cachedValue, which is\n    permitted by the SHOULD, or fresh32). Otherwise: MUST be zero-length.\n    Sending the cached value outside compatibility mode violates the MUST,\n    which overrides the SHOULD. -/\ndef sessionIdConforms (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    x.sessionId == .cachedValue || x.sessionId == .fresh32\n  else\n    x.sessionId == .empty\n\n/-- RFC 8446 Appendix E.4: in compatibility mode the client sends the dummy\n    change_cipher_spec record (before the second flight, or right after the\n    first ClientHello when offering early data). Outside the mode it is\n    permitted but not required. -/\ndef ccsConforms (x : CompatibilityMode) : Bool :=\n  if x.compatMode then x.sendsCcs else true\n\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdConforms x && ccsConforms x\n```",
+ "input_tokens": 5549,
+ "output_tokens": 8510,
+ "cost_usd": 0.0053646,
+ "seconds": 39.39
+}

@@ -1,0 +1,15 @@
+{
+ "key": "4e8ddfafc0036f35132ec1e6",
+ "purpose": "stage_c:HelloExtensions:policy-split:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23102,
+ "text": "The client-side mandatory rules that the fields can express are:\n\n- **`supported_versions` is REQUIRED for all ClientHello messages** (Section 9.2), so `supportedVersions` must be true.\n- **No duplicate extension types**: \"There MUST NOT be more than one extension of the same type\" (Section 4.3), so `duplicateType` must be false.\n- **`pre_shared_key` is last**: it \"MUST be the last extension in the ClientHello\" (Sections 4.3, 4.3.11), so `pskNotLast` must be false.\n- **PSK requires `psk_key_exchange_modes`**: \"A client MUST provide a psk_key_exchange_modes extension if it offers a pre_shared_key extension\" (Section 4.3.9).\n- **Without PSK, `signature_algorithms` and `supported_groups` MUST both be present** (Section 9.2).\n- **`supported_groups` and `key_share` come together**: \"If containing a supported_groups extension, it MUST also contain a key_share extension, and vice versa.\" An empty `key_share` list is permitted, and the structure's boolean captures that.\n\nLeft open, because the structure does not describe them or the RFC does not make them mandatory for a client's ClientHello:\n\n- Mandatory-to-implement capability (Cookie, server_name) is an implementation requirement, not a per-message field.\n- `signature_algorithms` is \"REQUIRED for certificate authentication\". The structure does not say whether the client offers certificate authentication, so with a PSK present the rule is not constrained.\n- `psk_key_exchange_modes` without a PSK is permitted.\n- The `missing_extension`, `illegal_parameter`, and `decode_error` alerts are server or receiver behaviors. None of these fields describes a client abort, so no abort rule applies.\n- Trailing data in `extension_data` is not represented in the structure.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- supported_versions is REQUIRED for all ClientHello messages\n  x.supportedVersions &&\n  -- no two extensions in the block may share a type\n  !x.duplicateType &&\n  -- pre_shared_key MUST be the last extension\n  !x.pskNotLast &&\n  -- offering pre_shared_key MUST be accompanied by psk_key_exchange_modes\n  (!x.preSharedKey || x.pskModes) &&\n  -- without pre_shared_key, signature_algorithms and supported_groups MUST be present\n  (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n  -- supported_groups MUST be accompanied by key_share, and vice versa\n  (x.supportedGroups == x.keyShare)\n```",
+ "input_tokens": 8889,
+ "output_tokens": 5147,
+ "cost_usd": 0.0043511,
+ "seconds": 26.3
+}

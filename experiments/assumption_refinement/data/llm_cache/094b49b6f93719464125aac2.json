@@ -1,0 +1,15 @@
+{
+ "key": "094b49b6f93719464125aac2",
+ "purpose": "stage_c:CompatibilityMode:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13306,
+ "text": "The mandatory rules that apply to a client's ClientHello and compatibility-mode behavior are:\n\n1. **legacy_session_id (§4.2.2):** \"In compatibility mode … this field MUST be non-empty, so a client not offering a pre-TLS 1.3 session MUST generate a new 32-byte value.\" Without a cached session, the only conforming value is `fresh32`. With a cached session, any non-empty value conforms. The RFC says a client with a cached session \"SHOULD\" send that value, so other non-empty choices depart only from a SHOULD and conform. Outside compatibility mode, \"Otherwise, it MUST be set as a zero-length list,\" except that the cached-session case is a SHOULD, so the client may send the cached value or an empty field.\n2. **dummy change_cipher_spec (Appendix E.4):** A client in compatibility mode that does not offer early data \"sends a dummy change_cipher_spec record immediately before its second flight.\" I read this bullet as part of the mode the client opted into, so it is mandatory inside that mode. Outside compatibility mode, §5 says \"Either side can send change_cipher_spec at any time,\" so sending or not sending it is permitted.\n\nTwo modeling assumptions: the domain has no early-data field, so the CCS rule applies to the non-early-data case the domain describes. The \"cached session\" flag gates whether the cached value is available, so `cachedValue` without a cached session is a violation.\n\n```lean\ndef S (x : CompatibilityMode) : Bool :=\n  let sidOk : Bool :=\n    if x.compatMode then\n      if x.hasCachedOldSession then\n        x.sessionId != .empty\n      else\n        x.sessionId == .fresh32\n    else\n      if x.hasCachedOldSession then\n        x.sessionId == .empty || x.sessionId == .cachedValue\n      else\n        x.sessionId == .empty\n  let ccsOk : Bool := !x.compatMode || x.sendsCcs\n  sidOk && ccsOk\n```",
+ "input_tokens": 5527,
+ "output_tokens": 5302,
+ "cost_usd": 0.0037562000000000003,
+ "seconds": 26.97
+}

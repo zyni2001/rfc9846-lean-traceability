@@ -1,0 +1,15 @@
+{
+ "key": "4bd68d1c2f6dbc23db0d0041",
+ "purpose": "stage_c:HelloExtensions:relational:full:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 22936,
+ "text": "The relation comes from the permitted ClientHello shapes. The domain fixes the situation as an initial ClientHello attempting TLS 1.3 with (EC)DHE, possibly also with PSKs.\n\n| Condition | Rule | Source |\n|---|---|---|\n| `supported_versions` with 0x0304 | Always required | §9.2 |\n| `supported_groups` and `key_share` | Both required because (EC)DHE is used. An empty `client_shares` list is allowed. | §9.2 |\n| `signature_algorithms` | Required if there is no `pre_shared_key`. It is optional when a PSK is offered. | §9.2 |\n| `psk_key_exchange_modes` | Required if `pre_shared_key` is offered. Sending it without `pre_shared_key` is not forbidden, and it also governs later tickets. | §4.3.9 |\n| `pre_shared_key` position | Must be the last extension | §4.3, §4.3.11 |\n| Duplicate extension types | Forbidden | §4.3 |\n\n`pskNotLast = true` is defined to mean that `pre_shared_key` is present and followed by another extension, so it is always rejected.\n\n```lean\nnamespace HelloExtensions\n\nend HelloExtensions\n\n/-- The extensions of an initial ClientHello by which a client attempts to negotiate TLS 1.3 using (EC)DHE and possibly also PSKs. -/\nstructure HelloExtensions where\n  /-- supported_versions with 0x0304 is present -/\n  «supportedVersions» : Bool\n  /-- signature_algorithms is present -/\n  «signatureAlgorithms» : Bool\n  /-- supported_groups is present -/\n  «supportedGroups» : Bool\n  /-- key_share is present, possibly with an empty list -/\n  «keyShare» : Bool\n  /-- pre_shared_key is present -/\n  «preSharedKey» : Bool\n  /-- psk_key_exchange_modes is present -/\n  «pskModes» : Bool\n  /-- pre_shared_key is present and some extension follows it -/\n  «pskNotLast» : Bool\n  /-- two extensions in the block have the same type -/\n  «duplicateType» : Bool\n  deriving DecidableEq, Repr\n\ndef S (x : HelloExtensions) : Bool :=\n  -- §9.2: supported_versions is REQUIRED in every TLS 1.3 ClientHello\n  x.supportedVersions &&\n  -- §9.2: (EC)DHE requires supported_groups and key_share\n  x.supportedGroups &&\n  x.keyShare &&\n  -- §9.2: without pre_shared_key, signature_algorithms is mandatory\n  (x.preSharedKey || x.signatureAlgorithms) &&\n  -- §4.3.9: offering pre_shared_key requires psk_key_exchange_modes\n  (!x.preSharedKey || x.pskModes) &&\n  -- §4.3.11: pre_shared_key MUST be last\n  !x.pskNotLast &&\n  -- §4.3: no two extensions of the same type\n  !x.duplicateType\n```",
+ "input_tokens": 8777,
+ "output_tokens": 1789,
+ "cost_usd": 0.052994,
+ "seconds": 14.81
+}

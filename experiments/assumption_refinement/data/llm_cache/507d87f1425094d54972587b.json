@@ -1,0 +1,15 @@
+{
+ "key": "507d87f1425094d54972587b",
+ "purpose": "stage_c:CompatibilityMode:exceptions:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13397,
+ "text": "**Rules that apply to these fields (RFC 9846 §4.2.2, Appendix E.4, §5):**\n\n1. **Compatibility mode requires a non-empty session ID.** §4.2.2: \"In compatibility mode … this field MUST be non-empty.\" No exception is stated.\n2. **Outside compatibility mode the session ID is empty.** §4.2.2: \"Otherwise, it MUST be set as a zero-length list.\" I read \"Otherwise\" as covering every non-compatibility-mode client, so a cached value sent outside compatibility mode violates this MUST. The cached-session sentence is only a SHOULD, so omitting the cached value conforms.\n3. **Compatibility mode without a cached session requires a new 32-byte value.** §4.2.2: \"a client not offering a pre-TLS 1.3 session MUST generate a new 32-byte value.\" So only `fresh32` conforms.\n4. **Compatibility mode with a cached session.** The client SHOULD send the cached value. Departing from that SHOULD conforms, so `fresh32` and `otherNonEmpty` are allowed. The unpredictability sentence is a SHOULD and adds no constraint.\n5. **Dummy change_cipher_spec in compatibility mode.** Appendix E.4: \"If not offering early data, the client sends a dummy change_cipher_spec record immediately before its second flight.\" The domain describes a client that does not offer early data, so compatibility mode requires `sendsCcs = true`.\n6. **change_cipher_spec outside compatibility mode.** §5 says either side may send it at any time and the peer must ignore it, so sending it (or not) conforms.\n\nNothing in the domain involves aborting, alerts, cipher suites, or extensions, so those rules do not affect `S`.\n\n```lean\ndef S (x : CompatibilityMode) : Bool :=\n  match x.compatMode with\n  | false => x.sessionId == CompatibilityMode.SessionId.empty\n  | true =>\n      x.sendsCcs &&\n      (x.sessionId != CompatibilityMode.SessionId.empty) &&\n      (x.hasCachedOldSession || x.sessionId == CompatibilityMode.SessionId.fresh32)\n```",
+ "input_tokens": 5550,
+ "output_tokens": 7988,
+ "cost_usd": 0.0051038,
+ "seconds": 36.85
+}

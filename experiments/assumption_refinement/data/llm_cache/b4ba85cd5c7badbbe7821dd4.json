@@ -1,0 +1,15 @@
+{
+ "key": "b4ba85cd5c7badbbe7821dd4",
+ "purpose": "stage_c:HelloExtensions:exceptions:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 23107,
+ "text": "**Rules for a client's initial ClientHello, with exceptions and scope**\n\nOnly rules that constrain the client's ClientHello can be violated by the fields of `HelloExtensions`. Rules about servers, ServerHello processing, or client capabilities are out of scope.\n\n- **R1 (§9.2, \"supported_versions is REQUIRED for all ClientHello\").** No exception. `supportedVersions` must be true.\n- **R2 (§9.2, bullet 1 under the attempt definition).** If there is no `pre_shared_key`, the ClientHello MUST contain both `signature_algorithms` and `supported_groups`. Exception: when `preSharedKey` is true, this bullet does not apply.\n- **R3 (§9.2, bullet 2).** If `supported_groups` is present, `key_share` MUST be present, and vice versa. An empty `key_share` list is permitted, so the field value is unaffected. This is a biconditional with no exception.\n- **R4 (§4.3.9).** A client MUST send `psk_key_exchange_modes` if it offers `pre_shared_key`. Exception: `psk_key_exchange_modes` without a PSK is not forbidden.\n- **R5 (§4.3.11).** `pre_shared_key` MUST be the last extension. Violated exactly when `pskNotLast` is true.\n- **R6 (§4.3).** There MUST NOT be more than one extension of the same type in a block. Violated exactly when `duplicateType` is true.\n\nNot modeled, because the fields cannot express them or they do not constrain a ClientHello: the capability requirement for `server_name` (§9.2), the server-side `missing_extension`/`unsupported_extension`/`illegal_parameter` aborts, the client's checks on ServerHello values (§4.3.11), the `decode_error` rule for trailing data, and the ban on sending `psk_key_exchange_modes` from the server. The §9.2 requirements also apply only absent an application profile, which the domain does not model.\n\n```lean\ndef S (x : HelloExtensions) : Bool :=\n  -- R1 (§9.2): supported_versions is REQUIRED for all ClientHello\n  x.supportedVersions &&\n  -- R2 (§9.2): without pre_shared_key, signature_algorithms AND supported_groups MUST be present\n  (x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)) &&\n  -- R3 (§9.2): supported_groups present iff key_share present (empty key_share list allowed)\n  (x.supportedGroups == x.keyShare) &&\n  -- R4 (§4.3.9): offering pre_shared_key MUST be accompanied by psk_key_exchange_modes\n  (!x.preSharedKey || x.pskModes) &&\n  -- R5 (§4.3.11): pre_shared_key MUST be the last extension\n  !x.pskNotLast &&\n  -- R6 (§4.3): no two extensions of the same type in a block\n  !x.duplicateType\n```",
+ "input_tokens": 8893,
+ "output_tokens": 6155,
+ "cost_usd": 0.0048559,
+ "seconds": 29.35
+}

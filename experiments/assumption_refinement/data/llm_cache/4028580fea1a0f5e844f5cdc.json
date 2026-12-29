@@ -1,0 +1,15 @@
+{
+ "key": "4028580fea1a0f5e844f5cdc",
+ "purpose": "stage_c:KeyUpdateReceive:direct:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 0,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15761,
+ "text": "The RFC imposes these mandatory rules on a KeyUpdate received after the server's Finished:\n\n- **Syntax (§6):** a KeyUpdate body is exactly one byte. Any other length is unparseable, so the client MUST terminate with `decode_error`.\n- **Semantics (§4.7.3):** a one-byte body whose value is neither `update_not_requested` (0) nor `update_requested` (1) MUST terminate with `illegal_parameter`. Updating keys first would violate this.\n- **Valid value 0 (§4.7.3):** the receiver MUST update its receiving keys. It owes nothing else, so `updatesNoResponse` and `updatesOwesResponse` both conform, since an unrequested KeyUpdate is permitted but not required.\n- **Valid value 1 (§4.7.3):** the receiver MUST update its receiving keys and MUST send a KeyUpdate with `update_not_requested` before its next Application Data. Only `updatesOwesResponse` conforms.\n- **Abort alerts (§6.2):** \"terminate the connection with an X alert\" means the implementation MUST send X if it sends any alert. Sending no alert is allowed, because the SHOULD to send an alert is not mandatory. So `abortNoAlert` conforms to any required abort, and a different alert violates it.\n- **Aborting on a valid message** violates the key-update MUST, so every abort reaction is non-conforming there.\n\nThe helper-free definition below encodes exactly these cases.\n\n```lean\ndef S (x : KeyUpdateReceive) : Bool :=\n  match x.bodyLength with\n  | .one =>\n    if x.firstByte == .b0 then\n      x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n    else if x.firstByte == .b1 then\n      x.reaction == .updatesOwesResponse\n    else\n      x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  | _ =>\n    x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n```",
+ "input_tokens": 6282,
+ "output_tokens": 4758,
+ "cost_usd": 0.0036352000000000003,
+ "seconds": 24.07
+}

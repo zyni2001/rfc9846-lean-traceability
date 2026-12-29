@@ -1,0 +1,15 @@
+{
+ "key": "bf7e6adb468154b7166e2e84",
+ "purpose": "stage_c_repair:HelloExtensions:r0",
+ "model": "claude-sonnet-5-6",
+ "sample": 2,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 25314,
+ "text": "The error is a type clash, not a logic error. Your checker appears to wrap my code in `namespace C`, so redeclaring `HelloExtensions` created a second type, `C.HelloExtensions`. That type doesn't match the `HelloExtensions` used by `HelloExtensions.points`. The fix is to omit the domain declarations and define only the helpers and `S` against the existing type. The block below is therefore complete as a submission, but it needs the domain in scope to compile on its own. I haven't compiled it here.\n\nRules applied to the client's initial ClientHello:\n\n| Rule | Scope or exception |\n|---|---|\n| `supported_versions` is required (§9.2) | All ClientHellos |\n| `signature_algorithms` and `supported_groups` are required (§9.2) | When there is no `pre_shared_key`. With a PSK, `signature_algorithms` may be absent. |\n| `supported_groups` and `key_share` appear together (§9.2) | An empty `client_shares` list is allowed |\n| `supported_groups` and `key_share` are required (§9.2) | (EC)DHE, which the domain says every value attempts |\n| `psk_key_exchange_modes` is required (§4.3.9, §9.2) | When a PSK is offered. Sending it without a PSK is not prohibited here. |\n| `pre_shared_key` is last (§4.3, §4.3.11) | When it is present |\n| No duplicate extension types (§4.3) | Always |\n\n```lean\n/-- §9.2: supported_versions is REQUIRED for all ClientHello messages. -/\ndef versionsOk (x : HelloExtensions) : Bool :=\n  x.supportedVersions\n\n/-- §9.2: without pre_shared_key, both signature_algorithms and supported_groups. -/\ndef noPskOk (x : HelloExtensions) : Bool :=\n  x.preSharedKey || (x.signatureAlgorithms && x.supportedGroups)\n\n/-- §9.2: supported_groups if and only if key_share. -/\ndef groupsShareOk (x : HelloExtensions) : Bool :=\n  x.supportedGroups == x.keyShare\n\n/-- §9.2: both are REQUIRED for (EC)DHE, which every value of this domain uses. -/\ndef dheOk (x : HelloExtensions) : Bool :=\n  x.supportedGroups && x.keyShare\n\n/-- §4.3.9: pre_shared_key requires psk_key_exchange_modes (not conversely). -/\ndef pskModesOk (x : HelloExtensions) : Bool :=\n  !x.preSharedKey || x.pskModes\n\n/-- §4.3.11: pre_shared_key, when present, MUST be last. -/\ndef pskLastOk (x : HelloExtensions) : Bool :=\n  !(x.preSharedKey && x.pskNotLast)\n\n/-- §4.3: at most one extension of each type. -/\ndef uniqueOk (x : HelloExtensions) : Bool :=\n  !x.duplicateType\n\ndef S (x : HelloExtensions) : Bool :=\n  versionsOk x && noPskOk x && groupsShareOk x && dheOk x &&\n  pskModesOk x && pskLastOk x && uniqueOk x\n```",
+ "input_tokens": 9872,
+ "output_tokens": 1657,
+ "cost_usd": 0.05605400000000001,
+ "seconds": 13.89
+}

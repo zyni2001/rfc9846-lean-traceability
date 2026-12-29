@@ -1,0 +1,15 @@
+{
+ "key": "2d6cc7da3707ae8f9508911c",
+ "purpose": "stage_c:KeyUpdateReceive:policy-split:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 4,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 15847,
+ "text": "The RFC requirements for a KeyUpdate received after the server's Finished come from four sources:\n\n1. **Syntax (Section 6, Note):** `KeyUpdate` is a single byte, so a body length other than one cannot be parsed and requires `decode_error`.\n2. **Value (Section 4.7.3):** a `request_update` other than 0 or 1 requires `illegal_parameter`.\n3. **Valid messages:** the receiver MUST update its receiving keys. If `request_update` is `update_requested` (1), it MUST owe a KeyUpdate before its next Application Data. If it is `update_not_requested` (0), the RFC imposes no response obligation, so both recording and not recording a response are permitted.\n4. **Abort semantics (Section 6.2):** \"terminate the connection with an X alert\" means the endpoint MUST send X *if it sends any alert*. Sending no alert is therefore conforming, while sending a different alert is a violation.\n\nSo the permitted reactions are:\n- Malformed length: `abortDecodeError` or `abortNoAlert`.\n- Length one, invalid flag (2 or 255): `abortIllegalParameter` or `abortNoAlert`.\n- Length one, flag 1: `updatesOwesResponse` only.\n- Length one, flag 0: `updatesNoResponse` or `updatesOwesResponse`.\n\nThe helper `permitted` encodes these cases, and `S` is defined as `permitted`.\n\n```lean\n/-- Syntax: the KeyUpdate body is exactly one byte (Section 6 Note: otherwise it cannot be parsed). -/\ndef wellFormed (x : KeyUpdateReceive) : Bool :=\n  x.bodyLength == .one\n\n/-- Semantics: request_update is update_not_requested (0) or update_requested (1). -/\ndef knownRequest (x : KeyUpdateReceive) : Bool :=\n  x.firstByte == .b0 || x.firstByte == .b1\n\n/-- Reactions the RFC permits for a message of this shape.\n    Abort rules: \"terminate with an X alert\" requires X if any alert is sent (Section 6.2),\n    so sending no alert is permitted. Updating is required for valid messages.\n    Owing a response is required when request_update = 1 and is left open when it is 0. -/\ndef permitted (x : KeyUpdateReceive) : Bool :=\n  if !wellFormed x then\n    x.reaction == .abortDecodeError || x.reaction == .abortNoAlert\n  else if !knownRequest x then\n    x.reaction == .abortIllegalParameter || x.reaction == .abortNoAlert\n  else if x.firstByte == .b1 then\n    x.reaction == .updatesOwesResponse\n  else\n    x.reaction == .updatesNoResponse || x.reaction == .updatesOwesResponse\n\ndef S (x : KeyUpdateReceive) : Bool :=\n  permitted x\n```",
+ "input_tokens": 6305,
+ "output_tokens": 5887,
+ "cost_usd": 0.0042043,
+ "seconds": 28.86
+}

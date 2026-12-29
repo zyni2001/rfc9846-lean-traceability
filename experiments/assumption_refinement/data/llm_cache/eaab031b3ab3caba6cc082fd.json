@@ -1,0 +1,15 @@
+{
+ "key": "eaab031b3ab3caba6cc082fd",
+ "purpose": "stage_c:CompatibilityMode:relational:full:r0",
+ "model": "claude-haiku-5-5",
+ "sample": 3,
+ "backend": "claude-cli",
+ "sampling": "CLI defaults; temperature and seed are not exposed",
+ "system": "You are an expert in Lean 4 and in protocol standards. You formalize requirements exactly as the standard states them. Answer in English and end with exactly one ```lean code block.",
+ "prompt_chars": 13421,
+ "text": "Each mandatory rule restricts one field, so `S` is the conjunction of two checks. The `legacy_session_id` check depends on both `compatMode` and `hasCachedOldSession`, and the change_cipher_spec check depends only on `compatMode`.\n\n**legacy_session_id (Section 4.2.2)**\n- Compatibility mode with no cached session: the text says a client \"not offering a pre-TLS 1.3 session MUST generate a new 32-byte value.\" So only `fresh32` conforms. `empty`, `cachedValue` (nothing is cached to send), and `otherNonEmpty` violate.\n- Compatibility mode with a cached session: \"MUST be non-empty\" applies, so `cachedValue`, `fresh32`, and `otherNonEmpty` conform. `empty` violates. Using the cached value is a SHOULD, so the other non-empty choices are permitted departures.\n- Not in compatibility mode: \"Otherwise, it MUST be set as a zero-length list.\" The SHOULD for cached clients is the exception, so a client with a cached session may send any value. A client without one must send `empty`.\n\n**change_cipher_spec (Appendix E.4)**\n- In compatibility mode, the client sends the dummy record before its second flight. The domain's `sendsCcs` covers the case of no early data, so this is required.\n- Outside compatibility mode, E.4 says \"Either side can send change_cipher_spec at any time during the handshake,\" so sending or not sending it conforms.\n\n**Abort behavior:** no field in this domain records an abort, and the only \"MAY abort\" text (Section 4.2.2, extensions) does not constrain these fields, so it adds nothing here.\n\n```lean\n/-- Session-ID requirements (RFC 9846 §4.2.2 legacy_session_id, with E.4). -/\ndef sessionIdOk (x : CompatibilityMode) : Bool :=\n  if x.compatMode then\n    if x.hasCachedOldSession then\n      !(x.sessionId == CompatibilityMode.SessionId.empty)\n    else\n      x.sessionId == CompatibilityMode.SessionId.fresh32\n  else\n    if x.hasCachedOldSession then\n      true\n    else\n      x.sessionId == CompatibilityMode.SessionId.empty\n\n/-- Dummy change_cipher_spec requirement (RFC 9846 Appendix E.4).\n    In compatibility mode the client sends it; outside that mode sending is permitted. -/\ndef ccsOk (x : CompatibilityMode) : Bool :=\n  if x.compatMode then x.sendsCcs else true\n\n/-- S x = true iff the client's behavior violates no mandatory rule of RFC 9846. -/\ndef S (x : CompatibilityMode) : Bool :=\n  sessionIdOk x && ccsOk x\n```",
+ "input_tokens": 5554,
+ "output_tokens": 7177,
+ "cost_usd": 0.0046991,
+ "seconds": 34.74
+}
