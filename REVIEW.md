@@ -2,13 +2,15 @@
 
 This review compares the behavior and configuration of the pinned client across 27 source files. Here, "unmarked" means that neither of the two standard comment patterns identifies the choice relative to the RFC in the modules we checked. The authors may have documented it elsewhere.
 
+The [BWRC follow-up](FOLLOWUP.md) adds cases H and I, refines B and C, and records the Lean check of the local declarations used in A.
+
 ## A. The configuration type excludes an empty initial list
 
 [RFC §4.3.8](https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.8) and [§9.2](https://www.rfc-editor.org/rfc/rfc9846.html#section-9.2) allow a client to send a key_share extension with an empty list so the server can select a group. Requiring the extension and requiring a nonempty list are separate conditions.
 
 [Config.lean 46–48](https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Config.lean#L46-L48) requires keyShareGroups to be both nonempty and an order-preserving subsequence. [buildClientHello](https://github.com/AxiomMath/lean-openssl/blob/a539d749c64cc7b23d894fa443c4c766e073c321/spec/tls/Messages/ClientHello.lean#L115-L121) constructs the initial offer from that list. A successful initial offer cannot start from an empty configured list. The empty list is a subsequence of every list, so the order condition alone does not establish nonemptiness. The comment describes the presence of shares but leaves the difference in scope implicit. This finding concerns only the initial configuration. It says nothing about retries or other OpenSSL configurations.
 
-Document the general rule and this client's initial policy separately. Profile.lean contains two local statements awaiting validation. From a built upstream checkout, run `lake env lean /absolute/path/to/Profile.lean`. These statements cannot establish the interpretation of the text, the entire sending path, or the existence of a valid configuration.
+Document the general rule and this client's initial policy separately. Profile.lean contains the two local statements checked in the follow-up. From a built upstream checkout, run `lake env lean /absolute/path/to/Profile.lean`. These statements cannot establish the interpretation of the text, the entire sending path, or the existence of a valid configuration.
 
 ## B. The certificate request branch assumes no suitable client credentials
 
@@ -44,4 +46,4 @@ Read [§4.3.6](https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.6) togeth
 
 The index contains 137 numbered sections and 511 normative keyword occurrences in 445 segments identified by a heuristic. sections.csv includes sections without uppercase normative keywords. clauses.csv numbers occurrences in order. Segment labels provide context. Actor hints and topic links help navigate the source. Ordinary prose, data structures, cross-section conditions, and server obligations still require manual review. [scope.csv](scope.csv) assigns a topic to each occurrence manually. Run `python3 scope.py` to regenerate it. Twenty-one occurrences relate to A–G. The other 490 have topic assignments only. A case label indicates relevance to the discussion and does not certify every clause. The initial labels in clauses.csv cover only A–D and the control. Use scope.csv for the subsequent classification. An absent reference does not establish an omission. A reference does not establish equivalence.
 
-Run `python3 trace.py /path/to/lean-openssl /path/to/rfc9846.txt --show 4.3.8-1` to display local source text and a candidate code location. This run used a line snapshot of the RFC Editor's plain text and modules retrieved from GitHub. All 27 blob hashes were checked. Different formatting may change segmentation or fingerprints. Lean was not run. Behavior outside the model's scope was not classified as a software defect.
+Run `python3 trace.py /path/to/lean-openssl /path/to/rfc9846.txt --show 4.3.8-1` to display local source text and a candidate code location. This run used a line snapshot of the RFC Editor's plain text and modules retrieved from GitHub. All 27 blob hashes were checked. Different formatting may change segmentation or fingerprints. This original index run did not invoke Lean. Behavior outside the model's scope was not classified as a software defect.
