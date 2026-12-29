@@ -6,10 +6,10 @@ Which constraints come from the standard, and which ones come from the OpenSSL c
 - [Axiom's Lean model at the reviewed revision](https://github.com/AxiomMath/lean-openssl/tree/a539d749c64cc7b23d894fa443c4c766e073c321/spec)
 - [Project scope](https://axiommath.ai/research/technical-report-openssl/)
 
-Start with [REVIEW.md](REVIEW.md) for the findings. The code and tables trace requirements to candidate source locations. A match does not establish conformance. A missing match does not establish an omission.
+Start with [REVIEW.md](REVIEW.md) for cases A–G. [FOLLOWUP.md](FOLLOWUP.md) documents two additional client profile restrictions, the follow-up clause review, and the BWRC Lean check. The code and tables trace requirements to candidate source locations. A match does not establish conformance. A missing match does not establish an omission.
 
 ## Reproduce the index
 
 With Python 3.10 or later, run `python3 trace.py /path/to/lean-openssl /path/to/rfc9846.txt` from this repository. Use the pinned revision above and the [plain-text RFC](https://www.rfc-editor.org/rfc/rfc9846.txt). The script reads local files only. Run `python3 test_trace.py` to check the output. The manifest records Git blob hashes. The repository does not redistribute the RFC text.
 
-The scan follows Spec.lean and its tls.* imports. Inspecting proof dependencies requires the upstream Lean 4.35.0 toolchain and Lake dependencies. The Lean kernel has not been run for this review.
+The scan follows Spec.lean and its tls.* imports. Inspecting proof dependencies requires the upstream Lean 4.35.0 toolchain and Lake dependencies. The follow-up used Lean 4.35.0 to check the two local declarations in `Profile.lean`.
