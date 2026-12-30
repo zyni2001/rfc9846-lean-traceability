@@ -39,6 +39,7 @@ every accuracy below is agreement with that reference and not with established g
 > **Corrections from a later audit.** This table and `results/findings.csv` keep the first round's results. The
 > [two-direction audit](../two_direction_audit/SUMMARY.md) withdraws U4, U13, and U15, because the RFC permits or supports those behaviors. It also finds that a comment
 > in `Records/Output.lean` states the fragmentation choice behind U2, narrows U10, and adds four restrictions, of which three had been proposed and dismissed here.
+> The [main README](../../README.md#the-15-cases) has the current list of 15 cases.
 
 `results/findings.csv` has the RFC clause, the pinned source line, the witness, the classification, and the proposed refinement for each row.
 

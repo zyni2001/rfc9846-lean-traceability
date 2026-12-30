@@ -61,7 +61,7 @@ lake env lean /absolute/path/to/Profile.lean
 The fresh BWRC run produced this output.
 
 ```text
-Host: bwrcr740-8.EECS.Berkeley.EDU
+Host: (removed)
 Upstream revision: a539d749c64cc7b23d894fa443c4c766e073c321
 Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)
