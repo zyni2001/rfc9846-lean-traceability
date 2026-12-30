@@ -1,0 +1,6 @@
+source_row,reason
+R-4.2.2-47,The permission to abort is discretionary; continuing when optional extensions are unanswered is the normal behavior.
+R-6.2-3,"Section 2 says termination is optionally preceded by an alert, and 6.2 makes sending one a SHOULD."
+R-E-4,"Appendix E offers ignoring or validating as alternatives, and the model uses the validating alternative."
+R-F.1-32,"Section 5.4 makes padding a MAY, and the lowercase wording in F.1 is descriptive."
+B024,The external RSA verifier enforces a 16384-bit maximum modulus (RsaVerify.lean:56).
